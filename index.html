@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THC Sim Planner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1117">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="A simulator training planner for helicopter crew across AW139, H145 and H160 fleets, with a profile page for every pilot. Plan recurrent (REC) and proficiency check (PC) sessions into weekly sim slots, mark them planned or confirmed, check them against each pilot's on/off rotation, and auto-plan pilots by base month. Dark cockpit-display look with amber and green status chips; also called a sim scheduler or crew training roster.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0d1117);--panel:light-dark(#ffffff,#151b23);--line:light-dark(#d6dde4,#263040);--ink:light-dark(#0f1720,#e6edf3);--mute:light-dark(#5b6878,#8b98a8);--acc:light-dark(#0a7ea4,#3dd6f5);--amb:#f5a524;--grn:#22c55e;--red:#ef4444;--on:light-dark(#d9f2f7,#123039);--off:light-dark(#eceff2,#1b222c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 12px;min-height:40px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:16px;min-height:38px}
+input[type=checkbox]{min-height:0;width:20px;height:20px;vertical-align:-4px;accent-color:var(--acc)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#0d1117;color:#e6edf3;padding:18px 20px 0;border-bottom:3px solid var(--acc)}
+.hwrap{max-width:1280px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;align-items:end;gap:12px 24px;justify-content:space-between}
+header h1{margin:0;font-size:40px;line-height:1.05;font-weight:700}
+header h1 span{color:#3dd6f5}
+.sub{color:#8b98a8;font-size:14px}
+.kpis{display:flex;flex-wrap:wrap;gap:8px 22px}
+.kpi b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif}
+.kpi small{color:#8b98a8;font-size:13px}
+#fleets{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}#fleets button{background:#1b2430;border:1px solid #2c3a4b;color:#c9d4df;min-height:34px;padding:4px 14px;font:700 16px "Barlow Condensed",sans-serif}#fleets button[aria-pressed=true]{background:#3dd6f5;color:#001018;border-color:#3dd6f5}
+nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+nav button{background:none;border:0;color:#8b98a8;border-radius:8px 8px 0 0;font:600 18px "Barlow Condensed",sans-serif;padding:8px 16px}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
+main{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
+.note{font-size:13px;color:var(--mute)}
+#status{font-size:13px;color:var(--amb);min-height:18px}
+</style>
+<header><div class="hwrap">
+ <div class="top">
+  <div><h1>THC <span>Sim Planner</span></h1><div class="sub" id="fleets"></div></div>
+  <div class="kpis" id="kpis"></div>
+ </div>
+ <nav id="nav"></nav>
+</div></header>
+<main>
+<div id="status">Loading your planner…</div>
+<section id="view"></section>
+</main>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 16px}
+.bar h2{margin:0 8px;font-size:30px}
+.weeks{display:grid;gap:14px}
+.wk{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wkh{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--line)}
+.wkh b{font:700 22px "Barlow Condensed",sans-serif}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.lane{padding:10px 14px 14px;border-inline-start:1px solid var(--line)}
+.lane:first-child{border-inline-start:0}
+.lane h3{margin:0 0 8px;font-size:17px;color:var(--mute)}
+.slot{display:flex;gap:10px;align-items:center;width:100%;text-align:start;margin-bottom:6px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);min-height:48px}
+.slot .nm{font-weight:600;flex:1}
+.slot small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.slot.empty{border-style:dashed;color:var(--mute);justify-content:center}
+.slot.res{border-style:dashed}
+.pill{font:600 12px Barlow,sans-serif;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.P{background:var(--amb);color:#1a1200}.C{background:var(--grn);color:#04210f}.N{background:var(--off);color:var(--mute)}
+.clash{background:var(--red);color:#fff}
+.dot{width:6px;align-self:stretch;border-radius:3px;background:var(--off)}
+.dot.P{background:var(--amb)}.dot.C{background:var(--grn)}
+</style>
+
+<style>
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{font:600 14px "Barlow Condensed",sans-serif;color:var(--mute);background:var(--panel);position:sticky;top:0}
+.tbl{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button[aria-pressed=true]{background:var(--acc);color:#001018;border-color:var(--acc)}
+.cell small{color:var(--mute);display:block;font-size:12px}
+td input{width:100%;min-width:120px}
+.lnk{background:none;border:0;padding:0;min-height:0;font-weight:600;text-align:start;color:var(--ink);text-decoration:underline dotted;text-underline-offset:3px}
+</style>
+
+<style>
+.grid td{padding:0;border:1px solid var(--bg);height:22px;min-width:22px;text-align:center;font-size:11px;font-weight:600}
+.grid th{font-size:11px;writing-mode:vertical-rl;transform:rotate(180deg);padding:4px 2px;height:58px}
+.grid td.nm{text-align:start;padding:0 8px;font-size:13px;white-space:nowrap;font-weight:500;background:var(--panel)}
+.g-on{background:var(--on)}.g-off{background:var(--off)}
+.g-REC{background:#2f6fd6;color:#fff}.g-PC{background:#8b5cf6;color:#fff}.g-x{background:var(--red)!important;color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin:8px 0}
+.wrow{display:flex;flex-wrap:wrap;gap:6px}
+.wchip{display:grid;min-height:44px;padding:4px 10px;text-align:start;border-style:dashed;background:var(--panel)}
+.wchip small{font-size:12px;color:var(--mute)}
+.w-on{background:var(--on);border-style:solid}.w-off{background:var(--off);border-style:solid}.w-mix{background:linear-gradient(90deg,var(--on) 50%,var(--off) 50%);border-style:solid}
+.w-full{opacity:.55;border-style:dashed}.w-bad{outline:2px solid var(--red)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-inline-end:5px}
+</style>
+
+<style>
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:0;width:min(860px,96vw);max-height:92vh}
+dialog::backdrop{background:#0008}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+.dh h2{margin:0;font-size:26px}
+.db{padding:14px 18px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:6px;max-height:230px;overflow:auto;margin:8px 0}
+.picks button{text-align:start;min-height:44px}
+.picks button small{display:block;color:var(--mute);font-size:12px}
+.picks button.sug{border-color:var(--acc)}
+.days td input{min-width:70px;width:100%}
+.primary{background:var(--acc);border-color:var(--acc);color:#001018;font-weight:600}
+.danger{color:var(--red)}
+textarea{width:100%;min-height:170px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.sec h3{margin:0 0 8px;font-size:22px}
+.f{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px}
+.f label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+</style>
+
+<dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
+
+<script>
+/* Local storage engine for the GitHub version: data lives in this browser (localStorage). First run loads data.json. */
+{const KEY="thc-sim-planner-v1";let store=null;const subs=[];
+ const meta={fromCache:false,hasPendingWrites:false};
+ const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));return true}catch(e){alert("Could not save – browser storage is full or blocked.");return false}};
+ const snap=c=>({docs:Object.entries(store[c]||{}).map(([id,d])=>({id,exists:true,data:()=>d,metadata:meta})),metadata:meta});
+ const fire=()=>subs.forEach(f=>{try{f()}catch(e){console.error(e)}});
+ const ready=(async()=>{try{store=JSON.parse(localStorage.getItem(KEY))}catch(e){store=null}
+  if(!store||!store.pilots){try{const r=await fetch("data.json",{cache:"no-store"});store=await r.json()}catch(e){store={pilots:{},bookings:{},settings:{}}}persist()}
+  store.settings=store.settings||{};})();
+ const db={collection:c=>({onSnapshot:(next)=>{const f=()=>next(snap(c));subs.push(f);ready.then(f);return()=>{const i=subs.indexOf(f);if(i>=0)subs.splice(i,1)}}}),
+  doc:p=>{const [c,id]=p.split("/");return{
+   set:async d=>{await ready;(store[c]=store[c]||{})[id]=JSON.parse(JSON.stringify(d));persist();setTimeout(fire,0)},
+   delete:async()=>{await ready;if(store[c])delete store[c][id];persist();setTimeout(fire,0)}}}};
+ window.THCDB={import:t=>{const o=JSON.parse(t);if(!o||typeof o.pilots!=="object"||typeof o.bookings!=="object")throw new Error("not a backup");
+   store={pilots:o.pilots,bookings:o.bookings,settings:o.settings||{}};persist();fire();return{p:Object.keys(o.pilots).length,b:Object.keys(o.bookings).length}}};
+ window.claude={use:async n=>n==="db"?(await ready,db):null};}
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+const DAY=86400000;
+const pd=s=>{if(!s)return null;const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const add=(s,n)=>fd(new Date(pd(s).getTime()+n*DAY+3600000));
+const nice=s=>{const d=pd(s);return d?d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"2-digit"}):""};
+const short=s=>{const d=pd(s);return d?d.toLocaleDateString("en-GB",{day:"2-digit",month:"short"}):""};
+const today=fd(new Date());
+const FLEETS=["AW139","H145","H160"];
+const AWSEQ={recSeq:[["TRAVEL DATE",-1],["RECURRENT TRAINING - GROUND",0],["COURSE",1],["RECURRENT TRAINING - VFR",3],["RECURRENT TRAINING - IFR",4],["LOFT",5],["TRAVEL DATE",6]],pcSeq:[["TRAVEL DATE",4],["VFR",5],["IFR",6],["PC",7],["TRAVEL DATE",8]]};
+const FDEF={AW139:{capRec:4,capPc:4,from:"2026-11-26",to:"2027-12-30",note:"Ground training Thursday · Saturday off",...AWSEQ},
+ H145:{capRec:4,capPc:4,from:"2026-11-27",to:"2027-12-31",note:"Ground training Friday · Saturday is course day 2",recSeq:[["TRAVEL DATE",-1],["RECURRENT TRAINING - GROUND",0],["COURSE",1],["RECURRENT TRAINING - VFR",2],["RECURRENT TRAINING - IFR",3],["LOFT",4],["TRAVEL DATE",5]],pcSeq:[["TRAVEL DATE",1],["VFR/IFR",2],["PC",3],["TRAVEL DATE",4]]},
+ H160:{capRec:4,capPc:4,from:"2026-12-03",to:"2027-12-30",note:"Ground training Thursday · Saturday off (assumed – change in Settings)",...AWSEQ}};
+const GDEF={on:42,off:42,rule:"either"};
+let G={...GDEF},FS={},P=[],B=[],db=null,view=location.hash.slice(1)||"planner",month=null,crewFilter="all",crewQ="",pendingRender=false,proposals=[],profileId=null;
+let fleet="AW139";try{const f=localStorage.getItem("fleet");if(FLEETS.includes(f))fleet=f}catch(e){}
+const FL=()=>({...FDEF[fleet],...(FS[fleet]||{})});
+const fleetsOf=p=>p&&Array.isArray(p.fleets)&&p.fleets.length?p.fleets:["AW139"];
+const fleetOf=b=>b.fleet||"AW139";
+const FP=()=>P.filter(p=>fleetsOf(p).includes(fleet));
+const FB=()=>B.filter(b=>fleetOf(b)===fleet);
+const pById=id=>P.find(p=>p.id===id);
+const weeks=()=>{const F=FL();const out=[];for(let w=F.from;w<=F.to;w=add(w,7))out.push(w);return out};
+const weekOf=s=>{const g=pd(FL().from).getDay();const d=pd(s);return add(s,-((d.getDay()+7-g)%7))};
+const onD=p=>+(p&&p.rotOn)||+G.on,offD=p=>+(p&&p.rotOff)||+G.off;
+function isOn(p,s){if(!p||!p.rot||!s)return null;const n=Math.round((pd(s)-pd(p.rot))/DAY);const c=onD(p)+offD(p);return ((n%c)+c)%c<onD(p)}
+function rotCount(b){const p=pById(b.pilot);if(!p||!p.rot)return null;let on=0,off=0;b.days.forEach(x=>{if(!x.d)return;isOn(p,x.d)?on++:off++});return{on,off}}
+function offDays(b){const c=rotCount(b);if(!c)return null;return G.rule==="on"?c.off:G.rule==="off"?c.on:0}
+function rotTag(b){const c=rotCount(b);if(!c||!(c.on+c.off))return"";const bad=offDays(b);if(bad>0)return`<span class="pill clash">${bad}d in ${G.rule==="on"?"OFF":"ON"}</span>`;return`<span class="pill N">${c.off===0?"in ON":c.on===0?"in OFF":"ON+OFF"}</span>`}
+const fits=(p,days)=>!p.rot||G.rule==="either"||days.every(x=>isOn(p,x.d)===(G.rule==="on"));
+const RULETXT={either:"training may fall in ON or OFF rotation – shown, never flagged",on:"training must fall inside ON rotation",off:"training must fall inside OFF rotation"};
+const span=b=>{const ds=b.days.map(x=>x.d).filter(Boolean).sort();return ds.length?`${short(ds[0])} – ${short(ds[ds.length-1])}`:""};
+const first=b=>b.days.map(x=>x.d).filter(Boolean).sort()[0]||b.week;
+function cover(p,k,fl){fl=fl||fleet;const bs=B.filter(b=>b.pilot===p.id&&b.kind===k&&fleetOf(b)===fl);if(bs.length){const c=bs.find(b=>b.status==="CONFIRMED");const b=c||bs.sort((a,b)=>first(a)<first(b)?-1:1)[0];return{b,st:c?"CONFIRMED":"PLANNED"}}if(k==="REC"&&p.recManual||k==="PC"&&p.pcManual)return{st:"MANUAL"};return null}
+const nameOf=b=>b.pilot?(pById(b.pilot)?.name||"Unknown pilot"):(b.pilotName||"");
+function setStatus(t){$("#status").textContent=t}
+
+/* ---------- data ---------- */
+(async()=>{
+ const timer=setTimeout(()=>setStatus("Your saved data can't be reached yet – showing what's loaded so far."),10000);
+ try{db=await claude.use("db")}catch(e){db=null}
+ if(!db){clearTimeout(timer);setStatus("Storage isn't available in this browser (private mode?), so changes can't be saved.");render();return}
+ let got=0;const done=m=>{if(!m.fromCache){got++;if(got>=3){clearTimeout(timer);setStatus("")}}};
+ db.collection("pilots").onSnapshot(s=>{P=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name));done(s.metadata);soft()},e=>setStatus("Couldn't load pilots ("+e.code+")."));
+ db.collection("bookings").onSnapshot(s=>{B=s.docs.map(d=>{const x={id:d.id,...d.data()};if(!Array.isArray(x.days)||!x.days.length)x.days=x.kind==="OTHER"?[]:seqDays(x.kind,x.week,fleetOf(x));return x});done(s.metadata);soft()},e=>setStatus("Couldn't load bookings ("+e.code+")."));
+ db.collection("settings").onSnapshot(s=>{FS={};G={...GDEF};s.docs.forEach(d=>{if(d.id==="main")G={...GDEF,...d.data()};else FS[d.id]=d.data()});done(s.metadata);soft()},e=>{});
+})();
+function soft(){const a=document.activeElement;if(a&&a.closest&&a.closest("#view")&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){pendingRender=true;return}if($("#dlg").open){kpis();return}render()}
+document.addEventListener("focusout",()=>{if(pendingRender){pendingRender=false;setTimeout(render,0)}});
+async function saveBooking(b){if(!db)return;const {id,...data}=b;try{await db.doc("bookings/"+id).set(JSON.parse(JSON.stringify(data)))}catch(e){setStatus("Save failed ("+e.code+"). Try again.")}}
+async function delBooking(id){if(!db)return;try{await db.doc("bookings/"+id).delete()}catch(e){setStatus("Delete failed ("+e.code+").")}}
+async function savePilot(p){if(!db)return;const {id,...data}=p;try{await db.doc("pilots/"+id).set(JSON.parse(JSON.stringify(data)))}catch(e){setStatus("Save failed ("+e.code+").")}}
+const newId=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- shell ---------- */
+const TABS=[["planner","Planner"],["crew","Crew"],["pilot","Pilot profile"],["rotation","Rotation"],["windows","Plan windows"],["settings","Settings"]];
+function kpis(){
+ const FPp=FP(),FBb=FB();const rec=FPp.filter(p=>cover(p,"REC")).length,pc=FPp.filter(p=>cover(p,"PC")).length;
+ const pl=FBb.filter(b=>b.pilot&&b.status==="PLANNED").length,cf=FBb.filter(b=>b.pilot&&b.status==="CONFIRMED").length;
+ const cl=FBb.filter(b=>offDays(b)>0).length;
+ $("#fleets").innerHTML=FLEETS.map(f=>`<button data-fleet="${f}" aria-pressed="${f===fleet}">${f}</button>`).join("");
+ $("#kpis").innerHTML=[[`${rec}/${FPp.length}`,"REC covered"],[`${pc}/${FPp.length}`,"PC covered"],[pl,"Planned"],[cf,"Confirmed"],[cl,"Rotation clashes"]].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><small>${l}</small></div>`).join("");
+}
+function render(){
+ kpis();
+ $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k}">${l}</button>`).join("");
+ ({planner,crew,pilot:profile,rotation,windows,settings}[view]||planner)();
+}
+$("#fleets").addEventListener("click",e=>{const b=e.target.closest("[data-fleet]");if(!b)return;fleet=b.dataset.fleet;try{localStorage.setItem("fleet",fleet)}catch(err){}month=null;proposals=[];render()});
+$("#nav").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;view=t.dataset.tab;history.replaceState(null,"","#"+view);render()});
+window.addEventListener("hashchange",()=>{view=location.hash.slice(1)||"planner";render()});
+
+/* ---------- planner ---------- */
+function planner(){
+ const ws=weeks();
+ if(!P.length){$("#view").innerHTML=`<div class="sec"><h3>Welcome – load your data</h3><p>This planner keeps everything in this browser. Go to <b>Settings → Import backup</b> and choose your backup file (for example <code>thc-sim-planner-backup-2026-12-13.json</code>), or paste data copied from the Claude version.</p><button class="primary" id="gotoset">Open Settings</button></div>`;return}
+ if(!month){const t=weekOf(today);month=(ws.find(w=>w>=t)||ws[0]).slice(0,7)}
+ const months=[...new Set(ws.map(w=>w.slice(0,7)))];
+ if(!months.includes(month))month=months[0];const mi=months.indexOf(month);const inM=ws.filter(w=>w.slice(0,7)===month);
+ const label=pd(month+"-01").toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+ $("#view").innerHTML=`<div class="bar"><button data-m="-1" ${mi<=0?"disabled":""} aria-label="Previous month">◀</button><h2>${label}</h2><button data-m="1" ${mi>=months.length-1?"disabled":""} aria-label="Next month">▶</button>
+ <select id="mjump" aria-label="Jump to month">${months.map(m=>`<option value="${m}" ${m===month?"selected":""}>${pd(m+"-01").toLocaleDateString("en-GB",{month:"short",year:"numeric"})}</option>`).join("")}</select>
+ <span class="note">${esc(FL().note)} · click a slot to assign or edit</span></div>
+ <div class="weeks">${inM.map(weekCard).join("")}</div>`;
+}
+function weekCard(w){
+ const bs=FB().filter(b=>b.week===w);
+ const lane=(k,title,cap)=>{const list=bs.filter(b=>b.kind===k).sort((a,b)=>(a.pilot?0:1)-(b.pilot?0:1)||nameOf(a).localeCompare(nameOf(b)));
+  const empties=Math.max(0,cap-list.length);
+  return `<div class="lane"><h3>${title} · ${list.filter(b=>b.pilot||b.pilotName).length}/${Math.max(cap,list.length)}</h3>${list.map(slotBtn).join("")}${Array.from({length:empties},()=>`<button class="slot empty" data-new="${k}" data-w="${w}">+ Assign pilot</button>`).join("")}</div>`};
+ const other=bs.filter(b=>b.kind==="OTHER");
+ const n=Math.ceil((pd(w)-pd("2027-01-07"))/DAY/7)+1;
+ return `<article class="wk"><div class="wkh"><b>Week of ${nice(w)}</b><span class="note">${fleet} · ground ${pd(w).toLocaleDateString("en-GB",{weekday:"short"})} ${short(w)} · travel out ${short(add(w,FL().recSeq[FL().recSeq.length-1][1]))}</span></div>
+ <div class="lanes">${lane("REC","Recurrent",+FL().capRec)}${lane("PC","VFR / IFR / PC",+FL().capPc)}${other.length?`<div class="lane"><h3>Other</h3>${other.map(slotBtn).join("")}</div>`:""}</div></article>`;
+}
+function slotBtn(b){
+ const nm=nameOf(b);const od=offDays(b);const st=b.status==="CONFIRMED"?"C":b.status==="PLANNED"?"P":"N";
+ if(!nm)return `<button class="slot res" data-id="${esc(b.id)}"><span class="dot"></span><span class="nm">Reserved – no pilot<small>${esc(span(b))}${b.label&&b.kind==="OTHER"?" · "+esc(b.label):""}</small></span><span class="pill N">open</span></button>`;
+ const p=pById(b.pilot);
+ return `<button class="slot" data-id="${esc(b.id)}"><span class="dot ${st}"></span><span class="nm">${esc(nm)}<small>${esc(p?`${p.role} · base ${p.base}`:"not on crew list")} · ${esc(span(b))}${b.kind==="OTHER"?" · "+esc(b.label):""}</small></span>${rotTag(b)}<span class="pill ${st}">${st==="C"?"Confirmed":st==="P"?"Planned":"—"}</span></button>`;
+}
+$("#view").addEventListener("click",e=>{
+ const m=e.target.closest("[data-m]");if(m){const ms=[...new Set(weeks().map(w=>w.slice(0,7)))];month=ms[ms.indexOf(month)+ +m.dataset.m];planner();return}
+ const n=e.target.closest("[data-new]");if(n){openBooking(null,n.dataset.new,n.dataset.w);return}
+ const s=e.target.closest(".slot[data-id]");if(s){openBooking(B.find(b=>b.id===s.dataset.id));return}
+});
+$("#view").addEventListener("change",e=>{if(e.target.id==="mjump"){month=e.target.value;planner()}});
+
+/* ---------- booking dialog ---------- */
+let D=null;
+function seqDays(kind,w,fl){const F={...FDEF[fl||fleet],...(FS[fl||fleet]||{})};return (kind==="REC"?F.recSeq:F.pcSeq).map(([t,o])=>({t,d:add(w,o),on:"",off:"",cp:"",pm:""}))}
+function suggest(kind,w){
+ const m=pd(w).getMonth();
+ return FP().map(p=>{const b=MON.indexOf(p.base);let score=0,why=[];
+  if(b>=0){const tg=kind==="REC"?[b,(b+11)%12]:[(b+6)%12,(b+5)%12,(b+7)%12];const i=tg.indexOf(m);if(i===0){score+=4;why.push("target month")}else if(i>0){score+=2;why.push("near target")}}
+  const c=cover(p,kind);if(!c){score+=3;why.push(kind+" not planned")}else score-=5;
+  const days=seqDays(kind,w);if(p.rot){const n=days.filter(x=>isOn(p,x.d)).length;const lab=n===days.length?"ON rotation":n===0?"OFF rotation":"ON+OFF";if(G.rule!=="either"&&!fits(p,days)){score-=4;why.push(lab+" ✗")}else{if(G.rule!=="either")score+=2;why.push(lab)}}
+  return{p,score,why}}).sort((a,b)=>b.score-a.score||a.p.name.localeCompare(b.p.name));
+}
+function openBooking(b,kind,w,pid){
+ D=b?JSON.parse(JSON.stringify(b)):{id:newId(),fleet,week:w,kind,label:kind==="REC"?"Recurrent":"VFR/IFR/PC",pilot:pid||"",pilotName:"",status:"PLANNED",source:"plan",days:seqDays(kind,w)};
+ D._new=!b;$("#dlgT").textContent=`${fleetOf(D)} ${D.kind==="OTHER"?D.label:D.kind==="REC"?"Recurrent":"VFR / IFR / PC"} · week of ${nice(D.week)}`;
+ drawDlg("");$("#dlg").showModal();
+}
+function drawDlg(q){
+ const sug=suggest(D.kind,D.week).filter(x=>!q||x.p.name.toLowerCase().includes(q.toLowerCase())).slice(0,q?40:12);
+ const p=pById(D.pilot);const od=offDays(D);
+ $("#dlgB").innerHTML=`
+ <div class="row"><strong>Pilot:</strong> ${p?`${esc(p.name)} <span class="note">${esc(p.role)} · base ${esc(p.base)} · EPN ${esc(p.epn)}</span>`:D.pilotName?esc(D.pilotName)+' <span class="note">(not on crew list)</span>':'<span class="note">none – reserved slot</span>'} ${rotTag(D)}</div>
+ <input id="pq" placeholder="Search pilot to assign or change…" value="${esc(q)}" aria-label="Search pilot">
+ <div class="picks">${sug.map(x=>`<button data-pick="${esc(x.p.id)}" class="${x.score>=6?"sug":""}">${esc(x.p.name)}<small>${esc(x.p.role)} · ${esc(x.p.base||"no base")} · ${esc(x.why.join(", ")||"—")}</small></button>`).join("")}</div>
+ <div class="row"><strong>Status:</strong><div class="chips">${["PLANNED","CONFIRMED"].map(s=>`<button data-st="${s}" aria-pressed="${D.status===s}">${s==="PLANNED"?"Planned (amber)":"Confirmed (green)"}</button>`).join("")}</div>${D.pilot?`<button data-clear="1">Remove pilot (keep slot)</button>`:""}</div>
+ <div class="scroll"><table class="days"><thead><tr><th>Training</th><th>Date</th><th>On</th><th>Off</th><th>CP/TCI/TCE</th><th>PM</th></tr></thead><tbody>
+ ${D.days.map((x,i)=>`<tr><td><input data-i="${i}" data-k="t" value="${esc(x.t)}" aria-label="Training"></td><td><input type="date" data-i="${i}" data-k="d" value="${esc(x.d)}" aria-label="Date"></td><td><input data-i="${i}" data-k="on" value="${esc(x.on)}" inputmode="numeric" aria-label="Slot on"></td><td><input data-i="${i}" data-k="off" value="${esc(x.off)}" inputmode="numeric" aria-label="Slot off"></td><td><input data-i="${i}" data-k="cp" value="${esc(x.cp)}" aria-label="Instructor"></td><td><input data-i="${i}" data-k="pm" value="${esc(x.pm)}" aria-label="PM"></td></tr>`).join("")}
+ </tbody></table></div>
+ <div class="row" style="margin-top:12px"><button class="primary" data-save="1">Save</button>${D.pilot?`<button data-prof="${esc(D.pilot)}">Open pilot profile</button>`:""}${D._new?"":`<button class="danger" data-del="1">Delete slot</button>`}${D.pilot?`<button data-share="1">Training plan for pilot</button>`:""}</div>
+ <div id="share"></div>`;
+}
+$("#dlgX").onclick=()=>$("#dlg").close();
+$("#dlg").addEventListener("close",()=>{if(!$("#dlg").open)D=null;pendingRender=false;render()});
+$("#dlgB").addEventListener("input",e=>{const t=e.target;if(t.id==="pq"){const v=t.value;drawDlg(v);const n=$("#pq");n.focus();n.setSelectionRange(v.length,v.length);return}
+ if(t.dataset.k){let v=t.value;if(t.dataset.k==="on"||t.dataset.k==="off")v=v.replace(/\D/g,"")?+v.replace(/\D/g,""):"";D.days[+t.dataset.i][t.dataset.k]=v}});
+$("#dlgB").addEventListener("change",e=>{if(e.target.dataset.k==="d"){const od=offDays(D);}});
+$("#dlgB").addEventListener("click",async e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.pick){D.pilot=t.dataset.pick;D.pilotName="";if(!D.status)D.status="PLANNED";drawDlg("");return}
+ if(t.dataset.st){D.status=t.dataset.st;drawDlg($("#pq").value);return}
+ if(t.dataset.clear){D.pilot="";D.status="";drawDlg("");return}
+ if(t.dataset.save){const {_new,...b}=D;if(!b.pilot&&!b.pilotName&&_new){$("#dlg").close();return}if(!b.pilot&&!b.pilotName)b.status="";t.disabled=true;await saveBooking(b);$("#dlg").close();return}
+ if(t.dataset.del){t.disabled=true;await delBooking(D.id);$("#dlg").close();return}
+ if(t.dataset.share){shareBox($("#share"),pById(D.pilot),[D]);return}
+ if(t.dataset.prof){const id=t.dataset.prof;$("#dlg").close();openProfile(id);return}
+ if(t.dataset.copy){const ta=$("#plantext");try{await navigator.clipboard.writeText(ta.value);t.textContent="Copied"}catch(err){ta.select();t.textContent="Select + copy"}}
+});
+function planText(p,bs){
+ const lines=bs.sort((a,b)=>first(a)<first(b)?-1:1).flatMap(b=>[`${fleetOf(b)} ${b.kind==="REC"?"RECURRENT":b.kind==="PC"?"VFR / IFR / PC":b.label} – ${b.status||""}`,...b.days.filter(x=>x.t).map(x=>`  ${x.d?pd(x.d).toLocaleDateString("en-GB",{weekday:"short",day:"2-digit",month:"short",year:"2-digit"}):"(date TBC)"} – ${x.t}${x.on?` ${String(x.on).padStart(4,"0")}-${String(x.off).padStart(4,"0")}`:""}${x.cp?`, Instructor: ${x.cp}`:""}`),""]);
+ return `Dear Capt. ${p.name},\n\nPlease find below your simulator training plan:\n\n${lines.join("\n")}Please report to the Training Academy 30 minutes before each session.\n\nBest regards,\nTraining Scheduling – THC Training Academy`;
+}
+function shareBox(el,p,bs){
+ const txt=planText(p,bs);const subj=`Training plan – ${p.name}`;
+ el.innerHTML=`<div class="sec" style="margin-top:12px"><h3>Training plan for ${esc(p.name)}</h3><textarea id="plantext" aria-label="Training plan text">${esc(txt)}</textarea>
+ <div class="row" style="margin-top:8px"><button data-copy="1" class="primary">Copy text</button>${p.email?`<a href="mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(txt)}">Open email to ${esc(p.email)}</a>`:`<span class="note">Add the pilot's email on the Crew tab to get an email link.</span>`}</div></div>`;
+}
+
+/* ---------- crew ---------- */
+function crew(){
+ const rows=FP().filter(p=>{const q=crewQ.toLowerCase();if(q&&!(`${p.name} ${p.epn}`.toLowerCase().includes(q)))return false;
+  if(crewFilter==="rec")return !cover(p,"REC");if(crewFilter==="pc")return !cover(p,"PC");if(crewFilter==="clash")return FB().some(b=>b.pilot===p.id&&offDays(b)>0);if(crewFilter==="norot")return !p.rot;return true});
+ const cell=(p,k)=>{const c=cover(p,k);if(!c)return`<span class="pill N">not planned</span>`;if(c.st==="MANUAL")return`<span class="pill N">manual tick</span>`;return`<span class="pill ${c.st==="CONFIRMED"?"C":"P"}">${c.st==="CONFIRMED"?"Confirmed":"Planned"}</span><small>${esc(span(c.b))}</small>`};
+ 
+ $("#view").innerHTML=`<div class="bar"><input id="cq" placeholder="Search name or EPN" value="${esc(crewQ)}" aria-label="Search crew">
+ <div class="chips">${[["all","All"],["rec","REC not planned"],["pc","PC not planned"],["clash","Breaks rotation rule"],["norot","No rotation date"]].map(([k,l])=>`<button data-cf="${k}" aria-pressed="${crewFilter===k}">${l}</button>`).join("")}</div>
+ <button data-addp="1">+ Add pilot</button><span class="note">${rows.length} of ${FP().length} ${fleet} pilots</span></div>
+ <div class="tbl scroll"><table><thead><tr><th>Pilot</th><th>Base</th><th>REC</th><th>PC</th><th>Rotation</th><th>ON period</th><th></th></tr></thead><tbody>
+ ${rows.map(p=>`<tr><td><button class="lnk" data-pilot="${esc(p.id)}">${esc(p.name)}</button><div class="note">${esc(p.role)} · EPN ${esc(p.epn)}</div></td><td>${esc(p.base)}</td><td class="cell">${cell(p,"REC")}</td><td class="cell">${cell(p,"PC")}</td>
+ <td>${p.rot?`${onD(p)}/${offD(p)} from ${esc(short(p.rot))}`:'<span class="pill N">not set</span>'}</td><td>${esc(nextOn(p))}</td><td><button data-pilot="${esc(p.id)}">Profile</button></td></tr>`).join("")}
+ </tbody></table></div><div id="pdetail"></div>`;
+}
+$("#view").addEventListener("change",async e=>{
+ const t=e.target;
+ if(t.dataset.rot){const p={...pById(t.dataset.rot)};p.rot=t.value;await savePilot(p);return}
+ if(t.dataset.mail){const p={...pById(t.dataset.mail)};p.email=t.value.trim();await savePilot(p);return}
+ if(t.dataset.set){const n={...(FS[fleet]||{})};const k=t.dataset.set;n[k]=t.type==="number"?+t.value:t.value;try{await db.doc("settings/"+fleet).set(n)}catch(err){setStatus("Couldn't save settings.")}return}
+ if(t.dataset.gsel){const n={...G};n[t.dataset.gsel]=t.value;try{await db.doc("settings/main").set(n)}catch(err){setStatus("Couldn't save settings.")}return}
+ if(t.dataset.gset){const n={...G};n[t.dataset.gset]=+t.value;try{await db.doc("settings/main").set(n)}catch(err){setStatus("Couldn't save settings.")}return}
+ if(t.dataset.pf){const p={...pById(profileId)};const k=t.dataset.pf;let v=t.type==="checkbox"?t.checked:t.value.trim();if(k==="rotOn"||k==="rotOff")v=v===""?"":+v;
+  if(k==="fleets"){v=[...document.querySelectorAll("[data-pf=fleets]")].filter(c=>c.checked).map(c=>c.value);if(!v.length){t.checked=true;return}}
+  p[k]=v;await savePilot(p);return}
+});
+$("#view").addEventListener("input",e=>{if(e.target.id==="cq"){crewQ=e.target.value;const pos=crewQ.length;crew();const n=$("#cq");n.focus();n.setSelectionRange(pos,pos)}});
+$("#view").addEventListener("click",e=>{
+ const f=e.target.closest("[data-cf]");if(f){crewFilter=f.dataset.cf;crew();return}
+ const pl=e.target.closest("[data-pilot]");if(pl){openProfile(pl.dataset.pilot);return}
+ const ap=e.target.closest("[data-addp]");if(ap){addPilotForm();return}
+});
+$("#dlgB").addEventListener("click",e=>{const s=e.target.closest(".slot[data-id]");if(s&&!D){const b=B.find(x=>x.id===s.dataset.id);$("#dlg").close();setTimeout(()=>openBooking(b),0)}});
+function addPilotForm(){
+ D=null;$("#dlgT").textContent=`Add ${fleet} pilot`;
+ $("#dlgB").innerHTML=`<form id="pf" class="f"><label>Name<input name="name" required></label><label>EPN<input name="epn"></label><label>Role<select name="role"><option>PIC</option><option>SIC</option></select></label><label>Base month<select name="base">${MON.map(m=>`<option>${m}</option>`).join("")}</select></label><label>Nationality<input name="nat"></label><label>Email<input name="email" type="email"></label><label>Rotation start (1st ON day)<input name="rot" type="date"></label><div><button class="primary">Add pilot</button></div></form>`;
+ $("#dlg").showModal();
+ $("#pf").addEventListener("submit",async ev=>{ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target));const id="p"+(f.epn||"").replace(/\W/g,"")+Math.random().toString(36).slice(2,6);
+  await savePilot({id,name:f.name.trim(),epn:f.epn,role:f.role,base:f.base,nat:f.nat,email:f.email,rot:f.rot,recManual:false,pcManual:false,fleets:[fleet]});$("#dlg").close();openProfile(id)});
+}
+
+/* ---------- pilot profile ---------- */
+function nextOn(p){if(!p.rot)return"";const on=onD(p),c=on+offD(p);const n=Math.round((pd(today)-pd(p.rot))/DAY);const k=((n%c)+c)%c;return k<on?`ON now → ${short(add(today,on-k-1))}`:`next ON ${short(add(today,c-k))}`}
+function openProfile(id){profileId=id;view="pilot";history.replaceState(null,"","#pilot");render();window.scrollTo(0,0)}
+function profile(){
+ const list=P.slice().sort((a,b)=>a.name.localeCompare(b.name));
+ const p=pById(profileId)||FP()[0];if(!p){$("#view").innerHTML='<p>No pilots yet.</p>';return}profileId=p.id;
+ const bs=B.filter(b=>b.pilot===p.id).sort((a,b)=>first(a)<first(b)?-1:1);
+ const periods=[];if(p.rot){const on=onD(p),c=on+offD(p);const n=Math.round((pd(today)-pd(p.rot))/DAY);const s0=add(p.rot,Math.floor(n/c)*c);for(let i=0;i<5;i++){const st=add(s0,i*c);periods.push([st,add(st,on-1),add(st,on),add(st,c-1)])}}
+ const strip=[];if(p.rot){const w0=weekOf(today);for(let i=-2;i<50;i++){const w=add(w0,i*7);const b=bs.find(b=>b.days.some(x=>x.d&&x.d>=w&&x.d<add(w,7)));const on=isOn(p,add(w,3));strip.push(`<td class="${b?("g-"+(b.kind==="PC"?"PC":"REC"))+(offDays(b)>0?" g-x":""):on?"g-on":"g-off"}" title="${esc(short(w))}">${b?(b.kind==="REC"?"R":b.kind==="PC"?"P":"T"):""}</td>`)}}
+ const cv=(fl,k)=>{const c=cover(p,k,fl);return !c?'<span class="pill N">not planned</span>':c.st==="MANUAL"?'<span class="pill N">manual tick</span>':`<span class="pill ${c.st==="CONFIRMED"?"C":"P"}">${c.st==="CONFIRMED"?"Confirmed":"Planned"}</span> <span class="note">${esc(span(c.b))}</span>`};
+ $("#view").innerHTML=`<div class="bar"><select id="psel" aria-label="Choose pilot">${list.map(x=>`<option value="${esc(x.id)}" ${x.id===p.id?"selected":""}>${esc(x.name)} – ${esc(fleetsOf(x).join("/"))}</option>`).join("")}</select><span class="note">All pilots of all fleets</span></div>
+ <div class="sec"><h2 style="margin:0;font-size:34px">${esc(p.name)}</h2><p class="note" style="margin:2px 0 12px">${esc(p.role)} · EPN ${esc(p.epn)} · base month ${esc(p.base||"—")} · ${esc(p.nat||"")} · ${esc(fleetsOf(p).join(" / "))}</p>
+ <div class="f"><label>Name<input data-pf="name" value="${esc(p.name)}"></label><label>EPN<input data-pf="epn" value="${esc(p.epn)}"></label>
+ <label>Role<select data-pf="role">${["PIC","SIC"].map(r=>`<option ${p.role===r?"selected":""}>${r}</option>`).join("")}</select></label>
+ <label>Base month<select data-pf="base">${MON.map(m=>`<option ${p.base===m?"selected":""}>${m}</option>`).join("")}</select></label>
+ <label>Nationality<input data-pf="nat" value="${esc(p.nat||"")}"></label><label>Email<input type="email" data-pf="email" value="${esc(p.email||"")}"></label></div>
+ <div class="row" style="margin-top:10px"><strong>Fleets:</strong>${FLEETS.map(f=>`<label><input type="checkbox" data-pf="fleets" value="${f}" ${fleetsOf(p).includes(f)?"checked":""}> ${f}</label>`).join(" ")}</div>
+ <div class="row"><label><input type="checkbox" data-pf="recManual" ${p.recManual?"checked":""}> REC done outside planner</label><label><input type="checkbox" data-pf="pcManual" ${p.pcManual?"checked":""}> PC done outside planner</label></div></div>
+ <div class="sec"><h3>Rotation</h3><div class="f"><label>Rotation start (any 1st ON day)<input type="date" data-pf="rot" value="${esc(p.rot||"")}"></label>
+ <label>ON days (blank = ${G.on})<input type="number" data-pf="rotOn" value="${esc(p.rotOn||"")}" placeholder="${G.on}"></label><label>OFF days (blank = ${G.off})<input type="number" data-pf="rotOff" value="${esc(p.rotOff||"")}" placeholder="${G.off}"></label></div>
+ ${p.rot?`<p><b>${esc(nextOn(p))}</b> · pattern ${onD(p)} ON / ${offD(p)} OFF</p>
+ <div class="scroll"><table class="grid"><tbody><tr>${strip.join("")}</tr></tbody></table></div><p class="note">Next 50 weeks: green ON · grey OFF · R recurrent · P PC · red = breaks the rotation rule (Settings).</p>
+ <div class="scroll"><table><thead><tr><th>ON from</th><th>ON until</th><th>OFF from</th><th>OFF until</th></tr></thead><tbody>${periods.map(r=>`<tr>${r.map(d=>`<td>${nice(d)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:'<p class="note">Enter the first day of any ON rotation – the cycle repeats from it and every booking is checked against it.</p>'}</div>
+ <div class="sec"><h3>Training</h3><div class="scroll"><table><thead><tr><th>Fleet</th><th>REC</th><th>PC</th></tr></thead><tbody>${fleetsOf(p).map(f=>`<tr><td><b>${f}</b></td><td>${cv(f,"REC")}</td><td>${cv(f,"PC")}</td></tr>`).join("")}</tbody></table></div>
+ <div style="margin-top:10px">${bs.length?bs.map(b=>slotBtn(b).replace('<span class="nm">',`<span class="nm"><small style="display:inline;color:var(--acc)">${fleetOf(b)} ${b.kind==="OTHER"?esc(b.label):b.kind}</small> `)).join(""):'<p>No training booked yet.</p>'}</div><div id="share"></div></div>`;
+ if(bs.length)shareBox($("#share"),p,bs.filter(b=>b.status));
+}
+$("#view").addEventListener("change",e=>{if(e.target.id==="psel"){profileId=e.target.value;profile()}});
+
+/* ---------- rotation ---------- */
+function rotation(){
+ const ws=weeks();
+ const rows=FP().filter(p=>p.rot||FB().some(b=>b.pilot===p.id));
+ const cellFor=(p,w)=>{const b=FB().find(b=>b.pilot===p.id&&b.week===w&&b.kind!=="OTHER");const on=isOn(p,w);
+  if(b){const x=offDays(b)>0;return`<td class="g-${b.kind}${x?" g-x":""}" title="${esc(b.kind+" "+span(b))}">${b.kind==="REC"?"R":"P"}</td>`}
+  return on===null?"<td></td>":`<td class="${on?"g-on":"g-off"}"></td>`};
+ $("#view").innerHTML=`<div class="legend"><span><i class="g-on"></i>ON rotation</span><span><i class="g-off"></i>OFF</span><span><i class="g-REC"></i>R = recurrent</span><span><i class="g-PC"></i>P = VFR/IFR/PC</span><span><i class="g-x"></i>breaks rotation rule</span></div>
+ <p class="note">${FP().filter(p=>p.rot).length} of ${FP().length} ${fleet} pilots have a rotation start date. Set it on each pilot profile; the ON/OFF cycle repeats from it.</p>
+ <div class="tbl scroll"><table class="grid"><thead><tr><th style="writing-mode:horizontal-tb;transform:none">Pilot</th>${ws.map(w=>`<th>${short(w)}</th>`).join("")}</tr></thead><tbody>
+ ${rows.map(p=>`<tr><td class="nm"><button class="lnk" data-pilot="${esc(p.id)}">${esc(p.name)}</button></td>${ws.map(w=>cellFor(p,w)).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+/* ---------- plan windows ---------- */
+let winKind="REC",winAll=false;
+function targetMonths(p,k){const b=MON.indexOf(p.base);if(b<0)return[];return(k==="REC"?[-1,0]:[5,6,7]).map(o=>(b+o+12)%12)}
+function windows(){
+ const ws=weeks().filter(w=>add(w,-1)>today);
+ const free=(w,k)=>{const list=FB().filter(b=>b.week===w&&b.kind===k);const filled=list.filter(b=>b.pilot||b.pilotName).length;return Math.max(k==="REC"?+FL().capRec:+FL().capPc,list.length)-filled};
+ const rows=FP().filter(p=>winAll||!cover(p,winKind)).sort((a,b)=>{const ma=targetMonths(a,winKind)[0]??99,mb=targetMonths(b,winKind)[0]??99;return ma-mb||a.name.localeCompare(b.name)});
+ const row=p=>{const tm=targetMonths(p,winKind);const c=cover(p,winKind);
+  const cand=ws.filter(w=>tm.includes(pd(w).getMonth())).slice(0,14);
+  const chips=cand.map(w=>{const days=seqDays(winKind,w);const n=p.rot?days.filter(x=>isOn(p,x.d)).length:null;const lab=n===null?"no rotation":n===days.length?"ON":n===0?"OFF":"ON+OFF";
+   const f=free(w,winKind);const bad=p.rot&&G.rule!=="either"&&!fits(p,days);
+   return `<button class="wchip ${n===null?"":n===days.length?"w-on":n===0?"w-off":"w-mix"}${f<=0?" w-full":""}${bad?" w-bad":""}" data-wp="${esc(p.id)}" data-ww="${w}" ${f<=0?'title="week full – opening anyway adds an extra slot"':""}><b>${short(w)}</b><small>${lab} · ${f>0?f+" free":"full"}</small></button>`}).join("");
+  return `<tr><td><button class="lnk" data-pilot="${esc(p.id)}">${esc(p.name)}</button><div class="note">${esc(p.role)} · base ${esc(p.base||"—")} · ${p.rot?`${onD(p)}/${offD(p)} · ${esc(nextOn(p))}`:"rotation not set"}</div>${c?`<div class="note">${c.st==="MANUAL"?"manual tick":(c.st==="CONFIRMED"?"Confirmed ":"Planned ")+esc(span(c.b))}</div>`:""}</td>
+  <td>${tm.map(m=>MON[m]).join(" · ")||"no base month"}</td><td><div class="wrow">${chips||'<span class="note">no weeks left in the target months this plan year</span>'}</div></td></tr>`};
+ $("#view").innerHTML=`<div class="bar"><div class="chips">${[["REC","Recurrent (REC)"],["PC","VFR / IFR / PC"]].map(([k,l])=>`<button data-wk="${k}" aria-pressed="${winKind===k}">${l}</button>`).join("")}</div>
+ <label class="note"><input type="checkbox" id="winall" ${winAll?"checked":""}> include pilots already planned</label>
+ <span class="note">${rows.length} ${fleet} pilot(s) · ${winKind==="REC"?"REC window: month before base month and base month":"PC window: 5–7 months after base month"}</span></div>
+ <div class="legend"><span><i class="g-on"></i>ON rotation</span><span><i class="g-off"></i>OFF rotation</span><span><i style="background:linear-gradient(90deg,var(--on) 50%,var(--off) 50%)"></i>part ON / part OFF</span><span><i style="border:1px dashed var(--mute)"></i>no rotation date / week full</span></div>
+ <p class="note">Nothing is booked from here. Click a week to open that pilot's booking, check it, then Save.</p>
+ <div class="tbl scroll"><table><thead><tr><th>Pilot</th><th>Target months</th><th>Weeks you can plan (ground day · rotation · free slots)</th></tr></thead><tbody>${rows.map(row).join("")||'<tr><td colspan="3">Everyone is planned.</td></tr>'}</tbody></table></div>`;
+}
+document.addEventListener("click",e=>{
+ const k=e.target.closest("[data-wk]");if(k){winKind=k.dataset.wk;windows();return}
+ const c=e.target.closest("[data-wp]");if(c){openBooking(null,winKind,c.dataset.ww,c.dataset.wp);return}
+});
+document.addEventListener("change",e=>{if(e.target.id==="winall"){winAll=e.target.checked;windows()}});
+
+/* ---------- auto-plan (not shown) ---------- */
+function auto(){
+ $("#view").innerHTML=`<div class="sec"><h3>Auto-plan ${fleet} REC &amp; PC</h3>
+ <p>Places every pilot who has no REC or PC yet into an empty slot, and moves <b>planned</b> (not confirmed) bookings that clash with the pilot's OFF rotation.</p>
+ <ul class="note"><li>REC in the base month, else the month before.</li><li>PC 6 months after base month, else 5 or 7.</li><li>Only ${fleet} weeks after today, at most ${FL().capRec} REC and ${FL().capPc} PC per week, the emptiest week first.</li><li>Rotation rule: ${RULETXT[G.rule]||RULETXT.either}. Pilots ticked manual are skipped.</li></ul>
+ <button class="primary" id="run">Preview plan</button></div><div id="prop"></div>`;
+}
+function capLeft(w,k,extra){const list=FB().filter(b=>b.week===w&&b.kind===k&&!extra.has(b.id));const filled=list.filter(b=>b.pilot||b.pilotName).length;return Math.max(k==="REC"?+FL().capRec:+FL().capPc,list.length)-filled-proposals.filter(x=>x.w===w&&x.k===k).length}
+function propose(){
+ proposals=[];const ws=weeks().filter(w=>add(w,-1)>today);
+ const targets=(p,k)=>{const b=MON.indexOf(p.base);if(b<0)return[];return(k==="REC"?[0,-1]:[6,5,7]).map(o=>(b+o+12)%12)};
+ const place=(p,k,moving)=>{for(const m of targets(p,k)){const cand=ws.filter(w=>pd(w).getMonth()===m).filter(w=>{const days=seqDays(k,w);return fits(p,days)}).filter(w=>capLeft(w,k,moving?new Set([moving.id]):new Set())>0);
+  if(cand.length){cand.sort((a,b)=>FB().filter(x=>x.week===a&&x.kind===k).length-FB().filter(x=>x.week===b&&x.kind===k).length||(a<b?-1:1));return cand[0]}}return null};
+ for(const b of FB().filter(b=>b.pilot&&b.status!=="CONFIRMED"&&offDays(b)>0&&b.kind!=="OTHER")){const p=pById(b.pilot);const w=place(p,b.kind,b);proposals.push({p,k:b.kind,w,move:b,why:w?`move – ${offDays(b)} day(s) break the rotation rule`:`clash, no fitting week free in target months`})}
+ for(const k of["REC","PC"])for(const p of FP()){if(cover(p,k))continue;const w=place(p,k,null);proposals.push({p,k,w,why:w?"not planned yet":"no free slot in target months"})}
+ const ok=proposals.filter(x=>x.w);
+ $("#prop").innerHTML=`<div class="sec"><h3>${ok.length} change(s) ready · ${proposals.length-ok.length} need your decision</h3>
+ <div class="scroll"><table><thead><tr><th>Apply</th><th>Pilot</th><th>Type</th><th>Base</th><th>Week of</th><th>Reason</th></tr></thead><tbody>
+ ${proposals.map((x,i)=>`<tr><td>${x.w?`<input type="checkbox" data-pi="${i}" checked aria-label="Apply">`:""}</td><td>${esc(x.p.name)}</td><td>${x.k}</td><td>${esc(x.p.base)}</td><td>${x.w?nice(x.w):"—"}</td><td>${esc(x.why)}</td></tr>`).join("")}
+ </tbody></table></div>${ok.length?`<button class="primary" id="apply" style="margin-top:10px">Apply selected</button>`:""}</div>`;
+}
+document.addEventListener("click",async e=>{
+ if(e.target.id==="run"){propose();return}
+ if(e.target.id==="apply"){const t=e.target;t.disabled=true;const sel=[...document.querySelectorAll("[data-pi]:checked")].map(c=>proposals[+c.dataset.pi]);let n=0;
+  const usedRes=new Set();
+  for(const x of sel){n++;t.textContent=`Saving ${n}/${sel.length}…`;
+   const res=!x.move&&FB().find(b=>b.week===x.w&&b.kind===x.k&&!b.pilot&&!b.pilotName&&!usedRes.has(b.id));
+   if(res){usedRes.add(res.id);await saveBooking({...res,pilot:x.p.id,status:"PLANNED"});continue}
+   if(x.move){const b={...x.move,week:x.w,days:seqDays(x.k,x.w).map((d,i)=>({...d,cp:x.move.days[i]?.cp||"",pm:x.move.days[i]?.pm||""}))};await saveBooking(b)}
+   else await saveBooking({id:newId(),fleet,week:x.w,kind:x.k,label:x.k==="REC"?"Recurrent":"VFR/IFR/PC",pilot:x.p.id,pilotName:"",status:"PLANNED",source:"auto",days:seqDays(x.k,x.w)})}
+  proposals=[];t.textContent="Done";setTimeout(()=>{view="planner";render()},400)}
+});
+
+/* ---------- settings ---------- */
+function settings(){
+ const F=FL();
+ $("#view").innerHTML=`<div class="sec"><h3>Default rotation (all fleets)</h3><div class="f">
+ <label>ON rotation (days)<input type="number" data-gset="on" value="${esc(G.on)}"></label><label>OFF rotation (days)<input type="number" data-gset="off" value="${esc(G.off)}"></label>
+ <label>Rotation rule<select data-gsel="rule">${Object.entries({either:"Either ON or OFF (no flags)",off:"OFF rotation only",on:"ON rotation only"}).map(([k,l])=>`<option value="${k}" ${(G.rule||"either")===k?"selected":""}>${l}</option>`).join("")}</select></label></div>
+ <p class="note">6×6 = 42 days ON / 42 OFF. A pilot with a different pattern can override it on their profile. Rule now: ${RULETXT[G.rule]||RULETXT.either}.</p></div>
+ <div class="sec"><h3>${fleet} weeks &amp; capacity</h3><div class="f">
+ <label>REC slots per week<input type="number" data-set="capRec" value="${esc(F.capRec)}"></label><label>PC slots per week<input type="number" data-set="capPc" value="${esc(F.capPc)}"></label>
+ <label>First week (ground day)<input type="date" data-set="from" value="${esc(F.from)}"></label><label>Last week (ground day)<input type="date" data-set="to" value="${esc(F.to)}"></label>
+ <label>Week note<input data-set="note" value="${esc(F.note)}"></label></div>
+ <p class="note">The weekday of the first week sets the ground day. New REC slots: ${F.recSeq.map(([t,o])=>`${esc(t)} (${o>=0?"+":""}${o})`).join(" · ")}. New PC slots: ${F.pcSeq.map(([t,o])=>`${esc(t)} (+${o})`).join(" · ")} days from the ground day.</p></div>
+ <div class="sec"><h3>Export</h3><p class="note">Copies every booking of all fleets as CSV, ready to paste into Excel.</p><button id="csv" class="primary">Copy bookings as CSV</button> <span id="csvn" class="note"></span></div>
+ <div class="sec"><h3>Backup &amp; move data</h3><p class="note">All pilots, bookings, rotations and settings as one JSON text – use it to move your data into the GitHub app (Settings → Import) or keep a backup.</p>
+ <div class="row"><button id="jsoncopy" class="primary">Copy all data (JSON)</button>${window.THCDB?`<button id="jsondl">Download backup file</button><label class="note">Import backup <input type="file" id="jsonfile" accept=".json,application/json"></label><button id="jsonpaste">Import from pasted text</button>`:""}<span id="jsonn" class="note"></span></div>
+ ${window.THCDB?`<textarea id="jsontext" placeholder="Paste data copied from the Claude version here, then press Import from pasted text" style="min-height:90px"></textarea><p class="note">Data is kept in this browser on this device. Download a backup now and then.</p>`:""}</div>`;
+}
+function allData(){const strip=o=>{const {id,...d}=o;return d};const pil={},bk={};P.forEach(p=>pil[p.id]=strip(p));B.forEach(b=>bk[b.id]=strip(b));return{pilots:pil,bookings:bk,settings:{main:G,...FS},exported:new Date().toISOString()}}
+document.addEventListener("click",async e=>{
+ if(e.target.id==="jsoncopy"){const t=JSON.stringify(allData());try{await navigator.clipboard.writeText(t);$("#jsonn").textContent=`Copied ${P.length} pilots and ${B.length} bookings.`}catch(err){$("#jsonn").textContent="Copy was blocked – use Download instead."}return}
+ if(e.target.id==="jsondl"&&window.THCDB){const blob=new Blob([JSON.stringify(allData(),null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`thc-sim-planner-backup-${today}.json`;document.body.appendChild(a);a.click();a.remove();return}
+ if(e.target.id==="jsonpaste"&&window.THCDB){try{const n=window.THCDB.import($("#jsontext").value);$("#jsonn").textContent=`Imported ${n.p} pilots and ${n.b} bookings.`}catch(err){$("#jsonn").textContent="That text isn't a planner backup."}return}
+});
+document.addEventListener("click",e=>{if(e.target.id==="gotoset"){view="settings";history.replaceState(null,"","#settings");render()}});
+document.addEventListener("change",async e=>{if(e.target.id==="jsonfile"&&window.THCDB&&e.target.files[0]){try{const n=window.THCDB.import(await e.target.files[0].text());$("#jsonn").textContent=`Imported ${n.p} pilots and ${n.b} bookings.`}catch(err){$("#jsonn").textContent="That file isn't a planner backup."}}});
+document.addEventListener("click",async e=>{if(e.target.id!=="csv")return;
+ const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+ const rows=[["Fleet","Week","Type","Pilot","EPN","Status","Training","Date","On","Off","CP/TCI/TCE","PM"]];
+ B.slice().sort((a,b)=>fleetOf(a)+a.week<fleetOf(b)+b.week?-1:1).forEach(b=>{const p=pById(b.pilot);b.days.forEach(x=>rows.push([fleetOf(b),b.week,b.kind==="OTHER"?b.label:b.kind,nameOf(b),p?.epn||"",b.status,x.t,x.d,x.on,x.off,x.cp,x.pm]))});
+ const txt=rows.map(r=>r.map(q).join(",")).join("\n");
+ try{await navigator.clipboard.writeText(txt);$("#csvn").textContent=`Copied ${rows.length-1} rows.`}catch(err){$("#csvn").textContent="Copy was blocked by the browser."}});
+
+render();
+}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>
