@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>THC Sim Planner</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0d1117">
+<meta name="theme-color" content="#0f1233">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="A simulator training planner for helicopter crew across AW139, H145 and H160 fleets, with a profile page for every pilot. Plan recurrent (REC) and proficiency check (PC) sessions into weekly sim slots, mark them planned or confirmed, check them against each pilot's on/off rotation, and auto-plan pilots by base month. Dark cockpit-display look with amber and green status chips; also called a sim scheduler or crew training roster.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Michroma&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0d1117);--panel:light-dark(#ffffff,#151b23);--line:light-dark(#d6dde4,#263040);--ink:light-dark(#0f1720,#e6edf3);--mute:light-dark(#5b6878,#8b98a8);--acc:light-dark(#0a7ea4,#3dd6f5);--amb:#f5a524;--grn:#22c55e;--red:#ef4444;--on:light-dark(#d9f2f7,#123039);--off:light-dark(#eceff2,#1b222c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -46,12 +46,10 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
 .note{font-size:13px;color:var(--mute)}
 #status{font-size:13px;color:var(--amb);min-height:18px}
 </style>
-<header><div class="hwrap">
- <div class="top">
-  <div><h1>THC <span>Sim Planner</span></h1><div class="sub" id="fleets"></div></div>
-  <div class="kpis" id="kpis"></div>
- </div>
+<header><div class="hbar">
+ <div class="logo" aria-label="THC Sim Planner"><span class="sw">⟋</span>THC<small>Sim Planner</small></div>
  <nav id="nav"></nav>
+ <div class="hright"><div id="fleets" aria-label="Fleet"></div><div class="kpis" id="kpis"></div></div>
 </div></header>
 <main>
 <div id="linkbar" hidden></div>
@@ -186,6 +184,78 @@ tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--acc
 details.sec summary{cursor:pointer;font-size:17px}
 .xl tr.click td b{font-weight:600}
 </style>
+<style>
+:root{color-scheme:dark;--bg:#0b0e22;--panel:#141935;--panel2:#1a2042;--line:#262d55;--ink:#e8ebf7;--mute:#8a92b8;--acc:#5b7cfa;--on:#3a2a12;--off:#1f2547;--hdr:#0f1233}
+body{font-family:Inter,system-ui,sans-serif;font-size:14px;background:var(--bg)}
+h1,h2,h3,.cond{font-family:Inter,system-ui,sans-serif;letter-spacing:0}
+h2{font-weight:700}h3{font-weight:700;font-size:16px}
+.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+button{border-radius:6px;background:var(--panel);border-color:var(--line);min-height:34px;padding:5px 12px;font-size:13px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+input,select{background:var(--panel);border-color:var(--line);min-height:34px;font-size:13px;border-radius:6px}
+header{background:var(--hdr);border-bottom:1px solid var(--line);padding:0 18px;position:sticky;top:0;z-index:20}
+.hbar{display:flex;align-items:center;gap:22px;min-height:52px;flex-wrap:wrap}
+.logo{font:800 20px Inter,sans-serif;color:#fff;display:flex;align-items:center;gap:6px;letter-spacing:.02em}.logo .sw{color:#e2462f;font-weight:400;font-size:22px}.logo small{font:500 12px Inter;color:var(--mute);margin-left:6px;letter-spacing:.04em}
+nav{margin:0;gap:2px;align-self:stretch}nav button{font:600 14px Inter,sans-serif;color:#aab1d6;background:none;border:0;border-radius:0;padding:0 12px;min-height:52px;border-bottom:3px solid transparent}
+nav button[aria-current=true]{background:none;color:#fff;border-bottom-color:#e2462f}
+.hright{margin-left:auto;display:flex;align-items:center;gap:12px}
+#fleets{margin:0}#fleets button{background:transparent;border:1px solid var(--line);color:#aab1d6;min-height:30px;padding:2px 12px;font:600 13px Inter,sans-serif}#fleets button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:none;padding:14px 18px 60px}
+.sec,.card,.xw,.tbl{background:var(--panel)!important;border-color:var(--line)!important}
+.xwh{background:var(--panel2)!important}.xwh b{color:#8fa6ff!important;font-family:Inter,sans-serif!important;font-size:18px!important}
+.xl tr.grp td,tr.gh td{background:var(--panel2)!important;font-family:Inter,sans-serif!important;font-size:12px!important;letter-spacing:.08em!important;text-transform:uppercase;color:var(--mute)}
+th{color:var(--mute);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+td,th{border-color:var(--line)!important}
+dialog{background:var(--panel)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+.card b{font:700 30px "JetBrains Mono",monospace!important}
+.lnk{color:#c9d2ff}
+/* toolbar */
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.grp2{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}.grp2 button{border:0;border-radius:0;background:none;min-height:32px}.grp2 button[aria-pressed=true]{background:var(--acc);color:#fff}
+.dt{font:600 13px "JetBrains Mono",monospace;padding:0 10px;white-space:nowrap}
+.tb .sp{flex:1}
+.needs b{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:0 7px;margin-left:6px;font-size:12px}
+/* kpi strip */
+.kstrip{display:grid;grid-template-columns:repeat(6,minmax(140px,1fr));gap:10px;margin-bottom:12px}@media(max-width:1100px){.kstrip{grid-template-columns:repeat(3,1fr)}}
+.kc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;text-align:start;display:block;min-height:0}
+.kc b{font:700 24px "JetBrains Mono",monospace;display:block}.kc i{font:600 10px Inter;letter-spacing:.12em;text-transform:uppercase;color:#aab1d6;font-style:normal;display:block;margin-top:2px}.kc small{color:var(--mute);font-size:12px}
+.kc .meter{height:3px;background:var(--line);border-radius:2px;margin-top:8px}.kc .meter i{display:block;height:3px;background:var(--acc);border-radius:2px;margin:0}
+.kc.warn b{color:#f5a524}.kc.bad b{color:#f0525a}
+/* timeline */
+.tl{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:calc(100vh - 250px)}
+.tlg{display:grid;position:relative;min-width:max-content}
+.tlh{position:sticky;top:0;z-index:5;background:var(--panel2);height:38px;border-bottom:1px solid var(--line)}
+.tlh .lab,.tlh .tbc{display:flex;align-items:center;padding:0 12px;font:600 12px "JetBrains Mono",monospace}
+.hrs{position:relative}.hrs span{position:absolute;top:0;height:38px;display:flex;align-items:center;padding-left:6px;font:500 11px "JetBrains Mono",monospace;color:var(--mute);border-left:1px solid var(--line)}
+.sect{grid-column:1/-1;padding:8px 14px;font:700 10px Inter;letter-spacing:.16em;color:var(--mute);background:var(--bg);border-bottom:1px solid var(--line);text-transform:uppercase}
+.rlab{position:sticky;left:0;z-index:3;background:var(--panel);border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.rlab .fl{font:400 26px Michroma,Inter,sans-serif;font-style:italic;letter-spacing:.02em;color:#fff;line-height:1}
+.rlab .cl{font:700 14px Inter}
+.rlab .av{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:1px 10px;font:700 10px Inter;letter-spacing:.12em;color:#aab1d6;width:max-content}.rlab .av::after{content:"";width:7px;height:7px;border-radius:50%;background:#cfd5f5}
+.rlab .av.busy::after{background:#22c55e}
+.tbccol{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:6px;background:repeating-linear-gradient(135deg,transparent 0 8px,#ffffff05 8px 16px)}
+.track{position:relative;border-bottom:1px solid var(--line);background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:var(--hw) 100%}
+.ev{position:absolute;top:6px;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:6px 9px;overflow:hidden;cursor:pointer;text-align:start;display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--ink)}
+.ev:hover{outline:2px solid var(--acc);z-index:2}
+.ev.P{border-left-color:#f5a524}.ev.C{border-left-color:#22c55e}.ev.D{border-left-color:#3b82f6;opacity:.85}
+.ev .eh{display:flex;gap:6px;align-items:center;white-space:nowrap}.ev .org{font:700 10px Inter;color:#8fa6ff;letter-spacing:.06em}.ev .ty{font:800 13px Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev .st{margin-left:auto;width:7px;height:7px;border-radius:50%;background:#cfd5f5;flex:none}.ev.P .st{background:#f5a524}.ev.C .st{background:#22c55e}.ev.D .st{background:#3b82f6}
+.ev .ln{display:flex;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev .ln i{font:700 9px Inter;color:var(--mute);font-style:normal;width:22px;flex:none;padding-top:2px}.ev .ln span{overflow:hidden;text-overflow:ellipsis}
+.ev .tag2{align-self:flex-start;background:#0b0e22;border:1px solid var(--line);border-radius:4px;padding:0 6px;font:800 9px Inter;letter-spacing:.06em;margin:2px 0}
+.ev .tm{font:500 11px "JetBrains Mono",monospace;color:#aab1d6;margin-top:auto}
+.ev.mini{position:static;width:auto}
+.ev,.ev.P,.ev.C,.ev.D,.chip,.chip.P,.chip.C,.chip.D{background:var(--panel2)!important;color:var(--ink)!important}.ev.D,.chip.D{opacity:.8}
+.ev.dim{opacity:.18}.ev.hit{outline:2px solid #f5a524}
+.nowl{position:absolute;top:0;bottom:0;width:2px;background:#e2462f;z-index:4;pointer-events:none}
+/* week grid */
+.wkg{display:grid}
+.wkg .cellw{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:5px;min-height:84px}
+.wkg .dh{position:sticky;top:0;z-index:5;background:var(--panel2);border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:8px;font:600 12px "JetBrains Mono",monospace}
+.wkg .dh.today{color:#fff;box-shadow:inset 0 -2px 0 #e2462f}
+.chip{display:block;text-align:start;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:5px;padding:3px 7px;font-size:12px;min-height:0;line-height:1.35;width:100%}
+.chip.P{border-left-color:#f5a524}.chip.C{border-left-color:#22c55e}.chip.D{border-left-color:#3b82f6}.chip small{display:block;color:var(--mute);font:500 10px "JetBrains Mono",monospace}
+.chip.dim{opacity:.2}.chip.hit{outline:2px solid #f5a524}
+</style>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
 
@@ -225,7 +295,7 @@ const FDEF={AW139:{capRec:4,capPc:4,from:"2026-01-01",to:"2027-12-30",note:"Grou
  H145:{capRec:4,capPc:4,from:"2026-01-02",to:"2027-12-31",note:"Ground training Friday · Saturday is course day 2",recSeq:[["TRAVEL DATE",-1],["RECURRENT TRAINING - GROUND",0],["COURSE",1],["RECURRENT TRAINING - VFR",2],["RECURRENT TRAINING - IFR",3],["LOFT",4],["TRAVEL DATE",5]],pcSeq:[["TRAVEL DATE",1],["VFR/IFR",2],["PC",3],["TRAVEL DATE",4]]},
  H160:{capRec:4,capPc:4,from:"2026-01-01",to:"2027-12-30",note:"Ground training Thursday · Saturday off (assumed – change in Settings)",...AWSEQ}};
 const GDEF={on:42,off:42,rule:"either"};
-let G={...GDEF},FS={},P=[],B=[],db=null,view=location.hash.slice(1)||"dash",month=null,crewFilter="all",crewQ="",pendingRender=false,profileId=null;
+let G={...GDEF},FS={},P=[],B=[],db=null,view=location.hash.slice(1)||"sched",month=null,crewFilter="all",crewQ="",pendingRender=false,profileId=null;
 let fleet="AW139";try{const f=localStorage.getItem("fleet");if(FLEETS.includes(f))fleet=f}catch(e){}
 const FL=()=>({...FDEF[fleet],...(FS[fleet]||{})});
 const fleetsOf=p=>p&&Array.isArray(p.fleets)&&p.fleets.length?p.fleets:["AW139"];
@@ -288,7 +358,7 @@ async function savePilot(p){if(!db)return;const {id,...data}=p;try{await db.doc(
 const newId=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- shell ---------- */
-const TABS=[["dash","Home"],["slots","Slots"],["booked","Booked"],["crew","Crew"],["settings","Settings"]];
+const TABS=[["sched","Schedule"],["dash","Plan"],["slots","Courses"],["booked","Booked"],["crew","Crew"],["settings","Setup"]];
 const nowN=(()=>{const t=pd(today);return t.getFullYear()*12+t.getMonth()})();
 const ymOf=s=>{const d=pd(s);return{y:d.getFullYear(),m:d.getMonth()}};
 const KN={REC:"Recurrent",PC:"VFR / IFR / PC"};
@@ -317,12 +387,12 @@ function render(){
  kpis();
  $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k||(view==="pilot"&&k==="crew")}">${l}</button>`).join("");
  if(!P.length&&view!=="settings"){$("#view").innerHTML=`<div class="sec"><h3>Welcome – load your data</h3><p>This planner keeps everything in this browser. Go to <b>Settings → Import backup</b> and choose your backup file, then import your slot booking workbook.</p><button class="primary" id="gotoset">Open Settings</button></div>`;return}
- ({dash,slots,booked,crew,pilot:profile,rotation,settings}[view]||dash)();
+ ({sched,dash,slots,booked,crew,pilot:profile,rotation,settings}[view]||sched)();
 }
 $("#fleets").addEventListener("click",e=>{const b=e.target.closest("[data-fleet]");if(!b)return;fleet=b.dataset.fleet;try{localStorage.setItem("fleet",fleet)}catch(err){}month=null;render()});
 $("#nav").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;slotsScrolled=false;go(t.dataset.tab)});
 function go(v){view=v;history.replaceState(null,"","#"+v);render();window.scrollTo(0,0)}
-window.addEventListener("hashchange",()=>{view=location.hash.slice(1)||"dash";render()});
+window.addEventListener("hashchange",()=>{view=location.hash.slice(1)||"sched";render()});
 
 /* ---------- auto-complete past training ---------- */
 const autoSeen=new Set();
@@ -373,6 +443,77 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-cyc]");if(
  const sh=e.target.closest("[data-shareb]");if(sh){const b=B.find(x=>x.id===sh.dataset.shareb);const p=pById(b.pilot);if(!p)return;D=null;QK=null;$("#dlgT").textContent="Training plan";$("#dlgB").innerHTML='<div id="share"></div>';shareBox($("#share"),p,B.filter(x=>x.pilot===p.id&&x.status&&lastDay(x)>=today||x.id===b.id));$("#dlg").showModal();return}
 });
 
+
+/* ---------- schedule timeline ---------- */
+let sDate=today,sMode="day",sFleet="ALL",sQ="",sHW=80;const H0=6,H1=22;
+const hm=v=>{if(v===null||v===undefined||v==="")return null;let n=+v;if(isNaN(n))return null;if(n<1)return Math.round(n*1440);return Math.floor(n/100)*60+n%100};
+const fmtm=m=>`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
+const isClass=t=>/GROUND|COURSE|CLASS/i.test(t||"");
+const skipT=t=>!t||/TRAVEL|^OFF$/i.test(t.trim());
+const shortT=t=>{t=(t||"").toUpperCase().replace("RECURRENT TRAINING - ","REC ").replace("UPGRADE TRAINING - ","UPG ").replace("UPGRADE TRAINING- ","UPG ").replace("RECURRENT TRAINING","REC");return t.length>18?t.slice(0,18)+"…":t};
+function sessionsOn(dates){const fls=sFleet==="ALL"?FLEETS:[sFleet];const out=[];
+ for(const b of B){if(!booked_(b))continue;const fl=fleetOf(b);if(!fls.includes(fl))continue;
+  for(const x of b.days){if(!x.d||!dates.includes(x.d)||skipT(x.t))continue;const st=hm(x.on),en=hm(x.off);
+   out.push({b,x,fl,res:(isClass(x.t)?"class:":"sim:")+fl,d:x.d,st,en:en&&st!==null&&en>st?en:(st!==null?st+120:null),type:shortT(x.t)})}}
+ const g={};for(const o of out){const k=[o.res,o.d,o.st,o.en,o.type].join("|");(g[k]=g[k]||{...o,items:[]}).items.push(o)}
+ return Object.values(g).sort((a,b)=>(a.st??-1)-(b.st??-1))}
+const evSt=g=>{const ss=g.items.map(o=>o.b.status);return ss.includes("PLANNED")?"P":ss.includes("CONFIRMED")?"C":"D"};
+function evHTML(g,style){const pil=g.items.map(o=>o.b);const p0=pById(pil[0].pilot);const pm=g.items[0].x.pm,fi=g.items[0].x.cp;
+ const q=sQ.toLowerCase();const hay=[...pil.map(nameOf),pm||"",fi||""].join(" ").toLowerCase();const cls=q?(hay.includes(q)?" hit":" dim"):"";
+ const lines=pil.length>2?pil.map(b=>`<div class="ln"><i>TRN</i><span data-open="${esc(b.id)}">${esc(nameOf(b))}</span></div>`).join(""):`<div class="ln"><i>PF</i><span data-open="${esc(pil[0].id)}">${esc(nameOf(pil[0]))}</span></div>${pil[1]?`<div class="ln"><i>PM</i><span data-open="${esc(pil[1].id)}">${esc(nameOf(pil[1]))}</span></div>`:pm?`<div class="ln"><i>PM</i><span>${esc(pm)}</span></div>`:""}`;
+ return`<div class="ev ${evSt(g)}${cls}" ${style?`style="${style}"`:""} data-open="${esc(pil[0].id)}" title="${esc(pil.map(nameOf).join(", "))}"><div class="eh"><span class="org">THC</span><span class="ty">${esc(g.type)}</span><span class="st"></span></div>${lines}<span class="tag2">${esc((p0?.base||"").slice(0,3))} ${esc(pil[0].kind==="OTHER"?(pil[0].label||"").slice(0,10).toUpperCase():pil[0].kind)}-${esc(g.fl.replace("AW",""))}</span>${fi?`<div class="ln"><i>FI</i><span>${esc(fi)}</span></div>`:""}<div class="tm">${g.st!==null?`${fmtm(g.st)}–${fmtm(g.en)} · ${(g.en-g.st)%60?((g.en-g.st)/60).toFixed(1):(g.en-g.st)/60}h`:"time not set"}</div></div>`}
+const cardH=g=>{const n=g.items.length;const pm=g.items[0].x.pm;return 14+20+(n>2?n:(n===2||pm?2:1))*17+20+(g.items[0].x.cp?17:0)+18};
+function lanes(list){const L=[];for(const g of list){let i=0;while(L[i]&&L[i]>g.st)i++;L[i]=g.en;g.lane=i}return Math.max(1,L.length)}
+function sched(){
+ const td=sMode==="day"?[sDate]:Array.from({length:7},(_,i)=>add(add(sDate,-pd(sDate).getDay()),i));
+ const ss=sessionsOn(td);const fls=sFleet==="ALL"?FLEETS:[sFleet];
+ const timed=ss.filter(g=>g.st!==null),sim=timed.filter(g=>g.res.startsWith("sim:"));const simH=sim.reduce((a,g)=>a+(g.en-g.st)/60,0),capH=fls.length*(H1-H0)*td.length;
+ const trainees=new Set(ss.flatMap(g=>g.items.map(o=>o.b.pilot||o.b.pilotName)));
+ let conf=0;const byP={};for(const g of timed)for(const o of g.items){const k=(o.b.pilot||o.b.pilotName)+"|"+g.d;(byP[k]=byP[k]||[]).push(g)}for(const k in byP){const a=byP[k].sort((x,y)=>x.st-y.st);for(let i=1;i<a.length;i++)if(a[i].st<a[i-1].en)conf++}
+ const fi={};for(const g of timed){const f=g.items[0].x.cp;if(!f)continue;const k=f+"|"+g.d;(fi[k]=fi[k]||[]).push(g)}for(const k in fi){const a=fi[k].sort((x,y)=>x.st-y.st);for(let i=1;i<a.length;i++)if(a[i].st<a[i-1].en&&a[i].res!==a[i-1].res)conf++}
+ let need=0;for(const fl of fls)for(const p of P.filter(p=>fleetsOf(p).includes(fl)))if(["PENDING","OVERDUE"].some(x=>planState(p,"REC",fl).st===x||planState(p,"PC",fl).st===x))need++;
+ const dl=pd(sDate).toLocaleDateString("en-GB",{weekday:"short",day:"2-digit",month:"short",year:"numeric"}).replace(",","");
+ const wl=`${short(td[0])} – ${short(td[6]||td[0])} ${td[0].slice(0,4)}`;
+ $("#view").innerHTML=`<div class="tb">
+ <div class="grp2"><button data-sd="-1" aria-label="Previous">◀</button><button data-sd="0">Return to today</button><span class="dt" style="align-self:center">${sMode==="day"?dl:wl}</span><button data-sd="1" aria-label="Next">▶</button></div>
+ <input type="date" id="sdate" value="${sDate}" aria-label="Go to date" style="width:140px">
+ <div class="grp2">${[["day","Day"],["week","Week"]].map(([k,l])=>`<button data-sm="${k}" aria-pressed="${sMode===k}">${l}</button>`).join("")}<button data-gomonth="${sDate.slice(0,7)}">Courses</button></div>
+ <select id="sfl" aria-label="Fleet"><option value="ALL">All fleets</option>${FLEETS.map(f=>`<option ${sFleet===f?"selected":""}>${f}</option>`).join("")}</select>
+ <input id="sq" placeholder="Find a person…" value="${esc(sQ)}" aria-label="Find a person" style="width:190px">
+ ${sMode==="day"?`<div class="grp2"><button data-hw="-20" aria-label="Zoom out">−</button><span class="dt" style="align-self:center">${sHW}px</span><button data-hw="20" aria-label="Zoom in">+</button><button data-hw="fit">Fit</button></div>`:""}
+ <span class="sp"></span><button data-tabgo="dash">Plan course</button><button class="needs" data-tabgo="dash">Needs you<b>${need}</b></button><button class="primary" data-newb="1">＋ New booking</button></div>
+ <div class="kstrip">
+ <div class="kc"><b>${capH?Math.round(simH/capH*100):0}%</b><i>Sim use</i><small>${simH.toFixed(0)} of ${capH} h booked</small><div class="meter"><i style="width:${capH?Math.min(100,simH/capH*100):0}%"></i></div></div>
+ <div class="kc"><b>${ss.length}</b><i>Sessions</i><small>${trainees.size} trainees ${sMode==="day"?"this day":"this week"}</small></div>
+ <div class="kc"><b>${fls.length}</b><i>Simulators</i><small>${fls.join(" · ")}</small></div>
+ <div class="kc ${ss.length-timed.length?"warn":""}"><b>${ss.length-timed.length}</b><i>Time not set</i><small>${ss.length-timed.length?"add times in the booking":"all sessions timed"}</small></div>
+ <button class="kc ${need?"warn":""}" data-tabgo="dash"><b>${need}</b><i>To plan</i><small>pilots due, not booked</small></button>
+ <div class="kc ${conf?"bad":""}"><b>${conf}</b><i>Conflicts</i><small>${conf?"same person or instructor overlaps":"nothing double-booked"}</small></div></div>
+ ${sMode==="day"?dayGrid(ss,fls):weekGrid(ss,fls,td)}`;
+ if(sMode==="day"&&sDate===today){const t=new Date();const m=t.getHours()*60+t.getMinutes();const el=$("#view .tl");if(el&&!el.dataset.sc){el.scrollLeft=Math.max(0,(m/60-H0-2)*sHW)}}
+}
+function dayGrid(ss,fls){const W=(H1-H0)*sHW,LAB=210,TBC=190;
+ const res=[...fls.map(f=>({id:"sim:"+f,lab:`<span class="fl">${f}</span>`,sect:"Simulators"})),...fls.map(f=>({id:"class:"+f,lab:`<span class="cl">Classroom ${f}</span>`,sect:"Classrooms"}))];
+ const hrs=Array.from({length:H1-H0},(_,i)=>`<span style="left:${i*sHW}px;width:${sHW}px">${String(H0+i).padStart(2,"0")}:00</span>`).join("");
+ let html=`<div class="tl"><div class="tlg" style="grid-template-columns:${LAB}px ${TBC}px ${W}px;--hw:${sHW}px"><div class="tlh lab" style="position:sticky;left:0;z-index:6">${pd(sDate).toLocaleDateString("en-GB",{weekday:"short",day:"2-digit",month:"short",year:"numeric"}).replace(",","")}</div><div class="tlh tbc">Time not set</div><div class="tlh hrs">${hrs}</div>`;
+ let sect="";for(const r of res){const list=ss.filter(g=>g.res===r.id);if(r.sect==="Classrooms"&&!list.length)continue;if(r.sect!==sect){sect=r.sect;html+=`<div class="sect">${sect}</div>`}
+  const tm=list.filter(g=>g.st!==null),nt=list.filter(g=>g.st===null);const nl=lanes(tm);const LH=Math.max(116,...tm.map(cardH));const rowH=Math.max(128,nl*(LH+8)+6,nt.reduce((a,g)=>a+cardH(g)+6,12));
+  html+=`<div class="rlab" style="min-height:${rowH}px">${r.lab}<span class="av ${list.length?"busy":""}">${list.length?list.length+" SESSION"+(list.length>1?"S":""):"AVAILABLE"}</span></div><div class="tbccol" style="min-height:${rowH}px">${nt.map(g=>evHTML(g,"position:static;height:auto")).join("")}</div>
+  <div class="track" style="height:${rowH}px">${tm.map(g=>{const l=(Math.max(g.st,H0*60)-H0*60)/60*sHW,w=Math.max(60,(Math.min(g.en,H1*60)-Math.max(g.st,H0*60))/60*sHW-6);return evHTML(g,`left:${l+3}px;width:${w}px;top:${6+g.lane*(LH+8)}px;height:${LH}px`)}).join("")}${sDate===today?(()=>{const t=new Date(),m=t.getHours()*60+t.getMinutes();return m>H0*60&&m<H1*60?`<div class="nowl" style="left:${(m-H0*60)/60*sHW}px"></div>`:""})():""}</div>`}
+ return html+`</div></div>`}
+function weekGrid(ss,fls,td){const res=[...fls.map(f=>({id:"sim:"+f,lab:`<span class="fl" style="font-size:20px">${f}</span>`})),...fls.map(f=>({id:"class:"+f,lab:`<span class="cl">Classroom ${f}</span>`}))].filter(r=>r.id.startsWith("sim:")||ss.some(g=>g.res===r.id));
+ const q=sQ.toLowerCase();
+ let h=`<div class="tl"><div class="wkg" style="grid-template-columns:180px repeat(7,minmax(170px,1fr))"><div class="dh" style="position:sticky;left:0;z-index:6">Week</div>${td.map(d=>`<div class="dh ${d===today?"today":""}">${wd(d)} ${short(d)}</div>`).join("")}`;
+ for(const r of res){h+=`<div class="rlab">${r.lab}</div>`+td.map(d=>`<div class="cellw">${ss.filter(g=>g.res===r.id&&g.d===d).map(g=>{const hay=g.items.map(o=>nameOf(o.b)+" "+(o.x.cp||"")+" "+(o.x.pm||"")).join(" ").toLowerCase();return`<button class="chip ${evSt(g)}${q?(hay.includes(q)?" hit":" dim"):""}" data-open="${esc(g.items[0].b.id)}"><b>${esc(g.type)}</b> ${esc(g.items.map(o=>nameOf(o.b)).join(", "))}<small>${g.st!==null?fmtm(g.st)+"–"+fmtm(g.en):"time not set"}${g.items[0].x.cp?" · FI "+esc(g.items[0].x.cp):""}</small></button>`}).join("")}</div>`).join("")}
+ return h+`</div></div>`}
+document.addEventListener("click",e=>{if(view!=="sched")return;const t=e.target.closest("[data-sd],[data-sm],[data-hw],[data-newb]");if(!t)return;
+ if(t.dataset.sd!==undefined){const v=+t.dataset.sd;sDate=v===0?today:add(sDate,v*(sMode==="day"?1:7))}
+ else if(t.dataset.sm)sMode=t.dataset.sm;
+ else if(t.dataset.hw){if(t.dataset.hw==="fit"){const el=$("#view .tl");sHW=Math.max(30,Math.floor(((el?el.clientWidth:1200)-410)/(H1-H0)))}else sHW=Math.min(240,Math.max(30,sHW+ +t.dataset.hw))}
+ else if(t.dataset.newb){const f=sFleet==="ALL"?fleet:sFleet;fleet=f;openQuick("REC",weekOf(sDate));return}
+ sched()});
+document.addEventListener("change",e=>{if(view!=="sched")return;if(e.target.id==="sdate"&&e.target.value){sDate=e.target.value;sched()}if(e.target.id==="sfl"){sFleet=e.target.value;sched()}});
+document.addEventListener("input",e=>{if(view==="sched"&&e.target.id==="sq"){sQ=e.target.value;sched();const n=$("#sq");n.focus();n.setSelectionRange(sQ.length,sQ.length)}});
 /* ---------- dashboard ---------- */
 let dashK="ALL";
 function candWeeks(p,k){const nd=nextDue(p,k);let lo=nowN,hi=nowN+2;if(nd){lo=Math.max(nowN,ymNum(nd.due)-1);hi=Math.max(ymNum(nd.grace),nowN+1)}
