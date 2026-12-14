@@ -282,6 +282,14 @@ td.bc.past{opacity:.55}
 .wlist button.best{border-color:#22c55e;box-shadow:inset 4px 0 0 #22c55e}
 .kstrip button.kc{cursor:pointer}.kstrip button.kc:hover{outline:2px solid var(--acc)}
 </style>
+<style>
+.duesec{padding:12px 14px}.duesec.over{border-color:#f0525a!important}.dh2{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:6px}.dh2 h3{margin:0;font-size:17px}
+table.due{width:100%}table.due td{padding:9px 8px;vertical-align:middle}table.due th{text-align:start;padding:6px 8px}
+table.due td:nth-child(1){width:32%}table.due td:nth-child(2){width:14%}table.due td:nth-child(3){width:14%}table.due td:nth-child(4){width:16%}
+.sbadge{display:inline-block;border-radius:99px;padding:2px 10px;font:700 12px Inter;white-space:nowrap}
+.sbadge.C{background:#22c55e22;color:#4ade80;border:1px solid #22c55e66}.sbadge.P{background:#f5a52422;color:#fbbf24;border:1px solid #f5a52466}.sbadge.X{background:#f0525a1f;color:#ff8a8f;border:1px solid #f0525a66}
+.kc.sel{outline:2px solid var(--acc)}
+</style>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
 
@@ -321,7 +329,7 @@ const FDEF={AW139:{capRec:4,capPc:4,from:"2026-01-01",to:"2027-12-30",note:"Grou
  H145:{capRec:4,capPc:4,from:"2026-01-02",to:"2027-12-31",note:"Ground training Friday · Saturday is course day 2",recSeq:[["TRAVEL DATE",-1],["RECURRENT TRAINING - GROUND",0],["COURSE",1],["RECURRENT TRAINING - VFR",2],["RECURRENT TRAINING - IFR",3],["LOFT",4],["TRAVEL DATE",5]],pcSeq:[["TRAVEL DATE",1],["VFR/IFR",2],["PC",3],["TRAVEL DATE",4]]},
  H160:{capRec:4,capPc:4,from:"2026-01-01",to:"2027-12-30",note:"Ground training Thursday · Saturday off (assumed – change in Settings)",...AWSEQ}};
 const GDEF={on:42,off:42,rule:"either"};
-let G={...GDEF},FS={},P=[],B=[],db=null,view=location.hash.slice(1)||"sched",month=null,crewFilter="all",crewQ="",pendingRender=false,profileId=null;
+let G={...GDEF},FS={},P=[],B=[],db=null,view=location.hash.slice(1)||"due",month=null,crewFilter="all",crewQ="",pendingRender=false,profileId=null;
 let fleet="AW139";try{const f=localStorage.getItem("fleet");if(FLEETS.includes(f))fleet=f}catch(e){}
 const FL=()=>({...FDEF[fleet],...(FS[fleet]||{})});
 const fleetsOf=p=>p&&Array.isArray(p.fleets)&&p.fleets.length?p.fleets:["AW139"];
@@ -384,7 +392,7 @@ async function savePilot(p){if(!db)return;const {id,...data}=p;try{await db.doc(
 const newId=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- shell ---------- */
-const TABS=[["sched","Planning board"],["dash","Plan"],["slots","Courses"],["booked","Booked"],["crew","Crew"],["settings","Setup"]];
+const TABS=[["due","Due list"],["slots","Courses"],["crew","Crew"],["settings","Setup"]];
 const nowN=(()=>{const t=pd(today);return t.getFullYear()*12+t.getMonth()})();
 const ymOf=s=>{const d=pd(s);return{y:d.getFullYear(),m:d.getMonth()}};
 const KN={REC:"Recurrent",PC:"VFR / IFR / PC"};
@@ -396,7 +404,7 @@ function isoWeek(s){const d=pd(s);const t=new Date(Date.UTC(d.getFullYear(),d.ge
 const HOR=()=>+(G.horizon||3);
 function upcoming(p,k,fl){fl=fl||fleet;return B.filter(b=>b.pilot===p.id&&b.kind===k&&fleetOf(b)===fl&&isOpenSt(b)&&lastDay(b)>=today).sort((a,b)=>first(a)<first(b)?-1:1)[0]}
 function nextDue(p,k,fl){const c=currency(p,fl)[k];if(c)return{due:c.due,grace:c.grace,rec:true};const bm=MON.indexOf(p.base);if(bm<0)return null;const km=k==="REC"?bm:(bm+6)%12;const hist=p.recTo||p.pcTo||p.recDone||p.pcDone||B.some(b=>b.pilot===p.id&&fleetOf(b)===(fl||fleet)&&b.status==="COMPLETED"&&b.kind!=="OTHER");let q=hist?nowN-6:nowN-1;while(((q-km)%12+12)%12)q++;const d=ym(0,q);return{due:d,grace:ym(d.y,d.m+1)}}
-function planState(p,k,fl){const nd=nextDue(p,k,fl);let b=upcoming(p,k,fl);if(!b&&k==="PC"&&nd){const r=upcoming(p,"REC",fl);if(r){const n=ymNum(ymOf(first(r)));if(n<=ymNum(nd.grace))b=r}}
+function planState(p,k,fl){const nd=nextDue(p,k,fl);let b=upcoming(p,k,fl);if(!b&&k==="PC"&&nd){const r=upcoming(p,"REC",fl);if(r){const n=ymNum(ymOf(first(r)));if(n<=ymNum(nd.grace)||nowN>ymNum(nd.grace))b=r}}
  if(b)return{st:"SCHED",b,nd};if(!nd)return{st:"NOBASE",nd};
  const st=nowN>ymNum(nd.grace)?"OVERDUE":ymNum(nd.due)-nowN<=HOR()?"PENDING":"LATER";return{st,nd}}
 const PS={SCHED:["C","Scheduled"],PENDING:["P","To plan"],OVERDUE:["X","Overdue"],LATER:["N","Not due yet"],NOBASE:["N","No base month"]};
@@ -413,12 +421,12 @@ function render(){
  kpis();
  $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k||(view==="pilot"&&k==="crew")}">${l}</button>`).join("");
  if(!P.length&&view!=="settings"){$("#view").innerHTML=`<div class="sec"><h3>Welcome – load your data</h3><p>This planner keeps everything in this browser. Go to <b>Settings → Import backup</b> and choose your backup file, then import your slot booking workbook.</p><button class="primary" id="gotoset">Open Settings</button></div>`;return}
- ({sched,dash,slots,booked,crew,pilot:profile,rotation,settings}[view]||sched)();
+ ({due:dueList,sched,dash,slots,booked,crew,pilot:profile,rotation,settings}[view]||dueList)();
 }
 $("#fleets").addEventListener("click",e=>{const b=e.target.closest("[data-fleet]");if(!b)return;fleet=b.dataset.fleet;try{localStorage.setItem("fleet",fleet)}catch(err){}month=null;render()});
 $("#nav").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;slotsScrolled=false;go(t.dataset.tab)});
 function go(v){view=v;history.replaceState(null,"","#"+v);render();window.scrollTo(0,0)}
-window.addEventListener("hashchange",()=>{view=location.hash.slice(1)||"sched";render()});
+window.addEventListener("hashchange",()=>{view=location.hash.slice(1)||"due";render()});
 
 /* ---------- auto-complete past training ---------- */
 const autoSeen=new Set();
@@ -470,6 +478,39 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-cyc]");if(
 });
 
 
+/* ---------- due list (main screen) ---------- */
+let dRange=3,dFil="all",dQ="";
+function dueItems(){const out=[];const lim=nowN+dRange-1;
+ for(const p of FP()){const r=planState(p,"REC"),c=planState(p,"PC");
+  const mk=(k,st,both)=>({p,k,st,both,m:(st.st==="OVERDUE"||ymNum(st.nd.grace)<nowN)?-1:ymNum(st.nd.due)});
+  const inR=st=>st.nd&&(st.st==="OVERDUE"||(st.st==="SCHED"&&ymNum(st.nd.grace)<nowN)||(ymNum(st.nd.due)<=lim&&ymNum(st.nd.grace)>=nowN));
+  const rIn=inR(r),cIn=inR(c);
+  const same=rIn&&cIn&&((r.st==="SCHED"&&c.st==="SCHED"&&c.b===r.b)||(r.st!=="SCHED"&&c.st!=="SCHED"&&ymNum(c.nd.grace)>=ymNum(r.nd.due)-1));
+  if(same)out.push(mk("REC",r.st==="SCHED"?r:{...r,st:(r.st==="OVERDUE"||c.st==="OVERDUE")?"OVERDUE":r.st,nd:{due:ymNum(c.nd.due)<ymNum(r.nd.due)?c.nd.due:r.nd.due,grace:r.nd.grace}},true));
+  else{if(rIn)out.push(mk("REC",r));if(cIn)out.push(mk("PC",c))}}
+ return out}
+function dueList(){
+ const all=dueItems();const q=dQ.toLowerCase();
+ const nNeed=all.filter(x=>x.st.st!=="SCHED").length,nOver=all.filter(x=>x.st.st==="OVERDUE").length,nSch=all.filter(x=>x.st.st==="SCHED").length,nConf=all.filter(x=>x.st.st==="SCHED"&&x.st.b.status==="CONFIRMED").length;
+ const list=all.filter(x=>dFil==="all"||(dFil==="need"&&x.st.st!=="SCHED")||(dFil==="sched"&&x.st.st==="SCHED")).filter(x=>!q||`${x.p.name} ${x.p.epn}`.toLowerCase().includes(q))
+  .sort((a,b)=>a.m-b.m||(a.st.st==="SCHED")-(b.st.st==="SCHED")||a.p.name.localeCompare(b.p.name));
+ const groups=[];for(const x of list){const key=x.m<0?"over":String(x.m);let g=groups.find(g=>g.key===key);if(!g){g={key,title:x.m<0?"Overdue – past grace month (book first)":`Due ${ymTxt(ym(0,x.m))}`,items:[]};groups.push(g)}g.items.push(x)}
+ const row=x=>{const st=x.st;const tr=x.k==="REC"?(x.both?"Recurrent + PC":"Recurrent"):"VFR / IFR / PC";
+  const stat=st.st==="SCHED"?`<span class="sbadge ${STL[st.st==="SCHED"?st.b.status:""]?.[0]}">${st.b.status==="CONFIRMED"?"✔ Confirmed":"○ Planned"}</span>`:`<span class="sbadge X">${st.st==="OVERDUE"?"Overdue":"Not scheduled"}</span>`;
+  return`<tr${st.st==="SCHED"?` class="click" data-open="${esc(st.b.id)}"`:""}><td><button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><small>${esc(x.p.role||"")} · EPN ${esc(x.p.epn||"—")} · base ${esc(x.p.base||"—")}</small></td><td>${tr}</td><td class="mono">${st.nd?`${ymTxt(st.nd.due)}<small>grace ${ymTxt(st.nd.grace)}</small>`:"—"}</td><td class="mono">${st.st==="SCHED"?esc(span(st.b)):"—"}</td><td>${stat}</td><td class="r">${st.st==="SCHED"?"":`<button class="primary sm" data-bookfor="${esc(x.p.id)}" data-bk="${x.k}">Book</button>`}</td></tr>`};
+ $("#view").innerHTML=`<div class="tb"><h2 style="margin:0 12px 0 0;font-size:22px">${fleet} · due in the next</h2>
+ <div class="grp2">${[[3,"3 months"],[6,"6 months"]].map(([n,l])=>`<button data-dr="${n}" aria-pressed="${dRange===n}">${l}</button>`).join("")}</div>
+ <input id="dq" placeholder="Find a pilot…" value="${esc(dQ)}" aria-label="Find a pilot" style="width:200px"><span class="sp"></span></div>
+ <div class="kstrip" style="grid-template-columns:repeat(4,minmax(150px,1fr))">
+ <button class="kc ${dFil==="all"?"sel":""}" data-df="all"><b>${all.length}</b><i>Due</i><small>pilot trainings in ${dRange} months</small></button>
+ <button class="kc warn ${dFil==="need"?"sel":""}" data-df="need"><b>${nNeed}</b><i>Need scheduling</i><small>${nOver?`<span class="red">${nOver} overdue</span>`:"none overdue"}</small></button>
+ <button class="kc ${dFil==="sched"?"sel":""}" data-df="sched"><b>${nSch}</b><i>Scheduled</i><small>${nConf} confirmed · ${nSch-nConf} planned</small></button>
+ <div class="kc"><b>${all.length?Math.round(nSch/all.length*100):0}%</b><i>Covered</i><small>of due trainings scheduled</small><div class="meter"><i style="width:${all.length?nSch/all.length*100:0}%"></i></div></div></div>
+ ${groups.map(g=>{const ns=g.items.filter(x=>x.st.st==="SCHED").length;return`<section class="sec duesec${g.key==="over"?" over":""}"><div class="dh2"><h3>${g.title}</h3><span class="note">${g.items.length} due · <b style="color:#22c55e">${ns} scheduled</b> · <b style="color:${g.items.length-ns?"#f5a524":"inherit"}">${g.items.length-ns} to schedule</b></span></div>
+ <div class="scroll"><table class="simple due"><thead><tr><th>Pilot</th><th>Training</th><th>Due</th><th>Training dates</th><th>Status</th><th></th></tr></thead><tbody>${g.items.map(row).join("")}</tbody></table></div></section>`}).join("")||'<div class="sec">Nothing due in this period.</div>'}`;
+}
+document.addEventListener("click",e=>{if(view!=="due")return;const t=e.target.closest("[data-dr],[data-df]");if(!t)return;if(t.dataset.dr)dRange=+t.dataset.dr;else dFil=t.dataset.df;dueList()});
+document.addEventListener("input",e=>{if(view==="due"&&e.target.id==="dq"){dQ=e.target.value;dueList();const n=$("#dq");n.focus();n.setSelectionRange(dQ.length,dQ.length)}});
 /* ---------- planning board ---------- */
 let bStart=null,bSpan=13,bFil="todo",bQ="";
 function sched(){
