@@ -365,10 +365,11 @@ function currency(p,fl){fl=fl||fleet;const bm=MON.indexOf(p.base);const pm=bm<0?
  const done=k=>B.filter(b=>b.pilot===p.id&&b.kind===k&&fleetOf(b)===fl&&b.status==="COMPLETED").map(b=>b.doneTo||lastDay(b));
  const rec=[...done("REC"),...(p.recTo?[p.recTo]:p.recDone?[p.recDone+"-15"]:[])].map(d=>({d,due:dueOf(d,bm)}));
  const pcs=[...done("PC"),...(p.pcTo?[p.pcTo]:p.pcDone?[p.pcDone+"-15"]:[])].map(d=>({d,due:dueOf(d,pm)}));
+ const cut=G.assumeBefore===undefined?"2026-10":G.assumeBefore;if(cut&&bm>=0){const cn=ymNum(ymOf(cut+"-01"));let k=cn-1;while(((k-bm)%12+12)%12)k--;if(Math.floor(k/12)===Math.floor(cn/12)){const a=ym(0,k);const ad=`${a.y}-${String(a.m+1).padStart(2,"0")}-15`;if(!rec.some(x=>ymNum(x.due)>=k))rec.push({d:ad,due:a,assumed:true})}}
  const lr=rec.sort((a,b)=>ymNum(b.due)-ymNum(a.due))[0];
- const lc=[...rec,...pcs].map(x=>({d:x.d,due:dueOf6(x.d,bm)})).sort((a,b)=>ymNum(b.due)-ymNum(a.due))[0];
+ const lc=[...rec,...pcs].map(x=>({d:x.d,due:dueOf6(x.d,bm),assumed:x.assumed})).sort((a,b)=>ymNum(b.due)-ymNum(a.due))[0];
  const mk=(last,add)=>{if(!last)return null;const due=ym(last.due.y,last.due.m+add),grace=ym(due.y,due.m+1);const t=pd(today),n=t.getFullYear()*12+t.getMonth();
-  const st=n>ymNum(grace)?"EXPIRED":n===ymNum(grace)?"GRACE":n===ymNum(due)?"DUE":ymNum(due)-n<=2?"SOON":"VALID";return{last:last.d,due,grace,st}};
+  const st=n>ymNum(grace)?"EXPIRED":n===ymNum(grace)?"GRACE":n===ymNum(due)?"DUE":ymNum(due)-n<=2?"SOON":"VALID";return{last:last.d,due,grace,st,assumed:!!last.assumed}};
  return{REC:mk(lr,12),PC:mk(lc,6)}}
 const CST={VALID:["C","Valid"],SOON:["P","Due soon"],DUE:["P","Due this month"],GRACE:["P","In grace month"],EXPIRED:["X","Expired"]};
 const curCell=c=>c?`<span class="pill ${CST[c.st][0]}">${CST[c.st][1]}</span><small>due ${ymTxt(c.due)} · grace/expiry ${ymTxt(c.grace)}</small>`:'<span class="note">no completed record</span>';
@@ -777,7 +778,7 @@ $("#view").addEventListener("change",async e=>{
  if(t.dataset.mail){const p={...pById(t.dataset.mail)};p.email=t.value.trim();await savePilot(p);return}
  if(t.dataset.set){const n={...(FS[fleet]||{})};const k=t.dataset.set;n[k]=t.type==="number"?+t.value:t.value;try{await db.doc("settings/"+fleet).set(n)}catch(err){setStatus("Couldn't save settings.")}return}
  if(t.dataset.gsel){const n={...G};n[t.dataset.gsel]=t.value;try{await db.doc("settings/main").set(n)}catch(err){setStatus("Couldn't save settings.")}return}
- if(t.dataset.gset){const n={...G};n[t.dataset.gset]=+t.value;try{await db.doc("settings/main").set(n)}catch(err){setStatus("Couldn't save settings.")}return}
+ if(t.dataset.gset){const n={...G};n[t.dataset.gset]=t.type==="month"?t.value:+t.value;try{await db.doc("settings/main").set(n)}catch(err){setStatus("Couldn't save settings.")}return}
  if(t.dataset.pf){const p={...pById(profileId)};const k=t.dataset.pf;let v=t.type==="checkbox"?t.checked:t.value.trim();if(k==="rotOn"||k==="rotOff")v=v===""?"":+v;
   if(k==="fleets"){v=[...document.querySelectorAll("[data-pf=fleets]")].filter(c=>c.checked).map(c=>c.value);if(!v.length){t.checked=true;return}}
   p[k]=v;await savePilot(p);return}
@@ -805,7 +806,7 @@ function goBack(){const b=backTo;view=b.view;history.replaceState(null,"","#"+b.
 function profile(){
  const p=pById(profileId)||FP()[0];if(!p){$("#view").innerHTML='<p>No pilots yet.</p>';return}profileId=p.id;
  const bs=B.filter(b=>b.pilot===p.id).sort((a,b)=>first(a)<first(b)?1:-1);
- const line=(f,k)=>{const s=planState(p,k,f);const c=currency(p,f)[k];return`<tr><td>${f} ${k==="REC"?"Recurrent":"PC"}</td><td>${c?`last done ${esc(short(c.last))} ${c.last.slice(0,4)}`:'<span class="note">no record</span>'}</td><td>${s.st==="SCHED"?`${stPill(s.b.status)} ${esc(span(s.b))}`:s.nd?`${s.st==="OVERDUE"?'<span class="red">Overdue</span> – ':s.st==="PENDING"?'<span class="amb">To plan</span> – ':""}due ${ymTxt(s.nd.due)} · grace ${ymTxt(s.nd.grace)}`:"set base month"}</td><td class="r">${s.st==="SCHED"?"":`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="${k}">Book</button>`}</td></tr>`};
+ const line=(f,k)=>{const s=planState(p,k,f);const c=currency(p,f)[k];return`<tr><td>${f} ${k==="REC"?"Recurrent":"PC"}</td><td>${c?`${c.assumed?`assumed done ${MON[+c.last.slice(5,7)-1]} ${c.last.slice(0,4)}`:`last done ${esc(short(c.last))} ${c.last.slice(0,4)}`}`:'<span class="note">no record</span>'}</td><td>${s.st==="SCHED"?`${stPill(s.b.status)} ${esc(span(s.b))}`:s.nd?`${s.st==="OVERDUE"?'<span class="red">Overdue</span> – ':s.st==="PENDING"?'<span class="amb">To plan</span> – ':""}due ${ymTxt(s.nd.due)} · grace ${ymTxt(s.nd.grace)}`:"set base month"}</td><td class="r">${s.st==="SCHED"?"":`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="${k}">Book</button>`}</td></tr>`};
  $("#view").innerHTML=`<div class="bar"><button data-goback="1">← Back to ${esc(VNAME[backTo.view]||"Crew")}</button></div>
  <div class="sec"><h2 style="margin:0;font-size:32px">${esc(p.name)}</h2><p class="note" style="margin:2px 0 12px">${esc(p.role)} · EPN ${esc(p.epn)} · base month <b>${esc(p.base||"—")}</b> · ${esc(fleetsOf(p).join(" / "))}${p.email?" · "+esc(p.email):""}</p>
  <table class="simple"><tbody>${fleetsOf(p).flatMap(f=>[line(f,"REC"),line(f,"PC")]).join("")}</tbody></table></div>
@@ -988,6 +989,7 @@ function settings(){
  <label>ON rotation (days)<input type="number" data-gset="on" value="${esc(G.on)}"></label><label>OFF rotation (days)<input type="number" data-gset="off" value="${esc(G.off)}"></label>
  <label>Rotation rule<select data-gsel="rule">${Object.entries({either:"Either ON or OFF (no flags)",off:"OFF rotation only",on:"ON rotation only"}).map(([k,l])=>`<option value="${k}" ${(G.rule||"either")===k?"selected":""}>${l}</option>`).join("")}</select></label></div>
  <label style="display:grid;gap:4px;font-size:13px;color:var(--mute);margin-top:10px;max-width:320px">Show pilots as "To plan" this many months before they are due<input type="number" min="1" max="12" data-gset="horizon" value="${esc(HOR())}"></label>
+ <label style="display:grid;gap:4px;font-size:13px;color:var(--mute);margin-top:10px;max-width:420px">Treat recurrents with a base month from January up to (not including) this month as completed – same year<input type="month" data-gset="assumeBefore" value="${esc(G.assumeBefore===undefined?"2026-10":G.assumeBefore)}"></label><p class="note">Clear the box to switch this off. Pilots with a real completed record always use that record.</p>
  <p class="note">6×6 = 42 days ON / 42 OFF. A pilot with a different pattern can override it on their profile. Rule now: ${RULETXT[G.rule]||RULETXT.either}.</p></div>
  </details><details class="sec"><summary><b>${fleet} weeks & slots</b></summary><div><h3>${fleet} weeks &amp; capacity</h3><div class="f">
  <label>REC slots per week<input type="number" data-set="capRec" value="${esc(F.capRec)}"></label><label>PC slots per week<input type="number" data-set="capPc" value="${esc(F.capPc)}"></label>
