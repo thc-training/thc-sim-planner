@@ -420,7 +420,7 @@ function kpis(){
 }
 function render(){
  kpis();
- $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k||(view==="pilot"&&k==="crew")}">${l}</button>`).join("");
+ $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k||(view==="pilot"&&k===(backTo.view||"crew"))}">${l}</button>`).join("");
  if(!P.length&&view!=="settings"){$("#view").innerHTML=`<div class="sec"><h3>Welcome – load your data</h3><p>This planner keeps everything in this browser. Go to <b>Settings → Import backup</b> and choose your backup file, then import your slot booking workbook.</p><button class="primary" id="gotoset">Open Settings</button></div>`;return}
  ({due:dueList,sched,dash,slots,booked,crew,pilot:profile,rotation,settings}[view]||dueList)();
 }
@@ -428,6 +428,7 @@ $("#fleets").addEventListener("click",e=>{const b=e.target.closest("[data-fleet]
 $("#nav").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;slotsScrolled=false;go(t.dataset.tab)});
 function go(v){view=v;history.replaceState(null,"","#"+v);render();window.scrollTo(0,0)}
 window.addEventListener("hashchange",()=>{view=location.hash.slice(1)||"due";render()});
+window.addEventListener("popstate",()=>{if(view==="pilot"&&location.hash!=="#pilot")goBack()});
 
 /* ---------- auto-complete past training ---------- */
 const autoSeen=new Set();
@@ -474,7 +475,7 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-cyc]");if(
  const q=e.target.closest("[data-qk]");if(q){openQuick(q.dataset.qk,q.dataset.qw,q.dataset.qslot||null);return}
  const qb=e.target.closest("[data-qbp]");if(qb){quickBook(qb.dataset.qbp,qb.dataset.qbk,qb.dataset.qbw);return}
  const ed=e.target.closest("[data-edit]");if(ed){openPanel(ed.dataset.edit);return}
- const tg=e.target.closest("[data-tabgo]");if(tg){go(tg.dataset.tabgo);return}const gm=e.target.closest("[data-gomonth]");if(gm){month=gm.dataset.gomonth;go("slots");return}
+ if(e.target.closest("[data-goback]")){goBack();return}const tg=e.target.closest("[data-tabgo]");if(tg){go(tg.dataset.tabgo);return}const gm=e.target.closest("[data-gomonth]");if(gm){month=gm.dataset.gomonth;go("slots");return}
  const sh=e.target.closest("[data-shareb]");if(sh){const b=B.find(x=>x.id===sh.dataset.shareb);const p=pById(b.pilot);if(!p)return;D=null;QK=null;$("#dlgT").textContent="Training plan";$("#dlgB").innerHTML='<div id="share"></div>';shareBox($("#share"),p,B.filter(x=>x.pilot===p.id&&x.status&&lastDay(x)>=today||x.id===b.id));$("#dlg").showModal();return}
 });
 
@@ -798,12 +799,14 @@ function addPilotForm(){
 
 /* ---------- pilot profile ---------- */
 function nextOn(p){if(!p.rot)return"";const on=onD(p),c=on+offD(p);const n=Math.round((pd(today)-pd(p.rot))/DAY);const k=((n%c)+c)%c;return k<on?`ON now → ${short(add(today,on-k-1))}`:`next ON ${short(add(today,c-k))}`}
-function openProfile(id){profileId=id;view="pilot";history.replaceState(null,"","#pilot");render();window.scrollTo(0,0)}
+let backTo={view:"crew",y:0};const VNAME={due:"Due list",slots:"Courses",crew:"Crew",settings:"Setup",sched:"Planning board",dash:"Plan",booked:"Booked"};
+function openProfile(id){if(view!=="pilot")backTo={view,y:window.scrollY};profileId=id;view="pilot";history.pushState(null,"","#pilot");render();window.scrollTo(0,0)}
+function goBack(){const b=backTo;view=b.view;history.replaceState(null,"","#"+b.view);render();window.scrollTo(0,b.y);setTimeout(()=>window.scrollTo(0,b.y),60)}
 function profile(){
  const p=pById(profileId)||FP()[0];if(!p){$("#view").innerHTML='<p>No pilots yet.</p>';return}profileId=p.id;
  const bs=B.filter(b=>b.pilot===p.id).sort((a,b)=>first(a)<first(b)?1:-1);
  const line=(f,k)=>{const s=planState(p,k,f);const c=currency(p,f)[k];return`<tr><td>${f} ${k==="REC"?"Recurrent":"PC"}</td><td>${c?`last done ${esc(short(c.last))} ${c.last.slice(0,4)}`:'<span class="note">no record</span>'}</td><td>${s.st==="SCHED"?`${stPill(s.b.status)} ${esc(span(s.b))}`:s.nd?`${s.st==="OVERDUE"?'<span class="red">Overdue</span> – ':s.st==="PENDING"?'<span class="amb">To plan</span> – ':""}due ${ymTxt(s.nd.due)} · grace ${ymTxt(s.nd.grace)}`:"set base month"}</td><td class="r">${s.st==="SCHED"?"":`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="${k}">Book</button>`}</td></tr>`};
- $("#view").innerHTML=`<div class="bar"><button data-tabgo="crew">← Crew</button></div>
+ $("#view").innerHTML=`<div class="bar"><button data-goback="1">← Back to ${esc(VNAME[backTo.view]||"Crew")}</button></div>
  <div class="sec"><h2 style="margin:0;font-size:32px">${esc(p.name)}</h2><p class="note" style="margin:2px 0 12px">${esc(p.role)} · EPN ${esc(p.epn)} · base month <b>${esc(p.base||"—")}</b> · ${esc(fleetsOf(p).join(" / "))}${p.email?" · "+esc(p.email):""}</p>
  <table class="simple"><tbody>${fleetsOf(p).flatMap(f=>[line(f,"REC"),line(f,"PC")]).join("")}</tbody></table></div>
  <div class="sec"><h3>Rotation</h3><div class="f"><label>First day of any ON rotation<input type="date" data-pf="rot" value="${esc(p.rot||"")}"></label><label>ON days<input type="number" data-pf="rotOn" value="${esc(p.rotOn||"")}" placeholder="${G.on}"></label><label>OFF days<input type="number" data-pf="rotOff" value="${esc(p.rotOff||"")}" placeholder="${G.off}"></label></div>
