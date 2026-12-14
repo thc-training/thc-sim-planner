@@ -167,7 +167,7 @@ const FDEF={AW139:{capRec:4,capPc:4,from:"2026-11-26",to:"2027-12-30",note:"Grou
  H145:{capRec:4,capPc:4,from:"2026-11-27",to:"2027-12-31",note:"Ground training Friday · Saturday is course day 2",recSeq:[["TRAVEL DATE",-1],["RECURRENT TRAINING - GROUND",0],["COURSE",1],["RECURRENT TRAINING - VFR",2],["RECURRENT TRAINING - IFR",3],["LOFT",4],["TRAVEL DATE",5]],pcSeq:[["TRAVEL DATE",1],["VFR/IFR",2],["PC",3],["TRAVEL DATE",4]]},
  H160:{capRec:4,capPc:4,from:"2026-12-03",to:"2027-12-30",note:"Ground training Thursday · Saturday off (assumed – change in Settings)",...AWSEQ}};
 const GDEF={on:42,off:42,rule:"either"};
-let G={...GDEF},FS={},P=[],B=[],db=null,view=location.hash.slice(1)||"planner",month=null,crewFilter="all",crewQ="",pendingRender=false,proposals=[],profileId=null;
+let G={...GDEF},FS={},P=[],B=[],db=null,view=location.hash.slice(1)||"planner",month=null,crewFilter="all",crewQ="",pendingRender=false,profileId=null;
 let fleet="AW139";try{const f=localStorage.getItem("fleet");if(FLEETS.includes(f))fleet=f}catch(e){}
 const FL=()=>({...FDEF[fleet],...(FS[fleet]||{})});
 const fleetsOf=p=>p&&Array.isArray(p.fleets)&&p.fleets.length?p.fleets:["AW139"];
@@ -240,7 +240,7 @@ function render(){
  $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k}">${l}</button>`).join("");
  ({planner,crew,pilot:profile,rotation,windows,settings}[view]||planner)();
 }
-$("#fleets").addEventListener("click",e=>{const b=e.target.closest("[data-fleet]");if(!b)return;fleet=b.dataset.fleet;try{localStorage.setItem("fleet",fleet)}catch(err){}month=null;proposals=[];render()});
+$("#fleets").addEventListener("click",e=>{const b=e.target.closest("[data-fleet]");if(!b)return;fleet=b.dataset.fleet;try{localStorage.setItem("fleet",fleet)}catch(err){}month=null;render()});
 $("#nav").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;view=t.dataset.tab;history.replaceState(null,"","#"+view);render()});
 window.addEventListener("hashchange",()=>{view=location.hash.slice(1)||"planner";render()});
 
@@ -498,38 +498,12 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("change",e=>{if(e.target.id==="winall"){winAll=e.target.checked;windows()}});
 
-/* ---------- auto-plan (not shown) ---------- */
-function auto(){
- $("#view").innerHTML=`<div class="sec"><h3>Auto-plan ${fleet} REC &amp; PC</h3>
- <p>Places every pilot who has no REC or PC yet into an empty slot, and moves <b>planned</b> (not confirmed) bookings that clash with the pilot's OFF rotation.</p>
- <ul class="note"><li>REC in the base month, else the month before.</li><li>PC 6 months after base month, else 5 or 7.</li><li>Only ${fleet} weeks after today, at most ${FL().capRec} REC and ${FL().capPc} PC per week, the emptiest week first.</li><li>Rotation rule: ${RULETXT[G.rule]||RULETXT.either}. Pilots ticked manual are skipped.</li></ul>
- <button class="primary" id="run">Preview plan</button></div><div id="prop"></div>`;
-}
-function capLeft(w,k,extra){const list=FB().filter(b=>b.week===w&&b.kind===k&&!extra.has(b.id));const filled=list.filter(b=>b.pilot||b.pilotName).length;return Math.max(k==="REC"?+FL().capRec:+FL().capPc,list.length)-filled-proposals.filter(x=>x.w===w&&x.k===k).length}
-function propose(){
- proposals=[];const ws=weeks().filter(w=>add(w,-1)>today);
- const targets=(p,k)=>{const b=MON.indexOf(p.base);if(b<0)return[];return(k==="REC"?[0,-1]:[6,5,7]).map(o=>(b+o+12)%12)};
- const place=(p,k,moving)=>{for(const m of targets(p,k)){const cand=ws.filter(w=>pd(w).getMonth()===m).filter(w=>{const days=seqDays(k,w);return fits(p,days)}).filter(w=>capLeft(w,k,moving?new Set([moving.id]):new Set())>0);
-  if(cand.length){cand.sort((a,b)=>FB().filter(x=>x.week===a&&x.kind===k).length-FB().filter(x=>x.week===b&&x.kind===k).length||(a<b?-1:1));return cand[0]}}return null};
- for(const b of FB().filter(b=>b.pilot&&b.status!=="CONFIRMED"&&b.status!=="COMPLETED"&&offDays(b)>0&&b.kind!=="OTHER")){const p=pById(b.pilot);const w=place(p,b.kind,b);proposals.push({p,k:b.kind,w,move:b,why:w?`move – ${offDays(b)} day(s) break the rotation rule`:`clash, no fitting week free in target months`})}
- for(const k of["REC","PC"])for(const p of FP()){if(cover(p,k))continue;const w=place(p,k,null);proposals.push({p,k,w,why:w?"not planned yet":"no free slot in target months"})}
- const ok=proposals.filter(x=>x.w);
- $("#prop").innerHTML=`<div class="sec"><h3>${ok.length} change(s) ready · ${proposals.length-ok.length} need your decision</h3>
- <div class="scroll"><table><thead><tr><th>Apply</th><th>Pilot</th><th>Type</th><th>Base</th><th>Week of</th><th>Reason</th></tr></thead><tbody>
- ${proposals.map((x,i)=>`<tr><td>${x.w?`<input type="checkbox" data-pi="${i}" checked aria-label="Apply">`:""}</td><td>${esc(x.p.name)}</td><td>${x.k}</td><td>${esc(x.p.base)}</td><td>${x.w?nice(x.w):"—"}</td><td>${esc(x.why)}</td></tr>`).join("")}
- </tbody></table></div>${ok.length?`<button class="primary" id="apply" style="margin-top:10px">Apply selected</button>`:""}</div>`;
-}
-document.addEventListener("click",async e=>{
- if(e.target.id==="run"){propose();return}
- if(e.target.id==="apply"){const t=e.target;t.disabled=true;const sel=[...document.querySelectorAll("[data-pi]:checked")].map(c=>proposals[+c.dataset.pi]);let n=0;
-  const usedRes=new Set();
-  for(const x of sel){n++;t.textContent=`Saving ${n}/${sel.length}…`;
-   const res=!x.move&&FB().find(b=>b.week===x.w&&b.kind===x.k&&!b.pilot&&!b.pilotName&&!usedRes.has(b.id));
-   if(res){usedRes.add(res.id);await saveBooking({...res,pilot:x.p.id,status:"PLANNED"});continue}
-   if(x.move){const b={...x.move,week:x.w,days:seqDays(x.k,x.w).map((d,i)=>({...d,cp:x.move.days[i]?.cp||"",pm:x.move.days[i]?.pm||""}))};await saveBooking(b)}
-   else await saveBooking({id:newId(),fleet,week:x.w,kind:x.k,label:x.k==="REC"?"Recurrent":"VFR/IFR/PC",pilot:x.p.id,pilotName:"",status:"PLANNED",source:"auto",days:seqDays(x.k,x.w)})}
-  proposals=[];t.textContent="Done";setTimeout(()=>{view="planner";render()},400)}
-});
+const isAuto=b=>b.status==="PLANNED"&&(b.source==="auto"||(b.source==="plan"&&/^[bh]\d{4}$/.test(b.id)));
+document.addEventListener("click",e=>{if(e.target.id!=="rmauto")return;const list=B.filter(isAuto);if(!list.length)return;
+ D=null;$("#dlgT").textContent="Remove auto-planned bookings";
+ $("#dlgB").innerHTML=`<p>Remove <b>${list.length}</b> auto-planned slot${list.length>1?"s":""} (all amber / Planned)?</p><p class="note">${["AW139","H145","H160"].map(f=>`${f}: ${list.filter(b=>fleetOf(b)===f).length}`).join(" · ")}. Download a backup first if you're unsure.</p><div class="row"><button class="danger" id="rmayes">Yes, remove</button><button id="rmano">Cancel</button></div>`;
+ $("#dlg").showModal();$("#rmano").onclick=()=>$("#dlg").close();
+ $("#rmayes").onclick=async()=>{$("#rmayes").disabled=true;let n=0;for(const b of list){await delBooking(b.id);n++;if(n%20===0)$("#rmayes").textContent=`Removing ${n}/${list.length}…`}$("#dlg").close();setStatus(`${list.length} auto-planned bookings removed.`)}});
 
 /* ---------- settings ---------- */
 function settings(){
@@ -544,6 +518,7 @@ function settings(){
  <label>Week note<input data-set="note" value="${esc(F.note)}"></label></div>
  <p class="note">The weekday of the first week sets the ground day. New REC slots: ${F.recSeq.map(([t,o])=>`${esc(t)} (${o>=0?"+":""}${o})`).join(" · ")}. New PC slots: ${F.pcSeq.map(([t,o])=>`${esc(t)} (+${o})`).join(" · ")} days from the ground day.</p></div>
  <div class="sec"><h3>Export</h3><p class="note">Copies every booking of all fleets as CSV, ready to paste into Excel.</p><button id="csv" class="primary">Copy bookings as CSV</button> <span id="csvn" class="note"></span></div>
+ <div class="sec"><h3>Remove auto-planned bookings</h3><p class="note">Deletes the amber <b>Planned</b> slots the auto-plan created${(()=>{const n=B.filter(isAuto).length;return n?` – <b>${n}</b> found across all fleets`:" – none left"})()}. Confirmed and completed slots, bookings from your workbook and bookings you made yourself stay.</p><button class="danger" id="rmauto"${B.some(isAuto)?"":" disabled"}>Remove auto-planned bookings</button><span id="rmauton" class="note"></span></div>
  <div class="sec"><h3>Import booking workbook (Excel)</h3><p class="note">Upload <b>THC_Training_Slot_Booking_2027.xlsx</b> after you update it. Bookings in the AW139 / H145 / H160 month tabs are added or updated here. Slots you marked <b>Completed</b> in the app stay completed. Bookings you created in the app are kept. You see a summary before anything changes.</p>
  <div class="row"><label class="note">Choose workbook <input type="file" id="xlsxfile" accept=".xlsx,.xlsm"></label><span id="xlsxn" class="note"></span></div></div>
  <div class="sec"><h3>Backup &amp; move data</h3><p class="note">All pilots, bookings, rotations and settings as one JSON text – use it to move your data into the GitHub app (Settings → Import) or keep a backup.</p>
