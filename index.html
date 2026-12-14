@@ -381,10 +381,19 @@ function profile(){
  <div class="scroll"><table class="grid"><tbody><tr>${strip.join("")}</tr></tbody></table></div><p class="note">Next 50 weeks: green ON · grey OFF · R recurrent · P PC · red = breaks the rotation rule (Settings).</p>
  <div class="scroll"><table><thead><tr><th>ON from</th><th>ON until</th><th>OFF from</th><th>OFF until</th></tr></thead><tbody>${periods.map(r=>`<tr>${r.map(d=>`<td>${nice(d)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:'<p class="note">Enter the first day of any ON rotation – the cycle repeats from it and every booking is checked against it.</p>'}</div>
  <div class="sec"><h3>Training</h3><div class="scroll"><table><thead><tr><th>Fleet</th><th>REC</th><th>PC</th></tr></thead><tbody>${fleetsOf(p).map(f=>`<tr><td><b>${f}</b></td><td>${cv(f,"REC")}</td><td>${cv(f,"PC")}</td></tr>`).join("")}</tbody></table></div>
- <div style="margin-top:10px">${bs.length?bs.map(b=>slotBtn(b).replace('<span class="nm">',`<span class="nm"><small style="display:inline;color:var(--acc)">${fleetOf(b)} ${b.kind==="OTHER"?esc(b.label):b.kind}</small> `)).join(""):'<p>No training booked yet.</p>'}</div><div id="share"></div></div>`;
+ <div style="margin-top:10px">${bs.length?bs.map(b=>slotBtn(b).replace('<span class="nm">',`<span class="nm"><small style="display:inline;color:var(--acc)">${fleetOf(b)} ${b.kind==="OTHER"?esc(b.label):b.kind}</small> `)).join(""):'<p>No training booked yet.</p>'}</div><div id="share"></div></div>
+ <div class="sec"><h3>Remove pilot</h3><p class="note">For crew who have left. Their booked slots stay in the planner as open slots, so you can give them to someone else.</p><button class="danger" data-rmp="${esc(p.id)}">Remove ${esc(p.name)}</button></div>`;
  if(bs.length)shareBox($("#share"),p,bs.filter(b=>b.status));
 }
 $("#view").addEventListener("change",e=>{if(e.target.id==="psel"){profileId=e.target.value;profile()}});
+
+async function delPilot(id){if(!db)return;try{await db.doc("pilots/"+id).delete()}catch(e){setStatus("Delete failed ("+e.code+").")}}
+document.addEventListener("click",e=>{const r=e.target.closest("[data-rmp]");if(!r)return;const p=pById(r.dataset.rmp);if(!p)return;const n=B.filter(b=>b.pilot===p.id).length;
+ D=null;$("#dlgT").textContent="Remove pilot";
+ $("#dlgB").innerHTML=`<p>Remove <b>${esc(p.name)}</b> (EPN ${esc(p.epn||"—")}) from the planner?</p><p class="note">${n?`${n} booked slot${n>1?"s":""} will stay in the planner with no pilot.`:"No training is booked for this pilot."} This can't be undone, so download a backup first if you're unsure.</p><div class="row"><button class="danger" id="rmyes">Yes, remove</button><button id="rmno">Cancel</button></div>`;
+ $("#dlg").showModal();
+ $("#rmno").onclick=()=>$("#dlg").close();
+ $("#rmyes").onclick=async()=>{for(const b of B.filter(b=>b.pilot===p.id)){const {pilot,...rest}=b;await saveBooking({...rest,pilot:""})}await delPilot(p.id);$("#dlg").close();profileId=null;view="crew";history.replaceState(null,"","#crew");render();setStatus(p.name+" removed.")}});
 
 /* ---------- rotation ---------- */
 function rotation(){
