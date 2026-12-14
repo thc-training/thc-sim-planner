@@ -54,6 +54,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
  <nav id="nav"></nav>
 </div></header>
 <main>
+<div id="linkbar" hidden></div>
 <div id="status">Loading your planner…</div>
 <section id="view"></section>
 </main>
@@ -166,7 +167,8 @@ th.mh{font-size:18px;color:var(--ink)}
 .tags{display:flex;flex-wrap:wrap;gap:4px}.tag{font-size:12px;padding:1px 8px;border-radius:99px;font-weight:600}
 .tag.toff{background:var(--off);color:var(--ink);border:1px solid var(--mute)}.tag.ton{background:var(--on);color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0d1117;color:#e6edf3;border:1px solid #3dd6f5;border-radius:10px;padding:10px 14px;display:flex;gap:14px;align-items:center;z-index:50;box-shadow:0 8px 30px #0006;max-width:92vw}
-#toast[hidden]{display:none}#toast button{min-height:32px;background:#3dd6f5;color:#001018;border:0;font-weight:700}
+#toast[hidden]{display:none}
+#linkbar{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#fff7e0;border:1px solid var(--amb);border-radius:10px;padding:8px 12px;margin-bottom:12px;color:#3b2a00}#linkbar[hidden]{display:none}#linkbar button{background:var(--amb);border:0;color:#1a1200;font-weight:700}#toast button{min-height:32px;background:#3dd6f5;color:#001018;border:0;font-weight:700}
 </style>
 <style>
 .cards4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
@@ -275,7 +277,7 @@ function setStatus(t){$("#status").textContent=t}
  if(!db){clearTimeout(timer);setStatus("Storage isn't available in this browser (private mode?), so changes can't be saved.");render();return}
  let got=0;const done=m=>{if(!m.fromCache){got++;if(got>=3){clearTimeout(timer);setStatus("")}}};
  db.collection("pilots").onSnapshot(s=>{P=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name));done(s.metadata);soft()},e=>setStatus("Couldn't load pilots ("+e.code+")."));
- db.collection("bookings").onSnapshot(s=>{B=s.docs.map(d=>{const x={id:d.id,...d.data()};if(!Array.isArray(x.days)||!x.days.length)x.days=x.kind==="OTHER"?[]:seqDays(x.kind,x.week,fleetOf(x));return x});done(s.metadata);setTimeout(autoComplete,0);soft()},e=>setStatus("Couldn't load bookings ("+e.code+")."));
+ db.collection("bookings").onSnapshot(s=>{B=s.docs.map(d=>{const x={id:d.id,...d.data()};if(!Array.isArray(x.days)||!x.days.length)x.days=x.kind==="OTHER"?[]:seqDays(x.kind,x.week,fleetOf(x));return x});done(s.metadata);setTimeout(autoComplete,0);if(!linkBoot){linkBoot=true;setTimeout(()=>syncLinks(false),800)};soft()},e=>setStatus("Couldn't load bookings ("+e.code+")."));
  db.collection("settings").onSnapshot(s=>{FS={};G={...GDEF};s.docs.forEach(d=>{if(d.id==="main")G={...GDEF,...d.data()};else FS[d.id]=d.data()});done(s.metadata);soft()},e=>{});
 })();
 function soft(){if(PB&&$("#dlg").open){drawPanel();kpis();return}const a=document.activeElement;if(a&&a.closest&&a.closest("#view")&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){pendingRender=true;return}if($("#dlg").open){kpis();return}render()}
@@ -650,7 +652,7 @@ function planImport(items){const used=new Set(),add=[],upd=[];
   if(ex){used.add(ex.id);if(ex.status==="COMPLETED")nb.status="COMPLETED";const same=JSON.stringify([ex.days,ex.status,ex.label])===JSON.stringify([nb.days,nb.status,nb.label]);if(!same)upd.push({...ex,...nb})}
   else add.push({id:newId()+add.length,...nb})}
  const fls=new Set(items.map(x=>x.fleet));
- const rem=B.filter(b=>!used.has(b.id)&&fls.has(fleetOf(b))&&b.pilot&&fromWB(b)&&b.status!=="COMPLETED");
+ const wks=items.map(x=>x.week).sort(),w1=wks[0],w2=wks[wks.length-1];const rem=B.filter(b=>!used.has(b.id)&&fls.has(fleetOf(b))&&b.pilot&&fromWB(b)&&b.status!=="COMPLETED"&&b.week>=w1&&b.week<=w2&&lastDay(b)>=today);
  return{add,upd,rem,unmatched:[...new Set(items.filter(x=>!x.pid).map(x=>x.name))]}}
 document.addEventListener("change",async e=>{if(e.target.id!=="xlsxfile"||!e.target.files[0])return;const n=$("#xlsxn");n.textContent="Reading workbook…";
  try{await loadXLSX();const wb=XLSX.read(await e.target.files[0].arrayBuffer(),{type:"array",cellStyles:true});if(wb.SheetNames.includes("AW-139")||wb.SheetNames.includes("H-145")){n.textContent="";rosterImport(wb);e.target.value="";return}const items=parseWorkbook(wb);if(!items.length)throw new Error("No bookings found – is this the slot booking workbook?");
@@ -709,6 +711,39 @@ function rosterImport(wb){const raw=parseRoster(wb);const yrs=[...new Set(raw.fl
   $("#ryr").onchange=e=>{year=e.target.value;draw()};$("#rno").onclick=()=>$("#dlg").close();
   $("#ryes").onclick=async()=>{$("#ryes").disabled=true;const all=[...pl.add,...pl.upd];let i=0;for(const b of all){await saveBooking(b);if(++i%25===0)$("#rprog").textContent=`Saving ${i}/${all.length}…`}$("#dlg").close();toast(`Roster ${year}: ${pl.add.length} added · ${pl.upd.length} marked completed`)}};
  draw();if(!$("#dlg").open)$("#dlg").showModal()}
+
+/* ---------- linked Excel files (Edge / Chrome, no IT needed) ---------- */
+let linkBoot=false,LINKS=[],linkState={};const canLink=!!window.showOpenFilePicker;
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open("thc-links",1);r.onupgradeneeded=()=>r.result.createObjectStore("h");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function hGet(){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction("h").objectStore("h").get("files");q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])})}catch(e){return[]}}
+async function hSet(v){const d=await idb();await new Promise(ok=>{const t=d.transaction("h","readwrite");t.objectStore("h").put(v,"files");t.oncomplete=ok;t.onerror=ok})}
+async function linkFile(){let h;try{[h]=await showOpenFilePicker({types:[{description:"Excel workbook",accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx",".xlsm"]}}]})}catch(e){return}
+ LINKS=(await hGet()).filter(x=>x.name!==h.name);LINKS.push(h);await hSet(LINKS);delete linkState[h.name];await syncLinks(true)}
+async function unlinkFile(name){LINKS=(await hGet()).filter(x=>x.name!==name);await hSet(LINKS);delete linkState[name];linkUI()}
+async function applyWorkbook(wb){
+ if(wb.SheetNames.includes("AW-139")||wb.SheetNames.includes("H-145")){const raw=parseRoster(wb);const yrs=[...new Set(raw.flatMap(b=>b.days.map(x=>x.d).filter(Boolean).map(d=>d.slice(0,4))))].filter(y=>y>="2026");
+  const items=yrs.flatMap(y=>rosterItems(raw,y).items).filter(x=>x.status==="COMPLETED");const pl=planRoster(items);for(const b of [...pl.add,...pl.upd])await saveBooking(b);return{kind:"roster",add:pl.add.length,upd:pl.upd.length,rem:0}}
+ const items=parseWorkbook(wb);if(!items.length)throw new Error("No bookings found in this file");const pl=planImport(items);
+ for(const b of [...pl.add,...pl.upd])await saveBooking(b);for(const b of pl.rem)await delBooking(b.id);return{kind:"slots",add:pl.add.length,upd:pl.upd.length,rem:pl.rem.length}}
+let syncing=false;
+async function syncLinks(user){if(syncing||!canLink)return;syncing=true;try{LINKS=await hGet();if(!LINKS.length||!P.length)return;
+ for(const h of LINKS){try{let perm=await h.queryPermission({mode:"read"});if(perm!=="granted"&&user)perm=await h.requestPermission({mode:"read"});
+  if(perm!=="granted"){linkState[h.name]={status:"needs"};continue}
+  const f=await h.getFile();const st=linkState[h.name]||{};if(st.status==="ok"&&st.lastMod===f.lastModified&&!user)continue;
+  await loadXLSX();const wb=XLSX.read(await f.arrayBuffer(),{type:"array",cellStyles:true});const r=await applyWorkbook(wb);
+  linkState[h.name]={status:"ok",lastMod:f.lastModified,at:new Date(),r};
+  if(r.add+r.upd+r.rem)toast(`Updated from <b>${esc(h.name)}</b>: ${r.add} new · ${r.upd} changed${r.rem?` · ${r.rem} removed`:""}`)}
+  catch(e){linkState[h.name]={status:"error",msg:e.message||String(e)}}}}finally{syncing=false;linkUI()}}
+function linkUI(){const need=Object.entries(linkState).filter(([,v])=>v.status==="needs").map(([k])=>k);const bar=$("#linkbar");
+ if(bar){bar.hidden=!need.length;bar.innerHTML=need.length?`<span>📎 Reconnect your Excel (${need.map(esc).join(", ")}) to get the latest bookings</span><button id="relink">Allow</button>`:""}
+ const box=$("#linkbox");if(box)box.innerHTML=linkHTML()}
+function linkHTML(){if(!canLink)return'<p class="note">To link a file so the app updates by itself, open this app in <b>Microsoft Edge</b> or <b>Google Chrome</b> on your laptop.</p>';
+ return`${LINKS.length?`<table class="simple"><tbody>${LINKS.map(h=>{const st=linkState[h.name]||{};return`<tr><td><b>${esc(h.name)}</b><small>${st.status==="ok"?`checked ${st.at.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})} · file saved ${new Date(st.lastMod).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}`:st.status==="needs"?"waiting for your permission":st.status==="error"?"couldn't read: "+esc(st.msg):"not checked yet"}</small></td><td class="r"><button class="sm" data-syncnow="1">Check now</button> <button class="sm" data-unlink="${esc(h.name)}">Unlink</button></td></tr>`}).join("")}</tbody></table>`:""}
+ <p style="margin-top:8px"><button class="primary" data-linkfile="1">📎 ${LINKS.length?"Link another file":"Link my Excel file"}</button></p>
+ <p class="note">Pick the file in your OneDrive (e.g. Desktop → THC_Training_Slot_Booking_2027.xlsx). The app then reads it every time you open the app or come back to it – just save in Excel as usual. The browser may ask once per visit to allow access. Linking the roster brings in completed training only.</p>`}
+document.addEventListener("click",e=>{if(e.target.closest("[data-linkfile]"))linkFile();else if(e.target.closest("[data-syncnow]")||e.target.id==="relink")syncLinks(true);else{const u=e.target.closest("[data-unlink]");if(u)unlinkFile(u.dataset.unlink)}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncLinks(false)});
+setInterval(()=>{if(!document.hidden)syncLinks(false)},120000);
 /* ---------- rotation ---------- */
 function rotation(){
  const ws=weeks();
@@ -732,7 +767,7 @@ document.addEventListener("click",e=>{if(e.target.id!=="rmauto")return;const lis
 /* ---------- settings ---------- */
 function settings(){
  const F=FL();
- $("#view").innerHTML=`<div class="sec"><h3>Update from Excel</h3><p class="note">Your slot booking workbook or the THC-TA roster. You see a summary before anything changes; nothing you did in the app is lost.</p>
+ $("#view").innerHTML=`<div class="sec"><h3>Linked Excel – updates by itself</h3><div id="linkbox">${linkHTML()}</div></div><div class="sec"><h3>Update from Excel (one-off upload)</h3><p class="note">Your slot booking workbook or the THC-TA roster. You see a summary before anything changes; nothing you did in the app is lost.</p>
  <div class="row"><label class="note">Choose workbook <input type="file" id="xlsxfile" accept=".xlsx,.xlsm"></label><span id="xlsxn" class="note"></span></div></div>
  <details class="sec"><summary><b>Backup</b></summary><div><h3>Backup &amp; move data</h3><p class="note">All pilots, bookings, rotations and settings as one JSON text – use it to move your data into the GitHub app (Settings → Import) or keep a backup.</p>
  <div class="row"><button id="jsoncopy" class="primary">Copy all data (JSON)</button>${window.THCDB?`<button id="jsondl">Download backup file</button><label class="note">Import backup <input type="file" id="jsonfile" accept=".json,application/json"></label><button id="jsonpaste">Import from pasted text</button>`:""}<span id="jsonn" class="note"></span></div>
