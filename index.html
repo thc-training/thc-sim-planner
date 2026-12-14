@@ -168,6 +168,22 @@ th.mh{font-size:18px;color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0d1117;color:#e6edf3;border:1px solid #3dd6f5;border-radius:10px;padding:10px 14px;display:flex;gap:14px;align-items:center;z-index:50;box-shadow:0 8px 30px #0006;max-width:92vw}
 #toast[hidden]{display:none}#toast button{min-height:32px;background:#3dd6f5;color:#001018;border:0;font-weight:700}
 </style>
+<style>
+.cards4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.cards4 .card{text-align:start;min-height:84px;cursor:pointer}.card.A{border-inline-start-color:var(--amb)}
+.cards4 .card:hover{outline:2px solid var(--acc)}
+.red{color:var(--red)!important;font-weight:600}.amb{color:#b7791f;font-weight:600}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:900px){.hgrid{grid-template-columns:1fr}}
+table.simple td{padding:8px}table.simple td small{display:block;color:var(--mute);font-size:12px}td.r{text-align:end;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.sm{min-height:34px;padding:4px 16px}
+.wlist{display:grid;gap:8px}.wlist button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:start;min-height:56px}.wlist button small{display:block;color:var(--mute);font-size:12px}.wlist button:hover{outline:2px solid var(--acc)}.wlist button.full{opacity:.7}.wtag{display:flex;gap:6px;flex-wrap:wrap}
+.stbig{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}.stbig button{min-height:52px;font-weight:700;font-size:16px;background:var(--panel);border-width:2px}
+.stbig button.P.on{background:var(--amb);border-color:var(--amb);color:#1a1200}.stbig button.C.on{background:var(--grn);border-color:var(--grn);color:#04210f}.stbig button.D.on{background:#3b82f6;border-color:#3b82f6;color:#fff}
+.dot2{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;vertical-align:1px}.dot2.P{background:var(--amb)}.dot2.C{background:var(--grn)}.dot2.D{background:#3b82f6}
+details.sec summary{cursor:pointer;font-size:17px}
+.xl tr.click td b{font-weight:600}
+</style>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
 
@@ -262,7 +278,7 @@ function setStatus(t){$("#status").textContent=t}
  db.collection("bookings").onSnapshot(s=>{B=s.docs.map(d=>{const x={id:d.id,...d.data()};if(!Array.isArray(x.days)||!x.days.length)x.days=x.kind==="OTHER"?[]:seqDays(x.kind,x.week,fleetOf(x));return x});done(s.metadata);setTimeout(autoComplete,0);soft()},e=>setStatus("Couldn't load bookings ("+e.code+")."));
  db.collection("settings").onSnapshot(s=>{FS={};G={...GDEF};s.docs.forEach(d=>{if(d.id==="main")G={...GDEF,...d.data()};else FS[d.id]=d.data()});done(s.metadata);soft()},e=>{});
 })();
-function soft(){const a=document.activeElement;if(a&&a.closest&&a.closest("#view")&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){pendingRender=true;return}if($("#dlg").open){kpis();return}render()}
+function soft(){if(PB&&$("#dlg").open){drawPanel();kpis();return}const a=document.activeElement;if(a&&a.closest&&a.closest("#view")&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){pendingRender=true;return}if($("#dlg").open){kpis();return}render()}
 document.addEventListener("focusout",()=>{if(pendingRender){pendingRender=false;setTimeout(render,0)}});
 async function saveBooking(b){if(!db)return;const {id,...data}=b;try{await db.doc("bookings/"+id).set(JSON.parse(JSON.stringify(data)))}catch(e){setStatus("Save failed ("+e.code+"). Try again.")}}
 async function delBooking(id){if(!db)return;try{await db.doc("bookings/"+id).delete()}catch(e){setStatus("Delete failed ("+e.code+").")}}
@@ -270,7 +286,7 @@ async function savePilot(p){if(!db)return;const {id,...data}=p;try{await db.doc(
 const newId=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- shell ---------- */
-const TABS=[["dash","Dashboard"],["slots","Slot booking"],["booked","Planned crew"],["crew","Crew"],["rotation","Rotation"],["settings","Settings"]];
+const TABS=[["dash","Home"],["slots","Slots"],["booked","Booked"],["crew","Crew"],["settings","Settings"]];
 const nowN=(()=>{const t=pd(today);return t.getFullYear()*12+t.getMonth()})();
 const ymOf=s=>{const d=pd(s);return{y:d.getFullYear(),m:d.getMonth()}};
 const KN={REC:"Recurrent",PC:"VFR / IFR / PC"};
@@ -293,8 +309,7 @@ function stats(){const ps=FP();const st={SCHED:0,PENDING:0,OVERDUE:0,LATER:0,NOB
 function freeIn(w,k){const list=FB().filter(b=>b.week===w&&b.kind===k);return Math.max(k==="REC"?+FL().capRec:+FL().capPc,list.length)-list.filter(booked_).length}
 function kpis(){
  $("#fleets").innerHTML=FLEETS.map(f=>`<button data-fleet="${f}" aria-pressed="${f===fleet}">${f}</button>`).join("");
- if(!P.length){$("#kpis").innerHTML="";return}const s=stats();
- $("#kpis").innerHTML=[[s.upcoming,"Scheduled"],[s.PENDING,"To plan"],[s.OVERDUE,"Overdue"],[s.completed,"Completed"]].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><small>${l}</small></div>`).join("");
+ $("#kpis").innerHTML="";
 }
 function render(){
  kpis();
@@ -303,7 +318,7 @@ function render(){
  ({dash,slots,booked,crew,pilot:profile,rotation,settings}[view]||dash)();
 }
 $("#fleets").addEventListener("click",e=>{const b=e.target.closest("[data-fleet]");if(!b)return;fleet=b.dataset.fleet;try{localStorage.setItem("fleet",fleet)}catch(err){}month=null;render()});
-$("#nav").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;go(t.dataset.tab)});
+$("#nav").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;slotsScrolled=false;go(t.dataset.tab)});
 function go(v){view=v;history.replaceState(null,"","#"+v);render();window.scrollTo(0,0)}
 window.addEventListener("hashchange",()=>{view=location.hash.slice(1)||"dash";render()});
 
@@ -351,8 +366,8 @@ async function cycleStatus(id){const b=B.find(x=>x.id===id);if(!b)return;const n
 document.addEventListener("click",e=>{const c=e.target.closest("[data-cyc]");if(c){cycleStatus(c.dataset.cyc);return}
  const q=e.target.closest("[data-qk]");if(q){openQuick(q.dataset.qk,q.dataset.qw,q.dataset.qslot||null);return}
  const qb=e.target.closest("[data-qbp]");if(qb){quickBook(qb.dataset.qbp,qb.dataset.qbk,qb.dataset.qbw);return}
- const ed=e.target.closest("[data-edit]");if(ed){openBooking(B.find(b=>b.id===ed.dataset.edit));return}
- const gm=e.target.closest("[data-gomonth]");if(gm){month=gm.dataset.gomonth;go("slots");return}
+ const ed=e.target.closest("[data-edit]");if(ed){openPanel(ed.dataset.edit);return}
+ const tg=e.target.closest("[data-tabgo]");if(tg){go(tg.dataset.tabgo);return}const gm=e.target.closest("[data-gomonth]");if(gm){month=gm.dataset.gomonth;go("slots");return}
  const sh=e.target.closest("[data-shareb]");if(sh){const b=B.find(x=>x.id===sh.dataset.shareb);const p=pById(b.pilot);if(!p)return;D=null;QK=null;$("#dlgT").textContent="Training plan";$("#dlgB").innerHTML='<div id="share"></div>';shareBox($("#share"),p,B.filter(x=>x.pilot===p.id&&x.status&&lastDay(x)>=today||x.id===b.id));$("#dlg").showModal();return}
 });
 
@@ -361,32 +376,63 @@ let dashK="ALL";
 function candWeeks(p,k){const nd=nextDue(p,k);let lo=nowN,hi=nowN+2;if(nd){lo=Math.max(nowN,ymNum(nd.due)-1);hi=Math.max(ymNum(nd.grace),nowN+1)}
  return weeks().filter(w=>add(w,-1)>today).filter(w=>{const n=ymNum(ymOf(w));return n>=lo&&n<=hi}).slice(0,6).map(w=>{const days=seqDays(k,w);const on=p.rot?days.filter(x=>isOn(p,x.d)).length:null;return{w,rot:on===null?"":on===0?"OFF":on===days.length?"ON":"ON+OFF",free:freeIn(w,k),bad:p.rot&&!fits(p,days)}})}
 function dash(){
- const s=stats();const todo=[];for(const p of FP())for(const k of["REC","PC"]){if(dashK!=="ALL"&&dashK!==k)continue;const st=planState(p,k);if(st.st==="PENDING"||st.st==="OVERDUE")todo.push({p,k,st})}
+ const s=stats();const yr=today.slice(0,4);const doneYr=FB().filter(b=>booked_(b)&&b.status==="COMPLETED"&&(b.doneTo||lastDay(b)).slice(0,4)===yr).length;
+ const due=x=>x.st==="PENDING"||x.st==="OVERDUE";const todo=[];
+ for(const p of FP()){const r=planState(p,"REC"),c=planState(p,"PC");
+  if(due(r)&&due(c)&&ymNum(c.nd.grace)>=ymNum(r.nd.due)-1)todo.push({p,k:"REC",st:ymNum(c.nd.due)<ymNum(r.nd.due)?{...r,st:c.st==="OVERDUE"?"OVERDUE":r.st,nd:{due:c.nd.due,grace:r.nd.grace}}:r,both:true});
+  else{if(due(r))todo.push({p,k:"REC",st:r});if(due(c))todo.push({p,k:"PC",st:c})}}
+ const nTodo=new Set(todo.map(x=>x.p.id)).size,nOver=new Set(todo.filter(x=>x.st.st==="OVERDUE").map(x=>x.p.id)).size;
  todo.sort((a,b)=>(a.st.st==="OVERDUE"?0:1)-(b.st.st==="OVERDUE"?0:1)||ymNum(a.st.nd.due)-ymNum(b.st.nd.due)||a.p.name.localeCompare(b.p.name));
- const ws=weeks();const w0=weekOf(today);const next=ws.filter(w=>w>=w0).slice(0,3);
- const months=[];for(let i=0;i<12;i++){const o=ym(Math.floor(nowN/12),nowN%12+i);months.push(o)}
- const bar=(o,k)=>{const mw=ws.filter(w=>ymNum(ymOf(w))===ymNum(o));const bs=FB().filter(b=>b.kind===k&&mw.includes(b.week));const cap=mw.reduce((a,w)=>a+Math.max(k==="REC"?+FL().capRec:+FL().capPc,bs.filter(b=>b.week===w).length),0);
-  const n=st=>bs.filter(b=>booked_(b)&&b.status===st).length;const d=n("COMPLETED"),c=n("CONFIRMED"),p=n("PLANNED"),used=d+c+p;const pc=x=>cap?(x/cap*100).toFixed(1):0;
-  return `<div class="bar2" title="${k}: ${used} of ${cap} slots booked"><i class="D" style="width:${pc(d)}%"></i><i class="C" style="width:${pc(c)}%"></i><i class="P" style="width:${pc(p)}%"></i></div><small>${used}/${cap}</small>`};
- const chips=x=>candWeeks(x.p,x.k).map(c=>`<button class="wk2 ${c.rot==="OFF"?"w-off":c.rot==="ON"?"w-on":c.rot?"w-mix":""}${c.free<=0?" w-full":""}${c.bad&&G.rule!=="either"?" w-bad":""}" data-qbp="${esc(x.p.id)}" data-qbk="${x.k}" data-qbw="${c.w}" title="Book ${esc(x.p.name)} – week of ${nice(c.w)}${c.free<=0?" (adds an extra slot)":""}"><b>${short(c.w)}</b><small>${c.rot?c.rot+" · ":""}${c.free>0?c.free+" free":"full"}</small></button>`).join("")||'<span class="note">no weeks left – open Slot booking</span>';
- $("#view").innerHTML=`<div class="cards">
- <div class="card"><b>${s.crew}</b><span>${fleet} crew</span></div>
- <div class="card C"><b>${s.upcoming}</b><span>Scheduled<small>${s.planned} planned · ${s.confirmed} confirmed</small></span></div>
- <div class="card P"><b>${s.PENDING}</b><span>To plan<small>due within ${HOR()} months</small></span></div>
- <div class="card X"><b>${s.OVERDUE}</b><span>Overdue<small>past grace month</small></span></div>
- <div class="card D"><b>${s.completed}</b><span>Completed<small>auto when the dates pass</small></span></div>
- <div class="card"><b>${next.reduce((a,w)=>a+Math.max(0,freeIn(w,"REC"))+Math.max(0,freeIn(w,"PC")),0)}</b><span>Open slots<small>next 3 weeks</small></span></div></div>
- <div class="dgrid"><div class="sec"><div class="sh"><h3>To plan now · ${todo.length}</h3><div class="chips">${[["ALL","All"],["REC","Recurrent"],["PC","VFR/IFR/PC"]].map(([k,l])=>`<button data-dk="${k}" aria-pressed="${dashK===k}">${l}</button>`).join("")}</div></div>
- <p class="note">Due by base month (REC in the base month, PC 6 months later) and not yet scheduled. Click a week to book: <span class="sw w-off"></span>OFF rotation <span class="sw w-on"></span>ON <span class="sw w-mix"></span>both.</p>
- <div class="scroll"><table><thead><tr><th>Pilot</th><th>Training</th><th>Due</th><th>Book a week</th></tr></thead><tbody>
- ${todo.map((x,i)=>{const gk=x.st.st==="OVERDUE"?"Overdue":"Due "+ymTxt(x.st.nd.due);const prev=i?(todo[i-1].st.st==="OVERDUE"?"Overdue":"Due "+ymTxt(todo[i-1].st.nd.due)):null;return(gk!==prev?`<tr class="gh"><td colspan="4">${gk} · ${todo.filter(y=>(y.st.st==="OVERDUE"?"Overdue":"Due "+ymTxt(y.st.nd.due))===gk).length}</td></tr>`:"")+`<tr><td><button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><div class="note">${esc(x.p.role)} · base ${esc(x.p.base||"—")}${x.p.rot?" · "+esc(nextOn(x.p)):""}</div></td><td>${x.k==="REC"?"Recurrent":"VFR/IFR/PC"}</td><td class="cell"><span class="pill ${PS[x.st.st][0]}">${ymTxt(x.st.nd.due)}</span><small>grace ${ymTxt(x.st.nd.grace)}</small></td><td><div class="wline">${chips(x)}</div></td></tr>`}).join("")||'<tr><td colspan="4">Nothing to plan – everyone due soon is scheduled. 🎉</td></tr>'}
- </tbody></table></div></div>
- <div><div class="sec"><h3>Next 3 weeks</h3>${next.map(w=>{const bs=FB().filter(b=>b.week===w&&booked_(b)).sort((a,b)=>a.kind.localeCompare(b.kind)||nameOf(a).localeCompare(nameOf(b)));return`<div class="mini"><button class="lnk" data-gomonth="${w.slice(0,7)}">Week of ${nice(w)}</button> <span class="note">${bs.length} booked · ${Math.max(0,freeIn(w,"REC"))+Math.max(0,freeIn(w,"PC"))} open</span>${bs.map(b=>`<div class="mrow"><span class="dot ${STL[b.status]?.[0]||"N"}"></span><button class="lnk" data-edit="${esc(b.id)}">${esc(nameOf(b))}</button><span class="note">${esc(b.kind==="OTHER"?b.label:b.kind)}</span></div>`).join("")}</div>`}).join("")}</div>
- <div class="sec"><h3>Slots by month</h3><div class="legend"><span><i class="D"></i>completed</span><span><i class="C"></i>confirmed</span><span><i class="P"></i>planned</span><span><i style="background:var(--off)"></i>free</span></div>
- <table class="mtab"><thead><tr><th>Month</th><th>Recurrent</th><th>VFR/IFR/PC</th></tr></thead><tbody>${months.map(o=>`<tr><td><button class="lnk" data-gomonth="${o.y}-${String(o.m+1).padStart(2,"0")}">${ymTxt(o)}</button></td><td>${bar(o,"REC")}</td><td>${bar(o,"PC")}</td></tr>`).join("")}</tbody></table></div></div></div>`;
+ const w0=weekOf(today);const soon=FB().filter(b=>booked_(b)&&b.week>=add(w0,-7)&&b.week<=add(w0,14)&&lastDay(b)>=today).sort((a,b)=>first(a)<first(b)?-1:1);
+ const grp=x=>x.st.st==="OVERDUE"?"Overdue":"Due "+ymTxt(x.st.nd.due);
+ $("#view").innerHTML=`<div class="cards4">
+ <button class="card P" data-go="todo"><b>${nTodo}</b><span>To plan<small>pilots due soon, not booked</small>${nOver?`<small class="red">${nOver} overdue</small>`:""}</span></button>
+ <button class="card A" data-go="PLANNED"><b>${s.planned}</b><span>Planned<small>waiting for pilot</small></span></button>
+ <button class="card C" data-go="CONFIRMED"><b>${s.confirmed}</b><span>Confirmed<small>upcoming</small></span></button>
+ <button class="card D" data-go="COMPLETED"><b>${doneYr}</b><span>Completed<small>in ${yr}</small></span></button></div>
+ <div class="hgrid"><section class="sec" id="todo"><h3>To plan · ${nTodo} pilots</h3>
+ ${todo.length?`<table class="simple"><tbody>${todo.map((x,i)=>{const g=grp(x),pg=i?grp(todo[i-1]):null;return(g!==pg?`<tr class="gh"><td colspan="3">${g}</td></tr>`:"")+`<tr><td><button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><small>${esc(x.p.role||"")} · base ${esc(x.p.base||"—")}</small></td><td>${x.k==="REC"?(x.both?"Recurrent + PC":"Recurrent"):"PC"}<small class="${x.st.st==="OVERDUE"?"red":""}">${x.st.st==="OVERDUE"?"was due "+ymTxt(x.st.nd.due):"grace "+ymTxt(x.st.nd.grace)}</small></td><td class="r"><button class="primary sm" data-bookfor="${esc(x.p.id)}" data-bk="${x.k}">Book</button></td></tr>`}).join("")}</tbody></table>`:'<p>Everyone due soon is booked. ✓</p>'}</section>
+ <section class="sec"><h3>Coming up · next 2 weeks</h3>${soon.length?`<table class="simple"><tbody>${soon.map(b=>`<tr data-open="${esc(b.id)}" class="click"><td>${esc(nameOf(b))}<small>${esc(kindName(b))}</small></td><td>${esc(span(b))}</td><td class="r">${stPill(b.status)}</td></tr>`).join("")}</tbody></table>`:'<p class="note">Nothing booked in the next 2 weeks.</p>'}
+ <p style="margin-top:10px"><button data-gomonth="${w0.slice(0,7)}">Open slots for this month →</button></p></section></div>`;
 }
+function bookFor(pid,k){const p=pById(pid);let ws=candWeeksAll(p,k);QK=null;D=null;PB=null;
+ $("#dlgT").textContent=`Book ${p.name}`;
+ const nd=nextDue(p,k);
+ $("#dlgB").innerHTML=`<p class="note">${k==="REC"?"Recurrent":"VFR / IFR / PC"} · ${nd?`due ${ymTxt(nd.due)}, grace ${ymTxt(nd.grace)}`:"no base month"}${p.rot?" · "+esc(nextOn(p)):" · rotation not set"}</p>
+ <div class="wlist">${ws.map(c=>`<button data-bw="${c.w}" class="${c.free<=0?"full":""}"><span><b>${wd(c.w)} ${nice(c.w)}</b><small>${esc(span({days:seqDays(k,c.w)}))}</small></span><span class="wtag">${c.rot?`<span class="tag ${c.rot==="OFF"?"toff":"ton"}">${c.rot}</span>`:""}<span class="tag ${c.free>0?"C":"N"}">${c.free>0?c.free+" free":"full – adds slot"}</span></span></button>`).join("")||'<p>No weeks found – check Settings → weeks.</p>'}</div>`;
+ $("#dlg").showModal();
+ $("#dlgB").onclick=async e=>{const b=e.target.closest("[data-bw]");if(!b)return;$("#dlgB").onclick=null;$("#dlg").close();await quickBook(pid,k,b.dataset.bw)}}
+function candWeeksAll(p,k){const nd=nextDue(p,k);let lo=nowN,hi=nowN+3;if(nd){lo=Math.max(nowN,ymNum(nd.due)-1);hi=Math.max(ymNum(nd.grace),nowN+1)}
+ let ws=weeks().filter(w=>add(w,-1)>today).filter(w=>{const n=ymNum(ymOf(w));return n>=lo&&n<=hi});if(ws.length<4)ws=weeks().filter(w=>add(w,-1)>today).slice(0,8);
+ return ws.map(w=>{const days=seqDays(k,w);const on=p.rot?days.filter(x=>isOn(p,x.d)).length:null;return{w,rot:on===null?"":on===0?"OFF":on===days.length?"ON":"ON+OFF",free:freeIn(w,k)}})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-bookfor]");if(b){bookFor(b.dataset.bookfor,b.dataset.bk);return}
+ const o=e.target.closest("[data-open]");if(o&&!e.target.closest("button.lnk")){openPanel(o.dataset.open);return}
+ const g=e.target.closest("[data-go]");if(g){const v=g.dataset.go;if(v==="todo"){document.getElementById("todo")?.scrollIntoView({behavior:"smooth"});return}bkF=v;bkM="";go("booked")}});
 document.addEventListener("click",e=>{const d=e.target.closest("[data-dk]");if(d){dashK=d.dataset.dk;dash()}});
 
+
+/* ---------- booking panel ---------- */
+let PB=null;
+function openPanel(id){QK=null;D=null;PB=id;drawPanel();if(!$("#dlg").open)$("#dlg").showModal()}
+function drawPanel(){const b=B.find(x=>x.id===PB);if(!b){$("#dlg").close();return}const p=pById(b.pilot);
+ $("#dlgT").textContent=booked_(b)?nameOf(b):"Open slot";
+ $("#dlgB").onclick=null;
+ $("#dlgB").innerHTML=`<p class="note">${esc(kindName(b))} · ${esc(fleetOf(b))} · ${esc(span(b))}${p?` · ${esc(p.role)} · base ${esc(p.base)} · EPN ${esc(p.epn)}`:""}</p>
+ ${booked_(b)?`<div class="stbig">${["PLANNED","CONFIRMED","COMPLETED"].map(st=>`<button data-pst="${st}" class="${STL[st][0]}${b.status===st?" on":""}" aria-pressed="${b.status===st}">${STL[st][1]}</button>`).join("")}</div>
+ ${b.status==="COMPLETED"?`<div class="row"><label class="note">Started <input type="date" id="pdf" value="${esc(b.doneFrom||capT(wkFirst(b)))}" max="${today}"></label><label class="note">Finished <input type="date" id="pdt" value="${esc(b.doneTo||capT(lastDay(b)))}" max="${today}"></label><button data-pdates="1">Save dates</button></div>`:""}
+ <div class="row">${p?`<button data-pshare="1">✉ Training plan</button><button data-pprof="1">Pilot profile</button>`:""}<button data-pchange="1">Change pilot</button><button data-padv="1">Edit days &amp; times</button><button class="danger" data-pfree="1">Remove from slot</button></div>`
+ :`<div class="row"><button class="primary" data-pchange="1">＋ Book a pilot</button><button data-padv="1">Edit days &amp; times</button><button class="danger" data-pdel="1">Delete slot</button></div>`}
+ <div id="share"></div>`}
+$("#dlgB").addEventListener("click",async e=>{if(!PB)return;const t=e.target.closest("button");if(!t)return;const b=B.find(x=>x.id===PB);if(!b)return;const before=JSON.parse(JSON.stringify(b));
+ if(t.dataset.pst){const st=t.dataset.pst;const nb={...b,status:st,noAuto:lastDay(b)<today&&st!=="COMPLETED"};if(st==="COMPLETED"){nb.doneFrom=b.doneFrom||capT(wkFirst(b));nb.doneTo=b.doneTo||capT(lastDay(b));nb.autoCompleted=""}await saveBooking(nb);toast(`${esc(nameOf(b))} → <b>${STL[st][1]}</b>`,()=>saveBooking(before));return}
+ if(t.dataset.pdates){const a=$("#pdf").value,z=$("#pdt").value;if(!a||!z||z<a){toast("Check the dates – finish can't be before start.");return}await saveBooking({...b,doneFrom:a,doneTo:z,autoCompleted:""});toast(`Dates saved ${short(a)} – ${short(z)}`);return}
+ if(t.dataset.pshare){shareBox($("#share"),pById(b.pilot),B.filter(x=>x.pilot===b.pilot&&(x.id===b.id||(isOpenSt(x)&&lastDay(x)>=today))));return}
+ if(t.dataset.pprof){const id=b.pilot;PB=null;$("#dlg").close();openProfile(id);return}
+ if(t.dataset.pchange){PB=null;$("#dlg").close();setTimeout(()=>openQuick(b.kind,b.week,b.id),0);return}
+ if(t.dataset.padv){PB=null;$("#dlg").close();setTimeout(()=>openBooking(b),0);return}
+ if(t.dataset.pfree){PB=null;$("#dlg").close();await saveBooking({...b,pilot:"",pilotName:"",status:""});toast(`${esc(nameOf(b))} removed from the slot`,()=>saveBooking(before));return}
+ if(t.dataset.pdel){PB=null;$("#dlg").close();await delBooking(b.id);toast("Slot deleted",()=>saveBooking(before));return}
+ if(t.dataset.copy){const ta=$("#plantext");try{await navigator.clipboard.writeText(ta.value);t.textContent="Copied"}catch(err){ta.select()}}});
 /* ---------- slot booking (Excel style) ---------- */
 function slots(){
  const ws=weeks();
@@ -396,21 +442,23 @@ function slots(){
  const label=pd(month+"-01").toLocaleDateString("en-GB",{month:"long",year:"numeric"});
  $("#view").innerHTML=`<div class="bar"><button data-m="-1" ${mi<=0?"disabled":""} aria-label="Previous month">◀</button><h2>${fleet} · ${label}</h2><button data-m="1" ${mi>=months.length-1?"disabled":""} aria-label="Next month">▶</button>
  <select id="mjump" aria-label="Jump to month">${months.map(m=>`<option value="${m}" ${m===month?"selected":""}>${pd(m+"-01").toLocaleDateString("en-GB",{month:"short",year:"numeric"})}</option>`).join("")}</select>
- <span class="note">${esc(FL().note)} · <b>＋ Book</b> on an empty row · click a status to move it on (Planned → Confirmed → Completed)</span></div>
+ <span class="note">${esc(FL().note)} · click a name to change status</span></div>
  ${inM.map(weekTable).join("")}`;
+ const cw=weekOf(today);if(month===cw.slice(0,7)&&!slotsScrolled){slotsScrolled=true;setTimeout(()=>document.getElementById("w"+cw)?.scrollIntoView({block:"start"}),0)}
 }
+let slotsScrolled=false;
 function weekTable(w){
  const bs=FB().filter(b=>b.week===w);const F=FL();const [wn,wy]=isoWeek(w);
  const seq=F.recSeq.map(([t,o])=>{const d=add(w,o);return`<span><b>${wd(d)} ${short(d)}</b> ${esc(t.replace("RECURRENT TRAINING - ","").replace("TRAVEL DATE","Travel").replace("COURSE","Course"))}</span>`}).join("");
- const row=(b,i,k)=>{if(!b||!booked_(b))return`<tr class="erow"><td class="n">${i}</td><td colspan="6"><button class="bk" data-qk="${k}" data-qw="${w}"${b?` data-qslot="${esc(b.id)}"`:""}>＋ Book pilot</button>${b?` <span class="note">reserved slot · ${esc(span(b))}</span>`:""}</td><td>${b?`<button class="x" data-edit="${esc(b.id)}" title="Edit or delete this reserved slot" aria-label="Edit slot">⋯</button>`:""}</td></tr>`;
-  const p=pById(b.pilot);const cps=[...new Set(b.days.map(x=>x.cp).filter(Boolean))].join(", ");
-  return`<tr><td class="n">${i}</td><td><button class="lnk" data-edit="${esc(b.id)}">${esc(nameOf(b))}</button><small>${p?`${esc(p.role)} · base ${esc(p.base)} · EPN ${esc(p.epn)}`:"not on crew list"}</small></td><td>${esc(kindName(b))}</td><td>${esc(dspan(b))}${b.status==="COMPLETED"&&b.doneTo&&!b.autoCompleted?"<small>actual dates</small>":""}</td><td>${esc(cps)}</td><td>${rotTag(b)}</td><td><button class="pill ${STL[b.status]?.[0]||"N"} cyc" data-cyc="${esc(b.id)}" title="Click to change status">${STL[b.status]?.[1]||"—"} ▸</button></td><td><button class="x" data-shareb="${esc(b.id)}" title="Training plan for pilot" aria-label="Share plan">✉</button></td></tr>`};
+ const row=(b,i,k)=>{if(!b||!booked_(b))return`<tr class="erow"><td class="n">${i}</td><td colspan="4"><button class="bk" data-qk="${k}" data-qw="${w}"${b?` data-qslot="${esc(b.id)}"`:""}>＋ Book pilot</button></td></tr>`;
+  const p=pById(b.pilot);const r=p&&p.rot?rotCount(b):null;
+  return`<tr class="click" data-open="${esc(b.id)}"><td class="n">${i}</td><td><b>${esc(nameOf(b))}</b><small>${p?`${esc(p.role)} · base ${esc(p.base)}`:"not on crew list"}${r&&(r.on+r.off)?` · ${r.off===0?"ON":r.on===0?"OFF":"ON+OFF"} rotation`:""}</small></td><td>${esc(kindName(b))}</td><td>${esc(dspan(b))}</td><td class="r">${stPill(b.status)}</td></tr>`};
  const past=add(w,8)<today;const block=(k,title,cap)=>{if(past)cap=0;const list=bs.filter(b=>b.kind===k).sort((a,b)=>(booked_(a)?0:1)-(booked_(b)?0:1)||nameOf(a).localeCompare(nameOf(b)));const n=Math.max(cap,list.length);const rows=[];for(let i=0;i<n;i++)rows.push(row(list[i],i+1,k));
-  return`<tr class="grp"><td colspan="8">${title} <span class="note">${list.filter(booked_).length}/${n} booked</span> ${past?"":`<button class="addslot" data-addslot="${k}" data-w="${w}">＋ extra slot</button>`}</td></tr>${rows.join("")||`<tr><td></td><td colspan="7" class="note">none</td></tr>`}`};
+  return`<tr class="grp"><td colspan="5">${title} <span class="note">${list.filter(booked_).length}/${n} booked</span> ${past?"":`<button class="addslot" data-addslot="${k}" data-w="${w}">＋ extra slot</button>`}</td></tr>${rows.join("")||`<tr><td></td><td colspan="4" class="note">none</td></tr>`}`};
  const other=bs.filter(b=>b.kind==="OTHER");
- return`<article class="xw"><div class="xwh"><b>WEEK ${wn} (${wy})</b><span>${fleet} · ground ${wd(w)} ${nice(w)}</span></div><div class="seq">${seq}</div>
- <div class="scroll"><table class="xl"><thead><tr><th>#</th><th>Name</th><th>Training</th><th>Dates</th><th>CP/TCI/TCE</th><th>Rotation</th><th>Status</th><th></th></tr></thead><tbody>
- ${block("REC","RECURRENT",+F.capRec)}${block("PC","VFR / IFR / PC",+F.capPc)}${other.length?`<tr class="grp"><td colspan="8">OTHER</td></tr>${other.map((b,i)=>row(b,i+1,"OTHER")).join("")}`:""}
+ return`<article class="xw" id="w${w}"><div class="xwh"><b>WEEK ${wn} (${wy})</b><span>${fleet} · ground ${wd(w)} ${nice(w)}</span></div><div class="seq">${seq}</div>
+ <div class="scroll"><table class="xl"><tbody>
+ ${block("REC","RECURRENT",+F.capRec)}${block("PC","VFR / IFR / PC",+F.capPc)}${other.length?`<tr class="grp"><td colspan="5">OTHER</td></tr>${other.map((b,i)=>row(b,i+1,"OTHER")).join("")}`:""}
  </tbody></table></div></article>`;
 }
 function slotBtn(b){
@@ -439,8 +487,8 @@ function booked(){
  <div class="chips">${[["UP","Upcoming"],["PLANNED","Planned"],["CONFIRMED","Confirmed"],["COMPLETED","Completed"],["ALL","All"]].map(([k,l])=>`<button data-bkf="${k}" aria-pressed="${bkF===k}">${l} <span class="cnt">${all.filter(f[k]).length}</span></button>`).join("")}</div>
  <select id="bkm" aria-label="Month"><option value="">All months</option>${ms.map(m=>`<option value="${m}" ${m===bkM?"selected":""}>${pd(m+"-01").toLocaleDateString("en-GB",{month:"short",year:"numeric"})}</option>`).join("")}</select>
  <button id="bkcsv">Export list (CSV)</button></div>
- ${Object.entries(groups).map(([m,bs])=>`<div class="tbl scroll" style="margin-bottom:14px"><table><thead><tr><th colspan="7" class="mh">${pd(m+"-01").toLocaleDateString("en-GB",{month:"long",year:"numeric"})} · ${bs.length}</th></tr><tr><th>Pilot</th><th>Training</th><th>Dates</th><th>CP/TCI/TCE</th><th>Rotation</th><th>Status</th><th></th></tr></thead><tbody>
- ${bs.map(b=>{const p=pById(b.pilot);return`<tr><td>${p?`<button class="lnk" data-pilot="${esc(p.id)}">${esc(p.name)}</button>`:esc(nameOf(b))}<div class="note">${p?`${esc(p.role)} · EPN ${esc(p.epn)} · base ${esc(p.base)}`:"not on crew list"}</div></td><td>${esc(kindName(b))}</td><td>${esc(dspan(b))}${b.status==="COMPLETED"&&b.doneTo&&!b.autoCompleted?"<small class=\"note\"> (actual)</small>":""}</td><td>${esc([...new Set(b.days.map(x=>x.cp).filter(Boolean))].join(", "))}</td><td>${rotTag(b)}</td><td><button class="pill ${STL[b.status]?.[0]||"N"} cyc" data-cyc="${esc(b.id)}">${STL[b.status]?.[1]||"—"} ▸</button>${b.autoCompleted?'<small class="note"> auto</small>':""}</td><td class="acts"><button class="x" data-edit="${esc(b.id)}" aria-label="Edit">✎</button>${p?`<button class="x" data-shareb="${esc(b.id)}" aria-label="Share plan">✉</button>`:""}</td></tr>`}).join("")}</tbody></table></div>`).join("")||'<div class="sec">No bookings match.</div>'}`;
+ ${Object.entries(groups).map(([m,bs])=>`<div class="tbl scroll" style="margin-bottom:14px"><table><thead><tr><th colspan="4" class="mh">${pd(m+"-01").toLocaleDateString("en-GB",{month:"long",year:"numeric"})} · ${bs.length}</th></tr><tr><th>Pilot</th><th>Training</th><th>Dates</th><th>Status</th></tr></thead><tbody>
+ ${bs.map(b=>{const p=pById(b.pilot);return`<tr class="click" data-open="${esc(b.id)}"><td><b>${esc(nameOf(b))}</b><small>${p?`${esc(p.role)} · EPN ${esc(p.epn)} · base ${esc(p.base)}`:"not on crew list"}</small></td><td>${esc(kindName(b))}</td><td>${esc(dspan(b))}</td><td>${stPill(b.status)}</td></tr>`}).join("")}</tbody></table></div>`).join("")||'<div class="sec">No bookings match.</div>'}`;
 }
 document.addEventListener("click",e=>{const f=e.target.closest("[data-bkf]");if(f){bkF=f.dataset.bkf;booked();return}
  if(e.target.id==="bkcsv"){const rows=[["Pilot","EPN","Fleet","Training","Week","First day","Last day","Instructor","Status","Completed from","Completed to"]];FB().filter(booked_).sort((a,b)=>first(a)<first(b)?-1:1).forEach(b=>{const p=pById(b.pilot);rows.push([nameOf(b),p?.epn||"",fleetOf(b),kindName(b),b.week,first(b),lastDay(b),[...new Set(b.days.map(x=>x.cp).filter(Boolean))].join(" / "),STL[b.status]?.[1]||"",b.doneFrom||"",b.doneTo||""])});
@@ -472,7 +520,7 @@ function drawDlg(q){
  <div id="share"></div>`;
 }
 $("#dlgX").onclick=()=>$("#dlg").close();
-$("#dlg").addEventListener("close",()=>{if(!$("#dlg").open){D=null;QK=null}pendingRender=false;render()});
+$("#dlg").addEventListener("close",()=>{if(!$("#dlg").open){D=null;QK=null;PB=null}pendingRender=false;render()});
 $("#dlgB").addEventListener("input",e=>{const t=e.target;if(D&&t.id==="donefrom"){D.doneFrom=t.value;D.autoCompleted="";return}if(D&&t.id==="doneto"){D.doneTo=t.value;D.autoCompleted="";return}if(t.id==="pq"){const v=t.value;drawDlg(v);const n=$("#pq");n.focus();n.setSelectionRange(v.length,v.length);return}
  if(t.dataset.k){let v=t.value;if(t.dataset.k==="on"||t.dataset.k==="off")v=v.replace(/\D/g,"")?+v.replace(/\D/g,""):"";D.days[+t.dataset.i][t.dataset.k]=v}});
 $("#dlgB").addEventListener("change",e=>{if(e.target.dataset.k==="d"){const od=offDays(D);}});
@@ -499,15 +547,15 @@ function shareBox(el,p,bs){
 
 /* ---------- crew ---------- */
 function crew(){
- const CF={all:()=>true,todo:p=>["PENDING","OVERDUE"].some(x=>planState(p,"REC").st===x||planState(p,"PC").st===x),over:p=>planState(p,"REC").st==="OVERDUE"||planState(p,"PC").st==="OVERDUE",sched:p=>planState(p,"REC").st==="SCHED"||planState(p,"PC").st==="SCHED",norot:p=>!p.rot};
+ const CF={all:()=>true,todo:p=>["PENDING","OVERDUE"].some(x=>planState(p,"REC").st===x||planState(p,"PC").st===x),over:p=>planState(p,"REC").st==="OVERDUE"||planState(p,"PC").st==="OVERDUE"};
  const base=FP().filter(p=>{const q=crewQ.toLowerCase();return !q||`${p.name} ${p.epn}`.toLowerCase().includes(q)});
- const rows=base.filter(CF[crewFilter]||CF.all);
+ if(!CF[crewFilter])crewFilter="all";const rows=base.filter(CF[crewFilter]);
+ const cell=(p,k)=>{const s=planState(p,k);if(s.st==="SCHED")return`<span class="dot2 ${STL[s.b.status][0]}"></span>${STL[s.b.status][1]} ${esc(short(first(s.b)))}`;if(!s.nd)return'<span class="note">no base month</span>';if(s.st==="OVERDUE")return`<span class="red">Overdue</span> <small>(due ${ymTxt(s.nd.due)})</small>`;if(s.st==="PENDING")return`<span class="amb">Book by ${ymTxt(s.nd.grace)}</span>`;return`<span class="note">Next due ${ymTxt(s.nd.due)}</span>`};
  $("#view").innerHTML=`<div class="bar"><input id="cq" placeholder="Search name or EPN" value="${esc(crewQ)}" aria-label="Search crew">
- <div class="chips">${[["all","All"],["todo","To plan"],["over","Overdue"],["sched","Scheduled"],["norot","No rotation date"]].map(([k,l])=>`<button data-cf="${k}" aria-pressed="${crewFilter===k}">${l} <span class="cnt">${base.filter(CF[k]).length}</span></button>`).join("")}</div>
- <button data-addp="1" class="primary">＋ Add pilot</button></div>
- <div class="tbl scroll"><table><thead><tr><th>Pilot</th><th>Base</th><th>Recurrent</th><th>VFR / IFR / PC</th><th>Rotation</th></tr></thead><tbody>
- ${rows.map(p=>`<tr><td><button class="lnk" data-pilot="${esc(p.id)}">${esc(p.name)}</button><div class="note">${esc(p.role)} · EPN ${esc(p.epn)}</div></td><td>${esc(p.base||"—")}</td><td class="cell">${psCell(planState(p,"REC"))}</td><td class="cell">${psCell(planState(p,"PC"))}</td>
- <td>${p.rot?`${onD(p)}/${offD(p)}<div class="note">${esc(nextOn(p))}</div>`:'<span class="pill N">not set</span>'}</td></tr>`).join("")||'<tr><td colspan="5">No pilots match.</td></tr>'}
+ <div class="chips">${[["all","All"],["todo","To plan"],["over","Overdue"]].map(([k,l])=>`<button data-cf="${k}" aria-pressed="${crewFilter===k}">${l} <span class="cnt">${base.filter(CF[k]).length}</span></button>`).join("")}</div>
+ <button data-addp="1">＋ Add pilot</button></div>
+ <div class="tbl scroll"><table class="simple"><thead><tr><th>Pilot</th><th>Base</th><th>Recurrent</th><th>PC</th></tr></thead><tbody>
+ ${rows.map(p=>`<tr class="click" data-pilot="${esc(p.id)}"><td><b>${esc(p.name)}</b><small>${esc(p.role)} · EPN ${esc(p.epn)}</small></td><td>${esc(p.base||"—")}</td><td>${cell(p,"REC")}</td><td>${cell(p,"PC")}</td></tr>`).join("")||'<tr><td colspan="4">No pilots match.</td></tr>'}
  </tbody></table></div>`;
 }
 $("#view").addEventListener("change",async e=>{
@@ -540,31 +588,24 @@ function addPilotForm(){
 function nextOn(p){if(!p.rot)return"";const on=onD(p),c=on+offD(p);const n=Math.round((pd(today)-pd(p.rot))/DAY);const k=((n%c)+c)%c;return k<on?`ON now → ${short(add(today,on-k-1))}`:`next ON ${short(add(today,c-k))}`}
 function openProfile(id){profileId=id;view="pilot";history.replaceState(null,"","#pilot");render();window.scrollTo(0,0)}
 function profile(){
- const list=P.slice().sort((a,b)=>a.name.localeCompare(b.name));
  const p=pById(profileId)||FP()[0];if(!p){$("#view").innerHTML='<p>No pilots yet.</p>';return}profileId=p.id;
- const bs=B.filter(b=>b.pilot===p.id).sort((a,b)=>first(a)<first(b)?-1:1);
- const periods=[];if(p.rot){const on=onD(p),c=on+offD(p);const n=Math.round((pd(today)-pd(p.rot))/DAY);const s0=add(p.rot,Math.floor(n/c)*c);for(let i=0;i<5;i++){const st=add(s0,i*c);periods.push([st,add(st,on-1),add(st,on),add(st,c-1)])}}
- const strip=[];if(p.rot){const w0=weekOf(today);for(let i=-2;i<50;i++){const w=add(w0,i*7);const b=bs.find(b=>b.days.some(x=>x.d&&x.d>=w&&x.d<add(w,7)));const on=isOn(p,add(w,3));strip.push(`<td class="${b?("g-"+(b.kind==="PC"?"PC":"REC"))+(offDays(b)>0?" g-x":""):on?"g-on":"g-off"}" title="${esc(short(w))}">${b?(b.kind==="REC"?"R":b.kind==="PC"?"P":"T"):""}</td>`)}}
- const cv=(fl,k)=>{const c=cover(p,k,fl);return !c?'<span class="pill N">not planned</span>':c.st==="MANUAL"?'<span class="pill N">manual tick</span>':`${stPill(c.st)} <span class="note">${esc(span(c.b))}</span>`};
- $("#view").innerHTML=`<div class="bar"><select id="psel" aria-label="Choose pilot">${list.map(x=>`<option value="${esc(x.id)}" ${x.id===p.id?"selected":""}>${esc(x.name)} – ${esc(fleetsOf(x).join("/"))}</option>`).join("")}</select><span class="note">All pilots of all fleets</span></div>
- <div class="sec"><h2 style="margin:0;font-size:34px">${esc(p.name)}</h2><p class="note" style="margin:2px 0 12px">${esc(p.role)} · EPN ${esc(p.epn)} · base month ${esc(p.base||"—")} · ${esc(p.nat||"")} · ${esc(fleetsOf(p).join(" / "))}</p>
- <div class="f"><label>Name<input data-pf="name" value="${esc(p.name)}"></label><label>EPN<input data-pf="epn" value="${esc(p.epn)}"></label>
+ const bs=B.filter(b=>b.pilot===p.id).sort((a,b)=>first(a)<first(b)?1:-1);
+ const line=(f,k)=>{const s=planState(p,k,f);const c=currency(p,f)[k];return`<tr><td>${f} ${k==="REC"?"Recurrent":"PC"}</td><td>${c?`last done ${esc(short(c.last))} ${c.last.slice(0,4)}`:'<span class="note">no record</span>'}</td><td>${s.st==="SCHED"?`${stPill(s.b.status)} ${esc(span(s.b))}`:s.nd?`${s.st==="OVERDUE"?'<span class="red">Overdue</span> – ':s.st==="PENDING"?'<span class="amb">To plan</span> – ':""}due ${ymTxt(s.nd.due)} · grace ${ymTxt(s.nd.grace)}`:"set base month"}</td><td class="r">${s.st==="SCHED"?"":`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="${k}">Book</button>`}</td></tr>`};
+ $("#view").innerHTML=`<div class="bar"><button data-tabgo="crew">← Crew</button></div>
+ <div class="sec"><h2 style="margin:0;font-size:32px">${esc(p.name)}</h2><p class="note" style="margin:2px 0 12px">${esc(p.role)} · EPN ${esc(p.epn)} · base month <b>${esc(p.base||"—")}</b> · ${esc(fleetsOf(p).join(" / "))}${p.email?" · "+esc(p.email):""}</p>
+ <table class="simple"><tbody>${fleetsOf(p).flatMap(f=>[line(f,"REC"),line(f,"PC")]).join("")}</tbody></table></div>
+ <div class="sec"><h3>Rotation</h3><div class="f"><label>First day of any ON rotation<input type="date" data-pf="rot" value="${esc(p.rot||"")}"></label><label>ON days<input type="number" data-pf="rotOn" value="${esc(p.rotOn||"")}" placeholder="${G.on}"></label><label>OFF days<input type="number" data-pf="rotOff" value="${esc(p.rotOff||"")}" placeholder="${G.off}"></label></div>
+ <p>${p.rot?`<b>${esc(nextOn(p))}</b> · ${onD(p)} ON / ${offD(p)} OFF`:'<span class="note">Not set – enter it so booking can show ON/OFF weeks.</span>'}</p></div>
+ <div class="sec"><h3>Training history · ${bs.length}</h3>${bs.length?`<table class="simple"><tbody>${bs.map(b=>`<tr class="click" data-open="${esc(b.id)}"><td>${esc(fleetOf(b))} ${esc(kindName(b))}</td><td>${esc(dspan(b))}</td><td class="r">${stPill(b.status)}</td></tr>`).join("")}</tbody></table>`:'<p class="note">No training yet.</p>'}</div>
+ <details class="sec"><summary><b>Edit details</b> – name, EPN, base month, fleets, email, training done elsewhere</summary>
+ <div class="f" style="margin-top:10px"><label>Name<input data-pf="name" value="${esc(p.name)}"></label><label>EPN<input data-pf="epn" value="${esc(p.epn)}"></label>
  <label>Role<select data-pf="role">${["PIC","SIC"].map(r=>`<option ${p.role===r?"selected":""}>${r}</option>`).join("")}</select></label>
  <label>Base month<select data-pf="base">${MON.map(m=>`<option ${p.base===m?"selected":""}>${m}</option>`).join("")}</select></label>
- <label>Nationality<input data-pf="nat" value="${esc(p.nat||"")}"></label><label>Email<input type="email" data-pf="email" value="${esc(p.email||"")}"></label></div>
+ <label>Email<input type="email" data-pf="email" value="${esc(p.email||"")}"></label></div>
  <div class="row" style="margin-top:10px"><strong>Fleets:</strong>${FLEETS.map(f=>`<label><input type="checkbox" data-pf="fleets" value="${f}" ${fleetsOf(p).includes(f)?"checked":""}> ${f}</label>`).join(" ")}</div>
- <div class="row"><label><input type="checkbox" data-pf="recManual" ${p.recManual?"checked":""}> REC done outside planner</label><label><input type="checkbox" data-pf="pcManual" ${p.pcManual?"checked":""}> PC done outside planner</label></div></div>
- <div class="sec"><h3>Rotation</h3><div class="f"><label>Rotation start (any 1st ON day)<input type="date" data-pf="rot" value="${esc(p.rot||"")}"></label>
- <label>ON days (blank = ${G.on})<input type="number" data-pf="rotOn" value="${esc(p.rotOn||"")}" placeholder="${G.on}"></label><label>OFF days (blank = ${G.off})<input type="number" data-pf="rotOff" value="${esc(p.rotOff||"")}" placeholder="${G.off}"></label></div>
- ${p.rot?`<p><b>${esc(nextOn(p))}</b> · pattern ${onD(p)} ON / ${offD(p)} OFF</p>
- <div class="scroll"><table class="grid"><tbody><tr>${strip.join("")}</tr></tbody></table></div><p class="note">Next 50 weeks: green ON · grey OFF · R recurrent · P PC · red = breaks the rotation rule (Settings).</p>
- <div class="scroll"><table><thead><tr><th>ON from</th><th>ON until</th><th>OFF from</th><th>OFF until</th></tr></thead><tbody>${periods.map(r=>`<tr>${r.map(d=>`<td>${nice(d)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:'<p class="note">Enter the first day of any ON rotation – the cycle repeats from it and every booking is checked against it.</p>'}</div>
- <div class="sec"><h3>Training</h3><div class="scroll"><table><thead><tr><th>Fleet</th><th>REC</th><th>PC</th><th>REC validity</th><th>PC validity</th></tr></thead><tbody>${fleetsOf(p).map(f=>{const c=currency(p,f);return`<tr><td><b>${f}</b></td><td>${cv(f,"REC")}</td><td>${cv(f,"PC")}</td><td class="cell">${curCell(c.REC)}</td><td class="cell">${curCell(c.PC)}</td></tr>`}).join("")}</tbody></table></div>
- <h3 style="margin-top:14px;font-size:18px">Last training done outside the planner</h3><div class="f"><label>REC started<input type="date" data-pf="recFrom" value="${esc(p.recFrom||"")}" max="${today}"></label><label>REC finished<input type="date" data-pf="recTo" value="${esc(p.recTo||"")}" max="${today}"></label><label>PC started<input type="date" data-pf="pcFrom" value="${esc(p.pcFrom||"")}" max="${today}"></label><label>PC finished<input type="date" data-pf="pcTo" value="${esc(p.pcTo||"")}" max="${today}"></label></div>${(p.recDone&&!p.recTo)||(p.pcDone&&!p.pcTo)?`<p class="note">Earlier entry by month: ${p.recDone?"REC "+esc(p.recDone):""} ${p.pcDone?"PC "+esc(p.pcDone):""} – add the dates above to replace it.</p>`:""}
- <p class="note">Mark a slot <b>Completed</b> when the pilot finishes. REC is due every 12 months in the base month (${esc(p.base||"—")}); PC is due 6 months after the last REC/PC. Each has one grace month – the end of the grace month is the expiry.</p>
- <div style="margin-top:10px">${bs.length?bs.map(b=>slotBtn(b).replace('<span class="nm">',`<span class="nm"><small style="display:inline;color:var(--acc)">${fleetOf(b)} ${b.kind==="OTHER"?esc(b.label):b.kind}</small> `)).join(""):'<p>No training booked yet.</p>'}</div><div id="share"></div></div>
- <div class="sec"><h3>Remove pilot</h3><p class="note">For crew who have left. Their booked slots stay in the planner as open slots, so you can give them to someone else.</p><button class="danger" data-rmp="${esc(p.id)}">Remove ${esc(p.name)}</button></div>`;
- if(bs.length)shareBox($("#share"),p,bs.filter(b=>b.status));
+ <p class="note" style="margin-top:10px">Last training done outside this planner (e.g. ADATC, Leonardo, CopterSafety):</p>
+ <div class="f"><label>REC started<input type="date" data-pf="recFrom" value="${esc(p.recFrom||"")}" max="${today}"></label><label>REC finished<input type="date" data-pf="recTo" value="${esc(p.recTo||"")}" max="${today}"></label><label>PC started<input type="date" data-pf="pcFrom" value="${esc(p.pcFrom||"")}" max="${today}"></label><label>PC finished<input type="date" data-pf="pcTo" value="${esc(p.pcTo||"")}" max="${today}"></label></div>
+ <p style="margin-top:14px"><button class="danger" data-rmp="${esc(p.id)}">Remove ${esc(p.name)} from crew</button></p></details>`;
 }
 $("#view").addEventListener("change",e=>{if(e.target.id==="psel"){profileId=e.target.value;profile()}});
 
@@ -691,23 +732,21 @@ document.addEventListener("click",e=>{if(e.target.id!=="rmauto")return;const lis
 /* ---------- settings ---------- */
 function settings(){
  const F=FL();
- $("#view").innerHTML=`<div class="sec"><h3>Default rotation (all fleets)</h3><div class="f">
+ $("#view").innerHTML=`<div class="sec"><h3>Update from Excel</h3><p class="note">Your slot booking workbook or the THC-TA roster. You see a summary before anything changes; nothing you did in the app is lost.</p>
+ <div class="row"><label class="note">Choose workbook <input type="file" id="xlsxfile" accept=".xlsx,.xlsm"></label><span id="xlsxn" class="note"></span></div></div>
+ <details class="sec"><summary><b>Backup</b></summary><div><h3>Backup &amp; move data</h3><p class="note">All pilots, bookings, rotations and settings as one JSON text – use it to move your data into the GitHub app (Settings → Import) or keep a backup.</p>
+ <div class="row"><button id="jsoncopy" class="primary">Copy all data (JSON)</button>${window.THCDB?`<button id="jsondl">Download backup file</button><label class="note">Import backup <input type="file" id="jsonfile" accept=".json,application/json"></label><button id="jsonpaste">Import from pasted text</button>`:""}<span id="jsonn" class="note"></span></div>
+ ${window.THCDB?`<textarea id="jsontext" placeholder="Paste data copied from the Claude version here, then press Import from pasted text" style="min-height:90px"></textarea><p class="note">Data is kept in this browser on this device. Download a backup now and then.</p>`:""}</div></details><details class="sec"><summary><b>Rotation & planning rules</b></summary><div><h3>Default rotation (all fleets)</h3><div class="f">
  <label>ON rotation (days)<input type="number" data-gset="on" value="${esc(G.on)}"></label><label>OFF rotation (days)<input type="number" data-gset="off" value="${esc(G.off)}"></label>
  <label>Rotation rule<select data-gsel="rule">${Object.entries({either:"Either ON or OFF (no flags)",off:"OFF rotation only",on:"ON rotation only"}).map(([k,l])=>`<option value="${k}" ${(G.rule||"either")===k?"selected":""}>${l}</option>`).join("")}</select></label></div>
  <label style="display:grid;gap:4px;font-size:13px;color:var(--mute);margin-top:10px;max-width:320px">Show pilots as "To plan" this many months before they are due<input type="number" min="1" max="12" data-gset="horizon" value="${esc(HOR())}"></label>
  <p class="note">6×6 = 42 days ON / 42 OFF. A pilot with a different pattern can override it on their profile. Rule now: ${RULETXT[G.rule]||RULETXT.either}.</p></div>
- <div class="sec"><h3>${fleet} weeks &amp; capacity</h3><div class="f">
+ </details><details class="sec"><summary><b>${fleet} weeks & slots</b></summary><div><h3>${fleet} weeks &amp; capacity</h3><div class="f">
  <label>REC slots per week<input type="number" data-set="capRec" value="${esc(F.capRec)}"></label><label>PC slots per week<input type="number" data-set="capPc" value="${esc(F.capPc)}"></label>
  <label>First week (ground day)<input type="date" data-set="from" value="${esc(F.from)}"></label><label>Last week (ground day)<input type="date" data-set="to" value="${esc(F.to)}"></label>
  <label>Week note<input data-set="note" value="${esc(F.note)}"></label></div>
  <p class="note">The weekday of the first week sets the ground day. New REC slots: ${F.recSeq.map(([t,o])=>`${esc(t)} (${o>=0?"+":""}${o})`).join(" · ")}. New PC slots: ${F.pcSeq.map(([t,o])=>`${esc(t)} (+${o})`).join(" · ")} days from the ground day.</p></div>
- <div class="sec"><h3>Export</h3><p class="note">Copies every booking of all fleets as CSV, ready to paste into Excel.</p><button id="csv" class="primary">Copy bookings as CSV</button> <span id="csvn" class="note"></span></div>
- <div class="sec"><h3>Remove auto-planned bookings</h3><p class="note">Deletes the amber <b>Planned</b> slots the auto-plan created${(()=>{const n=B.filter(isAuto).length;return n?` – <b>${n}</b> found across all fleets`:" – none left"})()}. Confirmed and completed slots, bookings from your workbook and bookings you made yourself stay.</p><button class="danger" id="rmauto"${B.some(isAuto)?"":" disabled"}>Remove auto-planned bookings</button><span id="rmauton" class="note"></span></div>
- <div class="sec"><h3>Import booking workbook (Excel)</h3><p class="note">Upload <b>THC_Training_Slot_Booking_2027.xlsx</b> or <b>THC-TA-ROSTER.xlsx</b> after you update it. From the roster, every named 2026 training is brought in: past dates become <b>Completed</b> with their real dates, future ones come in as Planned (amber) or Confirmed (green); red blocks are treated as cancelled. Bookings in the AW139 / H145 / H160 month tabs are added or updated here. Slots you marked <b>Completed</b> in the app stay completed. Bookings you created in the app are kept. You see a summary before anything changes.</p>
- <div class="row"><label class="note">Choose workbook <input type="file" id="xlsxfile" accept=".xlsx,.xlsm"></label><span id="xlsxn" class="note"></span></div></div>
- <div class="sec"><h3>Backup &amp; move data</h3><p class="note">All pilots, bookings, rotations and settings as one JSON text – use it to move your data into the GitHub app (Settings → Import) or keep a backup.</p>
- <div class="row"><button id="jsoncopy" class="primary">Copy all data (JSON)</button>${window.THCDB?`<button id="jsondl">Download backup file</button><label class="note">Import backup <input type="file" id="jsonfile" accept=".json,application/json"></label><button id="jsonpaste">Import from pasted text</button>`:""}<span id="jsonn" class="note"></span></div>
- ${window.THCDB?`<textarea id="jsontext" placeholder="Paste data copied from the Claude version here, then press Import from pasted text" style="min-height:90px"></textarea><p class="note">Data is kept in this browser on this device. Download a backup now and then.</p>`:""}</div>`;
+ </details>`;
 }
 function allData(){const strip=o=>{const {id,...d}=o;return d};const pil={},bk={};P.forEach(p=>pil[p.id]=strip(p));B.forEach(b=>bk[b.id]=strip(b));return{pilots:pil,bookings:bk,settings:{main:G,...FS},exported:new Date().toISOString()}}
 document.addEventListener("click",async e=>{
