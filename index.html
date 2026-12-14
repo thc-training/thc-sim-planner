@@ -203,9 +203,9 @@ const short=s=>{const d=pd(s);return d?d.toLocaleDateString("en-GB",{day:"2-digi
 const today=fd(new Date());
 const FLEETS=["AW139","H145","H160"];
 const AWSEQ={recSeq:[["TRAVEL DATE",-1],["RECURRENT TRAINING - GROUND",0],["COURSE",1],["RECURRENT TRAINING - VFR",3],["RECURRENT TRAINING - IFR",4],["LOFT",5],["TRAVEL DATE",6]],pcSeq:[["TRAVEL DATE",4],["VFR",5],["IFR",6],["PC",7],["TRAVEL DATE",8]]};
-const FDEF={AW139:{capRec:4,capPc:4,from:"2026-11-26",to:"2027-12-30",note:"Ground training Thursday · Saturday off",...AWSEQ},
- H145:{capRec:4,capPc:4,from:"2026-11-27",to:"2027-12-31",note:"Ground training Friday · Saturday is course day 2",recSeq:[["TRAVEL DATE",-1],["RECURRENT TRAINING - GROUND",0],["COURSE",1],["RECURRENT TRAINING - VFR",2],["RECURRENT TRAINING - IFR",3],["LOFT",4],["TRAVEL DATE",5]],pcSeq:[["TRAVEL DATE",1],["VFR/IFR",2],["PC",3],["TRAVEL DATE",4]]},
- H160:{capRec:4,capPc:4,from:"2026-12-03",to:"2027-12-30",note:"Ground training Thursday · Saturday off (assumed – change in Settings)",...AWSEQ}};
+const FDEF={AW139:{capRec:4,capPc:4,from:"2026-01-01",to:"2027-12-30",note:"Ground training Thursday · Saturday off",...AWSEQ},
+ H145:{capRec:4,capPc:4,from:"2026-01-02",to:"2027-12-31",note:"Ground training Friday · Saturday is course day 2",recSeq:[["TRAVEL DATE",-1],["RECURRENT TRAINING - GROUND",0],["COURSE",1],["RECURRENT TRAINING - VFR",2],["RECURRENT TRAINING - IFR",3],["LOFT",4],["TRAVEL DATE",5]],pcSeq:[["TRAVEL DATE",1],["VFR/IFR",2],["PC",3],["TRAVEL DATE",4]]},
+ H160:{capRec:4,capPc:4,from:"2026-01-01",to:"2027-12-30",note:"Ground training Thursday · Saturday off (assumed – change in Settings)",...AWSEQ}};
 const GDEF={on:42,off:42,rule:"either"};
 let G={...GDEF},FS={},P=[],B=[],db=null,view=location.hash.slice(1)||"dash",month=null,crewFilter="all",crewQ="",pendingRender=false,profileId=null;
 let fleet="AW139";try{const f=localStorage.getItem("fleet");if(FLEETS.includes(f))fleet=f}catch(e){}
@@ -236,13 +236,14 @@ const ymNum=o=>o.y*12+o.m;
 function dueOf(dateStr,bm){const d=pd(dateStr);const y=d.getFullYear(),m=d.getMonth();if(bm<0)return{y,m};let best=null;for(const yy of[y-1,y,y+1]){const c={y:yy,m:bm};if(!best||Math.abs(ymNum(c)-(y*12+m))<Math.abs(ymNum(best)-(y*12+m)))best=c}return best}
 const wkFirst=b=>b.days.map(x=>x.d).filter(d=>d&&d>=add(b.week,-7)).sort()[0]||first(b);
 const dspan=b=>b.status==="COMPLETED"&&b.doneTo?`${short(b.doneFrom||b.doneTo)} – ${short(b.doneTo)}`:span(b);
+function dueOf6(dateStr,bm){const d=pd(dateStr);const n=d.getFullYear()*12+d.getMonth();if(bm<0)return ym(0,n);let best=null;for(let k=n-6;k<=n+6;k++){if(((k-bm)%6+6)%6===0){if(best===null||Math.abs(k-n)<Math.abs(best-n))best=k}}return ym(0,best)}
 const lastDay=b=>b.days.map(x=>x.d).filter(Boolean).sort().pop()||b.week;
 function currency(p,fl){fl=fl||fleet;const bm=MON.indexOf(p.base);const pm=bm<0?-1:(bm+6)%12;
  const done=k=>B.filter(b=>b.pilot===p.id&&b.kind===k&&fleetOf(b)===fl&&b.status==="COMPLETED").map(b=>b.doneTo||lastDay(b));
  const rec=[...done("REC"),...(p.recTo?[p.recTo]:p.recDone?[p.recDone+"-15"]:[])].map(d=>({d,due:dueOf(d,bm)}));
  const pcs=[...done("PC"),...(p.pcTo?[p.pcTo]:p.pcDone?[p.pcDone+"-15"]:[])].map(d=>({d,due:dueOf(d,pm)}));
  const lr=rec.sort((a,b)=>ymNum(b.due)-ymNum(a.due))[0];
- const lc=[...rec,...pcs].sort((a,b)=>ymNum(b.due)-ymNum(a.due))[0];
+ const lc=[...rec,...pcs].map(x=>({d:x.d,due:dueOf6(x.d,bm)})).sort((a,b)=>ymNum(b.due)-ymNum(a.due))[0];
  const mk=(last,add)=>{if(!last)return null;const due=ym(last.due.y,last.due.m+add),grace=ym(due.y,due.m+1);const t=pd(today),n=t.getFullYear()*12+t.getMonth();
   const st=n>ymNum(grace)?"EXPIRED":n===ymNum(grace)?"GRACE":n===ymNum(due)?"DUE":ymNum(due)-n<=2?"SOON":"VALID";return{last:last.d,due,grace,st}};
  return{REC:mk(lr,12),PC:mk(lc,6)}}
@@ -280,8 +281,8 @@ const wd=s=>pd(s).toLocaleDateString("en-GB",{weekday:"short"});
 function isoWeek(s){const d=pd(s);const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return[Math.ceil(((t-y0)/864e5+1)/7),t.getUTCFullYear()]}
 const HOR=()=>+(G.horizon||3);
 function upcoming(p,k,fl){fl=fl||fleet;return B.filter(b=>b.pilot===p.id&&b.kind===k&&fleetOf(b)===fl&&isOpenSt(b)&&lastDay(b)>=today).sort((a,b)=>first(a)<first(b)?-1:1)[0]}
-function nextDue(p,k,fl){const c=currency(p,fl)[k];if(c)return{due:c.due,grace:c.grace,rec:true};const bm=MON.indexOf(p.base);if(bm<0)return null;const km=k==="REC"?bm:(bm+6)%12;let d={y:Math.floor(nowN/12)-1,m:km};while(ymNum(d)+1<nowN)d={y:d.y+1,m:km};return{due:d,grace:ym(d.y,d.m+1)}}
-function planState(p,k,fl){const b=upcoming(p,k,fl);const nd=nextDue(p,k,fl);
+function nextDue(p,k,fl){const c=currency(p,fl)[k];if(c)return{due:c.due,grace:c.grace,rec:true};const bm=MON.indexOf(p.base);if(bm<0)return null;const km=k==="REC"?bm:(bm+6)%12;const hist=p.recTo||p.pcTo||p.recDone||p.pcDone||B.some(b=>b.pilot===p.id&&fleetOf(b)===(fl||fleet)&&b.status==="COMPLETED"&&b.kind!=="OTHER");let q=hist?nowN-6:nowN-1;while(((q-km)%12+12)%12)q++;const d=ym(0,q);return{due:d,grace:ym(d.y,d.m+1)}}
+function planState(p,k,fl){const nd=nextDue(p,k,fl);let b=upcoming(p,k,fl);if(!b&&k==="PC"&&nd){const r=upcoming(p,"REC",fl);if(r){const n=ymNum(ymOf(first(r)));if(n<=ymNum(nd.grace))b=r}}
  if(b)return{st:"SCHED",b,nd};if(!nd)return{st:"NOBASE",nd};
  const st=nowN>ymNum(nd.grace)?"OVERDUE":ymNum(nd.due)-nowN<=HOR()?"PENDING":"LATER";return{st,nd}}
 const PS={SCHED:["C","Scheduled"],PENDING:["P","To plan"],OVERDUE:["X","Overdue"],LATER:["N","Not due yet"],NOBASE:["N","No base month"]};
@@ -404,8 +405,8 @@ function weekTable(w){
  const row=(b,i,k)=>{if(!b||!booked_(b))return`<tr class="erow"><td class="n">${i}</td><td colspan="6"><button class="bk" data-qk="${k}" data-qw="${w}"${b?` data-qslot="${esc(b.id)}"`:""}>＋ Book pilot</button>${b?` <span class="note">reserved slot · ${esc(span(b))}</span>`:""}</td><td>${b?`<button class="x" data-edit="${esc(b.id)}" title="Edit or delete this reserved slot" aria-label="Edit slot">⋯</button>`:""}</td></tr>`;
   const p=pById(b.pilot);const cps=[...new Set(b.days.map(x=>x.cp).filter(Boolean))].join(", ");
   return`<tr><td class="n">${i}</td><td><button class="lnk" data-edit="${esc(b.id)}">${esc(nameOf(b))}</button><small>${p?`${esc(p.role)} · base ${esc(p.base)} · EPN ${esc(p.epn)}`:"not on crew list"}</small></td><td>${esc(kindName(b))}</td><td>${esc(dspan(b))}${b.status==="COMPLETED"&&b.doneTo&&!b.autoCompleted?"<small>actual dates</small>":""}</td><td>${esc(cps)}</td><td>${rotTag(b)}</td><td><button class="pill ${STL[b.status]?.[0]||"N"} cyc" data-cyc="${esc(b.id)}" title="Click to change status">${STL[b.status]?.[1]||"—"} ▸</button></td><td><button class="x" data-shareb="${esc(b.id)}" title="Training plan for pilot" aria-label="Share plan">✉</button></td></tr>`};
- const block=(k,title,cap)=>{const list=bs.filter(b=>b.kind===k).sort((a,b)=>(booked_(a)?0:1)-(booked_(b)?0:1)||nameOf(a).localeCompare(nameOf(b)));const n=Math.max(cap,list.length);const rows=[];for(let i=0;i<n;i++)rows.push(row(list[i],i+1,k));
-  return`<tr class="grp"><td colspan="8">${title} <span class="note">${list.filter(booked_).length}/${n} booked</span> <button class="addslot" data-addslot="${k}" data-w="${w}">＋ extra slot</button></td></tr>${rows.join("")}`};
+ const past=add(w,8)<today;const block=(k,title,cap)=>{if(past)cap=0;const list=bs.filter(b=>b.kind===k).sort((a,b)=>(booked_(a)?0:1)-(booked_(b)?0:1)||nameOf(a).localeCompare(nameOf(b)));const n=Math.max(cap,list.length);const rows=[];for(let i=0;i<n;i++)rows.push(row(list[i],i+1,k));
+  return`<tr class="grp"><td colspan="8">${title} <span class="note">${list.filter(booked_).length}/${n} booked</span> ${past?"":`<button class="addslot" data-addslot="${k}" data-w="${w}">＋ extra slot</button>`}</td></tr>${rows.join("")||`<tr><td></td><td colspan="7" class="note">none</td></tr>`}`};
  const other=bs.filter(b=>b.kind==="OTHER");
  return`<article class="xw"><div class="xwh"><b>WEEK ${wn} (${wy})</b><span>${fleet} · ground ${wd(w)} ${nice(w)}</span></div><div class="seq">${seq}</div>
  <div class="scroll"><table class="xl"><thead><tr><th>#</th><th>Name</th><th>Training</th><th>Dates</th><th>CP/TCI/TCE</th><th>Rotation</th><th>Status</th><th></th></tr></thead><tbody>
@@ -580,9 +581,15 @@ document.addEventListener("click",e=>{const r=e.target.closest("[data-rmp]");if(
 function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="lib/xlsx.full.min.js";sc.onload=ok;sc.onerror=()=>no(new Error("Couldn't load the Excel reader – reload the app and try again."));document.head.appendChild(sc)})}
 const xd=v=>typeof v==="number"&&v>20000&&v<80000?new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5).toISOString().slice(0,10):null;
 const nrm=t=>String(t||"").toLowerCase().replace(/-/g," ").replace(/[^a-z ]/g,"").split(/\s+/).filter(Boolean);
-function matchPilot(name){const t=nrm(name);const k=t.join(" ");const ex=P.find(p=>nrm(p.name).join(" ")===k);if(ex)return ex;
- let best=null,bs=0,tie=false;for(const p of P){const q=new Set(nrm(p.name));const sc=t.filter(x=>x.length>2&&q.has(x)).length;if(sc>bs){best=p;bs=sc;tie=false}else if(sc===bs&&sc>0)tie=true}
- return bs>=2&&!tie?best:null}
+const MERGE=new Set(["al","el","abu","abou","bin","bn","abd","abdul","de","van","von","da"]);
+function ntoks(s){const t=String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z]+/g," ").trim().split(" ").filter(Boolean);const o=[];for(let i=0;i<t.length;i++){if(MERGE.has(t[i])&&i+1<t.length){o.push(t[i]+t[i+1]);i++}else o.push(t[i])}return o}
+function lev(a,b){const m=a.length,n=b.length;const d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=i?0:j}for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
+function sim(a,b){if(a===b)return 1;if(Math.min(a.length,b.length)>=3&&(a.startsWith(b)||b.startsWith(a)))return .9;if(Math.min(a.length,b.length)>=4&&(a.endsWith(b)||b.endsWith(a)))return .88;return 1-lev(a,b)/Math.max(a.length,b.length)}
+function fuzzy(name,P){const t=ntoks(name);if(!t.length)return null;const N=P.length;const df={};P.forEach(p=>new Set(ntoks(p.name)).forEach(x=>df[x]=(df[x]||0)+1));const w=x=>Math.log(1+N/(df[x]||1));
+ const sc=P.map(p=>{const q=ntoks(p.name);let s=0,m=0;for(const a of t){let bs=0,bt=null;for(const b of q){const v=sim(a,b);if(v>bs){bs=v;bt=b}}if(bt&&bs>=.75){s+=bs*(df[a]?w(a):w(bt));m++}}return{p,s,m}}).sort((a,b)=>b.s-a.s);
+ const [a,b]=sc;if(!a||!a.m)return null;const ok=(a.m>=2||(t.length===1&&a.m===1&&a.s>=2))&&(!b||a.s>=1.15*b.s);return ok?a.p:null}
+
+function matchPilot(name){const t=ntoks(name).join(" ");if(!t)return null;const ex=P.find(p=>ntoks(p.name).join(" ")===t);return ex||fuzzy(name,P)}
 function parseWorkbook(wb){const out=[];
  for(const sn of wb.SheetNames){const m=sn.match(/^(AW139|H145|H160) (.+)$/);if(!m||/Overview|Crew|Settings|Rotation|Plan/i.test(m[2]))continue;
   const fl=m[1];const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});let week=null,cur=null;
@@ -605,7 +612,7 @@ function planImport(items){const used=new Set(),add=[],upd=[];
  const rem=B.filter(b=>!used.has(b.id)&&fls.has(fleetOf(b))&&b.pilot&&fromWB(b)&&b.status!=="COMPLETED");
  return{add,upd,rem,unmatched:[...new Set(items.filter(x=>!x.pid).map(x=>x.name))]}}
 document.addEventListener("change",async e=>{if(e.target.id!=="xlsxfile"||!e.target.files[0])return;const n=$("#xlsxn");n.textContent="Reading workbook…";
- try{await loadXLSX();const wb=XLSX.read(await e.target.files[0].arrayBuffer(),{type:"array"});const items=parseWorkbook(wb);if(!items.length)throw new Error("No bookings found – is this the slot booking workbook?");
+ try{await loadXLSX();const wb=XLSX.read(await e.target.files[0].arrayBuffer(),{type:"array",cellStyles:true});if(wb.SheetNames.includes("AW-139")||wb.SheetNames.includes("H-145")){n.textContent="";rosterImport(wb);e.target.value="";return}const items=parseWorkbook(wb);if(!items.length)throw new Error("No bookings found – is this the slot booking workbook?");
   const pl=planImport(items);n.textContent="";const li=a=>a.slice(0,40).map(b=>`<li>${esc(fleetOf(b))} · ${esc(nice(b.week))} · ${esc(b.kind==="OTHER"?b.label:b.kind)} · ${esc(nameOf(b))}</li>`).join("")+(a.length>40?`<li>…and ${a.length-40} more</li>`:"");
   D=null;$("#dlgT").textContent="Update bookings from workbook";
   $("#dlgB").innerHTML=`<p>${items.length} bookings found in the workbook.</p>
@@ -617,6 +624,50 @@ document.addEventListener("change",async e=>{if(e.target.id!=="xlsxfile"||!e.tar
   $("#dlg").showModal();$("#xlno").onclick=()=>$("#dlg").close();
   $("#xlyes").onclick=async()=>{$("#xlyes").disabled=true;for(const b of [...pl.add,...pl.upd])await saveBooking(b);for(const b of pl.rem)await delBooking(b.id);$("#dlg").close();setStatus(`Workbook imported: ${pl.add.length} new, ${pl.upd.length} changed, ${pl.rem.length} removed.`)};
  }catch(err){n.textContent=err.message||"Couldn't read that file."}e.target.value=""});
+
+/* ---------- import THC-TA-ROSTER ---------- */
+function rdate(v){if(typeof v==="number")return xd(v);if(typeof v==="string"){const m=v.match(/^\s*(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})\s*$/);if(m){let y=+m[3];if(y<100)y+=2000;const d=new Date(y,+m[2]-1,+m[1]);if(d.getMonth()===+m[2]-1)return fd(d)}}return null}
+function wkOfFl(s,fl){const g=pd(FDEF[fl].from).getDay();const d=pd(s);return add(s,-((d.getDay()+7-g)%7))}
+function parseRoster(wb){const out=[];
+ for(const [sn,fl] of [["AW-139","AW139"],["H-145","H145"]]){const ws=wb.Sheets[sn];if(!ws||!ws["!ref"])continue;const rg=XLSX.utils.decode_range(ws["!ref"]);
+  const cell=(r,c)=>ws[XLSX.utils.encode_cell({r,c})];const val=(r,c)=>{const x=cell(r,c);return x?x.v:null};
+  const isHdr=r=>String(val(r,2)||"").trim().toUpperCase()==="NAME";
+  for(let r=rg.s.r;r<=rg.e.r;r++){if(!isHdr(r))continue;let name=null,fill=null;const days=[];let rr=r+1;
+   for(;rr<=rg.e.r&&!isHdr(rr);rr++){const v=[2,3,4,5,6,7,8,9].map(c=>val(rr,c));if(!v.some(x=>x!==null&&String(x).trim()!=="")){if(days.length)break;continue}
+    if(v[0]&&name===null){name=String(v[0]);const st=cell(rr,2)?.s;fill=st&&st.fgColor&&st.fgColor.rgb||null}
+    if(v.slice(2).some(x=>x!==null)){const d={t:v[2]?String(v[2]).trim():""};const dt=rdate(v[3]);if(dt)d.d=dt;if(typeof v[4]==="number")d.on=v[4];if(typeof v[5]==="number")d.off=v[5];if(v[6])d.cp=String(v[6]).trim();if(v[7])d.pm=String(v[7]).trim();days.push(d)}}
+   r=rr-1;out.push({fleet:fl,name,fill,days})}}
+ return out}
+function rosterItems(raw,year){let cancelled=0,empty=0;const items=[];
+ for(const b of raw){const nm=String(b.name||"").split("\n")[0].replace(/\(.*?\)/g,"").trim();const core0=b.days.filter(x=>x.d&&!/TRAV/i.test(x.t)).map(x=>x.d).sort();const all=b.days.map(x=>x.d).filter(Boolean).sort();
+  if(!all.length)continue;const lastC=core0[core0.length-1]||all[all.length-1];const core=core0.filter(d=>d>=add(lastC,-14));const start=core[0]||all[0];
+  if(start.slice(0,4)!==String(year))continue;if(!nm){empty++;continue}
+  const col=String(b.fill||"").toUpperCase().slice(-6);if(col==="FF0000"){cancelled++;continue}
+  const T=b.days.map(x=>(x.t||"").toUpperCase());let kind="OTHER",label;
+  if(T.some(t=>/RECURRENT/.test(t))){kind="REC";label="Recurrent"}else if(T.some(t=>/UPGRAD/.test(t))){label="Upgrade"}else if(T.some(t=>/\bPC\b|P133|P121|VFR|IFR/.test(t))){kind="PC";label="VFR/IFR/PC"}else if(T.some(t=>/NVIS/.test(t))){label="NVIS"}else label=(b.days.find(x=>x.t&&!/TRAV/i.test(x.t))||{t:"Other"}).t;
+  const end=core[core.length-1]||start;const st=end<today?"COMPLETED":/00B050|92D050/.test(col)?"CONFIRMED":"PLANNED";
+  const p=matchPilot(nm);items.push({fleet:b.fleet,week:wkOfFl(start,b.fleet),kind,label,name:nm,pid:p?p.id:"",status:st,doneFrom:st==="COMPLETED"?start:"",doneTo:st==="COMPLETED"?end:"",days:b.days.filter(x=>x.t||x.d)})}
+ return{items,cancelled,empty}}
+function planRoster(items){const add_=[],upd=[],same=[];const used=new Set();
+ for(const x of items){const near=b=>!used.has(b.id)&&fleetOf(b)===x.fleet&&b.kind===x.kind&&(x.pid?b.pilot===x.pid:(!b.pilot&&b.pilotName===x.name))&&Math.abs((pd(b.week)-pd(x.week))/DAY)<=7;
+  const ex=B.find(b=>near(b)&&b.week===x.week)||B.find(near);
+  if(ex){used.add(ex.id);if(x.status==="COMPLETED"&&(ex.status!=="COMPLETED"||ex.autoCompleted||!ex.doneTo))upd.push({...ex,status:"COMPLETED",doneFrom:x.doneFrom,doneTo:x.doneTo,autoCompleted:"",noAuto:false});else same.push(ex);continue}
+  add_.push({id:newId()+add_.length,fleet:x.fleet,week:x.week,kind:x.kind,label:x.label,pilot:x.pid,pilotName:x.pid?"":x.name,status:x.status,source:"roster",doneFrom:x.doneFrom,doneTo:x.doneTo,days:x.days})}
+ return{add:add_,upd,same,unmatched:[...new Set(items.filter(x=>!x.pid).map(x=>x.name))].sort()}}
+function rosterImport(wb){const raw=parseRoster(wb);const yrs=[...new Set(raw.flatMap(b=>b.days.map(x=>x.d).filter(Boolean).map(d=>d.slice(0,4))))].sort();let year=yrs.includes(today.slice(0,4))?today.slice(0,4):yrs[yrs.length-1];
+ const draw=()=>{const r=rosterItems(raw,year);const pl=planRoster(r.items);const cnt=st=>pl.add.filter(b=>b.status===st).length;
+  const li=a=>a.slice(0,60).map(b=>`<li>${esc(fleetOf(b))} · ${esc(nice(b.doneFrom||first(b)))} · ${esc(b.kind==="OTHER"?b.label:b.kind)} · ${esc(nameOf(b))}${b.doneTo?" · done "+esc(short(b.doneFrom))+"–"+esc(short(b.doneTo)):""}</li>`).join("")+(a.length>60?`<li>…and ${a.length-60} more</li>`:"");
+  D=null;QK=null;$("#dlgT").textContent="Update from THC-TA roster";
+  $("#dlgB").innerHTML=`<div class="row"><label class="note">Year <select id="ryr">${yrs.map(y=>`<option ${y===year?"selected":""}>${y}</option>`).join("")}</select></label></div>
+  <p>${r.items.length} named trainings in ${year} (AW-139 + H-145).</p>
+  <p><b>${pl.add.length}</b> to add (${cnt("COMPLETED")} completed · ${cnt("CONFIRMED")} confirmed · ${cnt("PLANNED")} planned) · <b>${pl.upd.length}</b> existing bookings marked completed with roster dates · ${pl.same.length} already in the app.</p>
+  <p class="note">${r.cancelled} red (cancelled) blocks and ${r.empty} empty slots are skipped. Nothing is deleted, and future bookings from your slot workbook are not changed.</p>
+  ${pl.add.length?`<details><summary>To add</summary><ul>${li(pl.add)}</ul></details>`:""}${pl.upd.length?`<details><summary>Marked completed</summary><ul>${li(pl.upd)}</ul></details>`:""}
+  ${pl.unmatched.length?`<details><summary>${pl.unmatched.length} names not on the crew list (kept by name)</summary><p class="note">${pl.unmatched.map(esc).join(" · ")}</p></details>`:""}
+  <div class="row" style="margin-top:10px"><button class="primary" id="ryes"${pl.add.length+pl.upd.length?"":" disabled"}>${pl.add.length+pl.upd.length?"Apply":"Already up to date"}</button><button id="rno">Cancel</button><span id="rprog" class="note"></span></div>`;
+  $("#ryr").onchange=e=>{year=e.target.value;draw()};$("#rno").onclick=()=>$("#dlg").close();
+  $("#ryes").onclick=async()=>{$("#ryes").disabled=true;const all=[...pl.add,...pl.upd];let i=0;for(const b of all){await saveBooking(b);if(++i%25===0)$("#rprog").textContent=`Saving ${i}/${all.length}…`}$("#dlg").close();toast(`Roster ${year}: ${pl.add.length} added · ${pl.upd.length} marked completed`)}};
+ draw();if(!$("#dlg").open)$("#dlg").showModal()}
 /* ---------- rotation ---------- */
 function rotation(){
  const ws=weeks();
@@ -652,7 +703,7 @@ function settings(){
  <p class="note">The weekday of the first week sets the ground day. New REC slots: ${F.recSeq.map(([t,o])=>`${esc(t)} (${o>=0?"+":""}${o})`).join(" · ")}. New PC slots: ${F.pcSeq.map(([t,o])=>`${esc(t)} (+${o})`).join(" · ")} days from the ground day.</p></div>
  <div class="sec"><h3>Export</h3><p class="note">Copies every booking of all fleets as CSV, ready to paste into Excel.</p><button id="csv" class="primary">Copy bookings as CSV</button> <span id="csvn" class="note"></span></div>
  <div class="sec"><h3>Remove auto-planned bookings</h3><p class="note">Deletes the amber <b>Planned</b> slots the auto-plan created${(()=>{const n=B.filter(isAuto).length;return n?` – <b>${n}</b> found across all fleets`:" – none left"})()}. Confirmed and completed slots, bookings from your workbook and bookings you made yourself stay.</p><button class="danger" id="rmauto"${B.some(isAuto)?"":" disabled"}>Remove auto-planned bookings</button><span id="rmauton" class="note"></span></div>
- <div class="sec"><h3>Import booking workbook (Excel)</h3><p class="note">Upload <b>THC_Training_Slot_Booking_2027.xlsx</b> after you update it. Bookings in the AW139 / H145 / H160 month tabs are added or updated here. Slots you marked <b>Completed</b> in the app stay completed. Bookings you created in the app are kept. You see a summary before anything changes.</p>
+ <div class="sec"><h3>Import booking workbook (Excel)</h3><p class="note">Upload <b>THC_Training_Slot_Booking_2027.xlsx</b> or <b>THC-TA-ROSTER.xlsx</b> after you update it. From the roster, every named 2026 training is brought in: past dates become <b>Completed</b> with their real dates, future ones come in as Planned (amber) or Confirmed (green); red blocks are treated as cancelled. Bookings in the AW139 / H145 / H160 month tabs are added or updated here. Slots you marked <b>Completed</b> in the app stay completed. Bookings you created in the app are kept. You see a summary before anything changes.</p>
  <div class="row"><label class="note">Choose workbook <input type="file" id="xlsxfile" accept=".xlsx,.xlsm"></label><span id="xlsxn" class="note"></span></div></div>
  <div class="sec"><h3>Backup &amp; move data</h3><p class="note">All pilots, bookings, rotations and settings as one JSON text – use it to move your data into the GitHub app (Settings → Import) or keep a backup.</p>
  <div class="row"><button id="jsoncopy" class="primary">Copy all data (JSON)</button>${window.THCDB?`<button id="jsondl">Download backup file</button><label class="note">Import backup <input type="file" id="jsonfile" accept=".json,application/json"></label><button id="jsonpaste">Import from pasted text</button>`:""}<span id="jsonn" class="note"></span></div>
