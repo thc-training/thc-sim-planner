@@ -335,7 +335,8 @@ let fleet="AW139";try{const f=localStorage.getItem("fleet");if(FLEETS.includes(f
 const FL=()=>({...FDEF[fleet],...(FS[fleet]||{})});
 const fleetsOf=p=>p&&Array.isArray(p.fleets)&&p.fleets.length?p.fleets:["AW139"];
 const fleetOf=b=>b.fleet||"AW139";
-const FP=()=>P.filter(p=>fleetsOf(p).includes(fleet));
+const FP=()=>P.filter(p=>!p.inactive&&fleetsOf(p).includes(fleet));
+const FPX=()=>P.filter(p=>p.inactive&&fleetsOf(p).includes(fleet));
 const FB=()=>B.filter(b=>fleetOf(b)===fleet);
 const pById=id=>P.find(p=>p.id===id);
 const weeks=()=>{const F=FL();const out=[];for(let w=F.from;w<=F.to;w=add(w,7))out.push(w);return out};
@@ -760,13 +761,30 @@ function shareBox(el,p,bs){
 }
 
 /* ---------- crew ---------- */
+function crewRemoved(base,gone){const miss=Object.entries(bkPilots).filter(([id,d])=>!pById(id)&&(d.fleets||["AW139"]).includes(fleet));
+ $("#view").innerHTML=`<div class="bar"><input id="cq" placeholder="Search name or EPN" value="${esc(crewQ)}" aria-label="Search crew">
+ <div class="chips"><button data-cf="all" aria-pressed="false">Active crew <span class="cnt">${base.length}</span></button><button data-cf="removed" aria-pressed="true">Removed <span class="cnt">${gone.length}</span></button></div></div>
+ <div class="tbl scroll"><table class="simple"><thead><tr><th>Pilot</th><th>Base</th><th>Removed</th><th></th></tr></thead><tbody>
+ ${gone.map(p=>`<tr><td><button class="lnk" data-pilot="${esc(p.id)}">${esc(p.name)}</button><small>${esc(p.role||"")} · EPN ${esc(p.epn||"—")}</small></td><td>${esc(p.base||"—")}</td><td>${esc(p.leftReason||"Removed")}<small>${p.leftOn?esc(nice(p.leftOn)):""}</small></td><td class="r"><button class="primary sm" data-restore="${esc(p.id)}">Restore</button></td></tr>`).join("")||'<tr><td colspan="4" class="note">No removed pilots.</td></tr>'}
+ </tbody></table></div>
+ <div class="sec" style="margin-top:14px"><h3>Remove several pilots at once</h3><p class="note">Paste a list – one pilot per line, EPN and/or name (e.g. copied from Excel). Matched by EPN first, then by name. You'll see the matches before anything changes.</p>
+ <textarea id="bulktxt" style="min-height:110px;width:100%" placeholder="10399	Jose Ignacio De Miguel Lopez&#10;11136	Roedolf Johannes De Lange">${bulkPreview?esc(bulkPreview.map(x=>x.line).join("\n")):""}</textarea>
+ <div class="row" style="margin-top:8px"><button id="bulkfind">Find these pilots</button>${bulkPreview?'<button id="bulkclr">Clear</button>':""}</div>
+ ${bulkPreview?(()=>{const ok=bulkPreview.filter(x=>x.p&&!x.p.inactive),al=bulkPreview.filter(x=>x.p&&x.p.inactive),no=bulkPreview.filter(x=>!x.p);return`<table class="simple" style="margin-top:10px"><tbody>${bulkPreview.map(x=>`<tr><td class="mono">${esc(x.epn||"—")}</td><td>${esc(x.nm)}</td><td>${x.p?`→ <b>${esc(x.p.name)}</b> <small>EPN ${esc(x.p.epn)} · ${esc(fleetsOf(x.p).join("/"))} · matched by ${x.how}${x.warn?' · <span class="amb">EPN differs</span>':""}</small>`:'<span class="red">not found in the crew list</span>'}</td><td class="r">${x.p?(x.p.inactive?'<span class="note">already removed</span>':'<span class="sbadge X">will be removed</span>'):""}</td></tr>`).join("")}</tbody></table>
+ <div class="row" style="margin-top:10px"><label class="note">Reason <select id="bulkr"><option>Resigned</option><option>Transferred</option><option>Long leave</option><option>Other</option></select></label><label class="note">Date <input type="date" id="bulkd" value="${today}"></label><button class="danger" id="bulkgo"${ok.length?"":" disabled"}>Remove ${ok.length} pilot${ok.length===1?"":"s"}</button><span class="note">${al.length?al.length+" already removed · ":""}${no.length?no.length+" not found":""}</span></div>`})():""}</div>
+ <div class="sec" style="margin-top:14px"><h3>Pilots removed before this update</h3><p class="note">Earlier removals deleted the pilot completely. Choose your backup file (e.g. thc-sim-planner-backup-2026-12-13.json) to find pilots who are missing now and restore them with their training.</p>
+ <label class="note">Backup file <input type="file" id="rbfile" accept=".json,application/json"></label>
+ ${Object.keys(bkPilots).length?(miss.length?`<table class="simple" style="margin-top:10px"><tbody>${miss.map(([id,d])=>`<tr><td><b>${esc(d.name)}</b><small>${esc(d.role||"")} · EPN ${esc(d.epn||"—")} · base ${esc(d.base||"—")}</small></td><td class="r"><button class="primary sm" data-rbk="${esc(id)}">Restore</button></td></tr>`).join("")}</tbody></table>`:'<p class="note" style="margin-top:8px">Everyone in that backup is already in the planner.</p>'):""}</div>`}
+
 function crew(){
  const CF={all:()=>true,todo:p=>["PENDING","OVERDUE"].some(x=>planState(p,"REC").st===x||planState(p,"PC").st===x),over:p=>planState(p,"REC").st==="OVERDUE"||planState(p,"PC").st==="OVERDUE"};
  const base=FP().filter(p=>{const q=crewQ.toLowerCase();return !q||`${p.name} ${p.epn}`.toLowerCase().includes(q)});
+ const gone=FPX().filter(p=>{const q=crewQ.toLowerCase();return !q||`${p.name} ${p.epn}`.toLowerCase().includes(q)});
+ if(crewFilter==="removed")return crewRemoved(base,gone);
  if(!CF[crewFilter])crewFilter="all";const rows=base.filter(CF[crewFilter]);
  const cell=(p,k)=>{const s=planState(p,k);if(s.st==="SCHED")return`<span class="dot2 ${STL[s.b.status][0]}"></span>${STL[s.b.status][1]} ${esc(short(first(s.b)))}`;if(!s.nd)return'<span class="note">no base month</span>';if(s.st==="OVERDUE")return`<span class="red">Overdue</span> <small>(due ${ymTxt(s.nd.due)})</small>`;if(s.st==="PENDING")return`<span class="amb">Book by ${ymTxt(s.nd.grace)}</span>`;return`<span class="note">Next due ${ymTxt(s.nd.due)}</span>`};
  $("#view").innerHTML=`<div class="bar"><input id="cq" placeholder="Search name or EPN" value="${esc(crewQ)}" aria-label="Search crew">
- <div class="chips">${[["all","All"],["todo","To plan"],["over","Overdue"]].map(([k,l])=>`<button data-cf="${k}" aria-pressed="${crewFilter===k}">${l} <span class="cnt">${base.filter(CF[k]).length}</span></button>`).join("")}</div>
+ <div class="chips">${[["all","All"],["todo","To plan"],["over","Overdue"]].map(([k,l])=>`<button data-cf="${k}" aria-pressed="${crewFilter===k}">${l} <span class="cnt">${base.filter(CF[k]).length}</span></button>`).join("")}<button data-cf="removed" aria-pressed="false">Removed <span class="cnt">${gone.length}</span></button></div>
  <button data-addp="1">＋ Add pilot</button></div>
  <div class="tbl scroll"><table class="simple"><thead><tr><th>Pilot</th><th>Base</th><th>Recurrent</th><th>PC</th></tr></thead><tbody>
  ${rows.map(p=>`<tr class="click" data-pilot="${esc(p.id)}"><td><b>${esc(p.name)}</b><small>${esc(p.role)} · EPN ${esc(p.epn)}</small></td><td>${esc(p.base||"—")}</td><td>${cell(p,"REC")}</td><td>${cell(p,"PC")}</td></tr>`).join("")||'<tr><td colspan="4">No pilots match.</td></tr>'}
@@ -808,7 +826,7 @@ function profile(){
  const bs=B.filter(b=>b.pilot===p.id).sort((a,b)=>first(a)<first(b)?1:-1);
  const line=(f,k)=>{const s=planState(p,k,f);const c=currency(p,f)[k];return`<tr><td>${f} ${k==="REC"?"Recurrent":"PC"}</td><td>${c?`${c.assumed?`assumed done ${MON[+c.last.slice(5,7)-1]} ${c.last.slice(0,4)}`:`last done ${esc(short(c.last))} ${c.last.slice(0,4)}`}`:'<span class="note">no record</span>'}</td><td>${s.st==="SCHED"?`${stPill(s.b.status)} ${esc(span(s.b))}`:s.nd?`${s.st==="OVERDUE"?'<span class="red">Overdue</span> – ':s.st==="PENDING"?'<span class="amb">To plan</span> – ':""}due ${ymTxt(s.nd.due)} · grace ${ymTxt(s.nd.grace)}`:"set base month"}</td><td class="r">${s.st==="SCHED"?"":`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="${k}">Book</button>`}</td></tr>`};
  $("#view").innerHTML=`<div class="bar"><button data-goback="1">← Back to ${esc(VNAME[backTo.view]||"Crew")}</button></div>
- <div class="sec"><h2 style="margin:0;font-size:32px">${esc(p.name)}</h2><p class="note" style="margin:2px 0 12px">${esc(p.role)} · EPN ${esc(p.epn)} · base month <b>${esc(p.base||"—")}</b> · ${esc(fleetsOf(p).join(" / "))}${p.email?" · "+esc(p.email):""}</p>
+ ${p.inactive?`<div class="sec" style="border-color:#f0525a!important;display:flex;gap:12px;align-items:center;justify-content:space-between"><span><b>Removed</b> · ${esc(p.leftReason||"")} ${p.leftOn?esc(nice(p.leftOn)):""} – not shown in Due list or Crew</span><button class="primary sm" data-restore="${esc(p.id)}">Restore</button></div>`:""}<div class="sec"><h2 style="margin:0;font-size:32px">${esc(p.name)}</h2><p class="note" style="margin:2px 0 12px">${esc(p.role)} · EPN ${esc(p.epn)} · base month <b>${esc(p.base||"—")}</b> · ${esc(fleetsOf(p).join(" / "))}${p.email?" · "+esc(p.email):""}</p>
  <table class="simple"><tbody>${fleetsOf(p).flatMap(f=>[line(f,"REC"),line(f,"PC")]).join("")}</tbody></table></div>
  <div class="sec"><h3>Rotation</h3><div class="f"><label>First day of any ON rotation<input type="date" data-pf="rot" value="${esc(p.rot||"")}"></label><label>ON days<input type="number" data-pf="rotOn" value="${esc(p.rotOn||"")}" placeholder="${G.on}"></label><label>OFF days<input type="number" data-pf="rotOff" value="${esc(p.rotOff||"")}" placeholder="${G.off}"></label></div>
  <p>${p.rot?`<b>${esc(nextOn(p))}</b> · ${onD(p)} ON / ${offD(p)} OFF`:'<span class="note">Not set – enter it so booking can show ON/OFF weeks.</span>'}</p></div>
@@ -821,17 +839,44 @@ function profile(){
  <div class="row" style="margin-top:10px"><strong>Fleets:</strong>${FLEETS.map(f=>`<label><input type="checkbox" data-pf="fleets" value="${f}" ${fleetsOf(p).includes(f)?"checked":""}> ${f}</label>`).join(" ")}</div>
  <p class="note" style="margin-top:10px">Last training done outside this planner (e.g. ADATC, Leonardo, CopterSafety):</p>
  <div class="f"><label>REC started<input type="date" data-pf="recFrom" value="${esc(p.recFrom||"")}" max="${today}"></label><label>REC finished<input type="date" data-pf="recTo" value="${esc(p.recTo||"")}" max="${today}"></label><label>PC started<input type="date" data-pf="pcFrom" value="${esc(p.pcFrom||"")}" max="${today}"></label><label>PC finished<input type="date" data-pf="pcTo" value="${esc(p.pcTo||"")}" max="${today}"></label></div>
- <p style="margin-top:14px"><button class="danger" data-rmp="${esc(p.id)}">Remove ${esc(p.name)} from crew</button></p></details>`;
+ ${p.inactive?"":`<p style="margin-top:14px"><button class="danger" data-rmp="${esc(p.id)}">Remove ${esc(p.name)} from crew (resigned / left)</button></p>`}</details>`;
 }
 $("#view").addEventListener("change",e=>{if(e.target.id==="psel"){profileId=e.target.value;profile()}});
 
 async function delPilot(id){if(!db)return;try{await db.doc("pilots/"+id).delete()}catch(e){setStatus("Delete failed ("+e.code+").")}}
-document.addEventListener("click",e=>{const r=e.target.closest("[data-rmp]");if(!r)return;const p=pById(r.dataset.rmp);if(!p)return;const n=B.filter(b=>b.pilot===p.id).length;
- D=null;$("#dlgT").textContent="Remove pilot";
- $("#dlgB").innerHTML=`<p>Remove <b>${esc(p.name)}</b> (EPN ${esc(p.epn||"—")}) from the planner?</p><p class="note">${n?`${n} booked slot${n>1?"s":""} will stay in the planner with no pilot.`:"No training is booked for this pilot."} This can't be undone, so download a backup first if you're unsure.</p><div class="row"><button class="danger" id="rmyes">Yes, remove</button><button id="rmno">Cancel</button></div>`;
- $("#dlg").showModal();
- $("#rmno").onclick=()=>$("#dlg").close();
- $("#rmyes").onclick=async()=>{for(const b of B.filter(b=>b.pilot===p.id)){const {pilot,...rest}=b;await saveBooking({...rest,pilot:""})}await delPilot(p.id);$("#dlg").close();profileId=null;view="crew";history.replaceState(null,"","#crew");render();setStatus(p.name+" removed.")}});
+document.addEventListener("click",e=>{const r=e.target.closest("[data-rmp]");if(!r)return;const p=pById(r.dataset.rmp);if(!p)return;
+ const fut=B.filter(b=>b.pilot===p.id&&b.status!=="COMPLETED"&&lastDay(b)>=today);
+ D=null;QK=null;PB=null;$("#dlgT").textContent="Remove pilot";
+ $("#dlgB").innerHTML=`<p>Remove <b>${esc(p.name)}</b> (EPN ${esc(p.epn||"—")}) from the active crew list?</p>
+ <div class="f"><label>Reason<select id="rmr"><option>Resigned</option><option>Transferred</option><option>Long leave</option><option>Other</option></select></label><label>Date<input type="date" id="rmd" value="${today}"></label></div>
+ <p class="note">${fut.length?`${fut.length} upcoming booking${fut.length>1?"s":""} will be freed for other pilots. `:""}Training history is kept. You can restore the pilot any time from <b>Crew → Removed</b>.</p>
+ <div class="row"><button class="danger" id="rmyes">Remove</button><button id="rmno">Cancel</button></div>`;
+ $("#dlg").showModal();$("#rmno").onclick=()=>$("#dlg").close();
+ $("#rmyes").onclick=async()=>{$("#rmyes").disabled=true;for(const b of fut)await saveBooking({...b,pilot:"",pilotName:"",status:"",prevPilot:p.id});await savePilot({...p,inactive:true,leftOn:$("#rmd").value||today,leftReason:$("#rmr").value});
+  $("#dlg").close();if(view==="pilot")goBack();toast(`${esc(p.name)} moved to <b>Removed</b>`,()=>restorePilot(p.id))}});
+async function removePilotsBulk(ids,reason,date){let n=0,f=0;for(const id of ids){const p=pById(id);if(!p||p.inactive)continue;
+  for(const b of B.filter(b=>b.pilot===p.id&&b.status!=="COMPLETED"&&lastDay(b)>=today)){await saveBooking({...b,pilot:"",pilotName:"",status:"",prevPilot:p.id});f++}
+  await savePilot({...p,inactive:true,leftOn:date||today,leftReason:reason||"Resigned"});n++}
+ toast(`${n} pilot${n===1?"":"s"} moved to <b>Removed</b>${f?` · ${f} upcoming booking${f>1?"s":""} freed`:""}`,async()=>{for(const id of ids)await restorePilot(id)})}
+let bulkPreview=null;
+function parseBulk(txt){const lines=txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);const out=[];
+ for(const l of lines){if(/^resigned/i.test(l))continue;const m=l.match(/\b(\d{4,6})\b/);const epn=m?m[1]:"";const nm=l.replace(/\b\d{4,6}\b/,"").replace(/[\t,;]+/g," ").trim();
+  let p=epn?P.find(x=>String(x.epn).trim()===epn):null;let how="EPN";if(!p&&nm){p=matchPilot(nm);how="name"}
+  out.push({line:l,epn,nm,p,how,warn:p&&epn&&String(p.epn)!==epn})}
+ return out}
+document.addEventListener("click",async e=>{if(e.target.id==="bulkfind"){bulkPreview=parseBulk($("#bulktxt").value);crew();return}
+ if(e.target.id==="bulkgo"&&bulkPreview){const ids=[...new Set(bulkPreview.filter(x=>x.p&&!x.p.inactive).map(x=>x.p.id))];const r=$("#bulkr").value,d=$("#bulkd").value;bulkPreview=null;e.target.disabled=true;await removePilotsBulk(ids,r,d);return}
+ if(e.target.id==="bulkclr"){bulkPreview=null;crew()}});
+async function restorePilot(id){const p=pById(id);if(!p)return;await savePilot({...p,inactive:false,leftOn:"",leftReason:""});let n=0;
+ for(const b of B.filter(b=>b.prevPilot===id&&!booked_(b)&&lastDay(b)>=today)){await saveBooking({...b,pilot:id,status:"PLANNED",prevPilot:""});n++}
+ toast(`${esc(p.name)} restored to the crew list${n?` · ${n} booking${n>1?"s":""} given back`:""}`)}
+document.addEventListener("click",e=>{const r=e.target.closest("[data-restore]");if(r){restorePilot(r.dataset.restore);return}
+ const rb=e.target.closest("[data-rbk]");if(rb){restoreFromBackup(rb.dataset.rbk);return}});
+let bkPilots={},bkBookings={};
+document.addEventListener("change",async e=>{if(e.target.id!=="rbfile"||!e.target.files[0])return;try{const d=JSON.parse(await e.target.files[0].text());bkPilots=d.pilots||{};bkBookings=d.bookings||{};crew()}catch(err){toast("That isn't a planner backup file.")}e.target.value=""});
+async function restoreFromBackup(id){const d=bkPilots[id];if(!d)return;await savePilot({...d,id,inactive:false,leftOn:"",leftReason:""});let n=0;
+ for(const [bid,bd] of Object.entries(bkBookings)){if(bd.pilot!==id)continue;const ex=B.find(b=>b.id===bid);if(ex){if(!booked_(ex)){await saveBooking({...ex,pilot:id,status:ex.status||bd.status});n++}}else{await saveBooking({...bd,id:bid});n++}}
+ delete bkPilots[id];toast(`${esc(d.name)} restored from backup${n?` · ${n} booking${n>1?"s":""} linked`:""}`)}
 
 
 /* ---------- import booking workbook ---------- */
