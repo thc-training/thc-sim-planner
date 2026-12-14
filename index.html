@@ -292,7 +292,7 @@ function suggest(kind,w){
   return{p,score,why}}).sort((a,b)=>b.score-a.score||a.p.name.localeCompare(b.p.name));
 }
 function openBooking(b,kind,w,pid){
- D=b?JSON.parse(JSON.stringify(b)):{id:newId(),fleet,week:w,kind,label:kind==="REC"?"Recurrent":"VFR/IFR/PC",pilot:pid||"",pilotName:"",status:"PLANNED",source:"plan",days:seqDays(kind,w)};
+ D=b?JSON.parse(JSON.stringify(b)):{id:newId(),fleet,week:w,kind,label:kind==="REC"?"Recurrent":"VFR/IFR/PC",pilot:pid||"",pilotName:"",status:"PLANNED",source:"app",days:seqDays(kind,w)};
  D._new=!b;$("#dlgT").textContent=`${fleetOf(D)} ${D.kind==="OTHER"?D.label:D.kind==="REC"?"Recurrent":"VFR / IFR / PC"} · week of ${nice(D.week)}`;
  drawDlg("");$("#dlg").showModal();
 }
@@ -416,6 +416,48 @@ document.addEventListener("click",e=>{const r=e.target.closest("[data-rmp]");if(
  $("#rmno").onclick=()=>$("#dlg").close();
  $("#rmyes").onclick=async()=>{for(const b of B.filter(b=>b.pilot===p.id)){const {pilot,...rest}=b;await saveBooking({...rest,pilot:""})}await delPilot(p.id);$("#dlg").close();profileId=null;view="crew";history.replaceState(null,"","#crew");render();setStatus(p.name+" removed.")}});
 
+
+/* ---------- import booking workbook ---------- */
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="lib/xlsx.full.min.js";sc.onload=ok;sc.onerror=()=>no(new Error("Couldn't load the Excel reader – reload the app and try again."));document.head.appendChild(sc)})}
+const xd=v=>typeof v==="number"&&v>20000&&v<80000?new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5).toISOString().slice(0,10):null;
+const nrm=t=>String(t||"").toLowerCase().replace(/-/g," ").replace(/[^a-z ]/g,"").split(/\s+/).filter(Boolean);
+function matchPilot(name){const t=nrm(name);const k=t.join(" ");const ex=P.find(p=>nrm(p.name).join(" ")===k);if(ex)return ex;
+ let best=null,bs=0,tie=false;for(const p of P){const q=new Set(nrm(p.name));const sc=t.filter(x=>x.length>2&&q.has(x)).length;if(sc>bs){best=p;bs=sc;tie=false}else if(sc===bs&&sc>0)tie=true}
+ return bs>=2&&!tie?best:null}
+function parseWorkbook(wb){const out=[];
+ for(const sn of wb.SheetNames){const m=sn.match(/^(AW139|H145|H160) (.+)$/);if(!m||/Overview|Crew|Settings|Rotation|Plan/i.test(m[2]))continue;
+  const fl=m[1];const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});let week=null,cur=null;
+  for(const r of rows){const a=r[0];
+   if(typeof a==="string"&&/^WEEK /.test(a)){week=xd(r[3]);cur=null;continue}
+   if(a==="NAME"){cur=null;continue}
+   if(a&&r[2]){cur={fleet:fl,week,name:String(a).split("\n")[0].trim(),status:String(r[8]||"").trim().toUpperCase(),days:[]};out.push(cur)}
+   if(cur&&r[2]){const d={t:String(r[2]).trim()};const dt=xd(r[3]);if(dt)d.d=dt;if(typeof r[4]==="number")d.on=r[4];if(typeof r[5]==="number")d.off=r[5];if(r[6])d.cp=String(r[6]).trim();if(r[7])d.pm=String(r[7]).trim();cur.days.push(d)}
+   else if(cur&&!r.slice(0,9).some(x=>x!==null&&x!==""))cur=null}}
+ return out.filter(b=>b.week&&b.days.length).map(b=>{const t=(b.days.find(d=>!/TRAVEL/i.test(d.t))||{t:""}).t.toUpperCase();
+  let kind="PC",label="VFR/IFR/PC";if(/RECURRENT/.test(t)){kind="REC";label="Recurrent"}else if(/UPGRADE/.test(t)){kind="OTHER";label="Upgrade"}else if(/NVIS/.test(t)){kind="OTHER";label="NVIS"}else if(!/VFR|IFR|PC|LOFT/.test(t)){kind="OTHER";label=b.days.find(d=>!/TRAVEL/i.test(d.t)).t}
+  const p=matchPilot(b.name);return{...b,kind,label,pid:p?p.id:"",status:["PLANNED","CONFIRMED","COMPLETED"].includes(b.status)?b.status:"PLANNED"}})}
+const fromWB=b=>b.source==="roster"||b.source==="excel"||/^[bh]\d{4}$/.test(b.id);
+function planImport(items){const used=new Set(),add=[],upd=[];
+ for(const x of items){const ex=B.find(b=>!used.has(b.id)&&fleetOf(b)===x.fleet&&b.week===x.week&&b.kind===x.kind&&(x.pid?b.pilot===x.pid:(!b.pilot&&b.pilotName===x.name)));
+  const nb={fleet:x.fleet,week:x.week,kind:x.kind,label:x.label,pilot:x.pid,pilotName:x.pid?"":x.name,status:x.status,source:"excel",days:x.days};
+  if(ex){used.add(ex.id);if(ex.status==="COMPLETED")nb.status="COMPLETED";const same=JSON.stringify([ex.days,ex.status,ex.label])===JSON.stringify([nb.days,nb.status,nb.label]);if(!same)upd.push({...ex,...nb})}
+  else add.push({id:newId()+add.length,...nb})}
+ const fls=new Set(items.map(x=>x.fleet));
+ const rem=B.filter(b=>!used.has(b.id)&&fls.has(fleetOf(b))&&b.pilot&&fromWB(b)&&b.status!=="COMPLETED");
+ return{add,upd,rem,unmatched:[...new Set(items.filter(x=>!x.pid).map(x=>x.name))]}}
+document.addEventListener("change",async e=>{if(e.target.id!=="xlsxfile"||!e.target.files[0])return;const n=$("#xlsxn");n.textContent="Reading workbook…";
+ try{await loadXLSX();const wb=XLSX.read(await e.target.files[0].arrayBuffer(),{type:"array"});const items=parseWorkbook(wb);if(!items.length)throw new Error("No bookings found – is this the slot booking workbook?");
+  const pl=planImport(items);n.textContent="";const li=a=>a.slice(0,40).map(b=>`<li>${esc(fleetOf(b))} · ${esc(nice(b.week))} · ${esc(b.kind==="OTHER"?b.label:b.kind)} · ${esc(nameOf(b))}</li>`).join("")+(a.length>40?`<li>…and ${a.length-40} more</li>`:"");
+  D=null;$("#dlgT").textContent="Update bookings from workbook";
+  $("#dlgB").innerHTML=`<p>${items.length} bookings found in the workbook.</p>
+  <p><b>${pl.add.length}</b> new · <b>${pl.upd.length}</b> changed (dates, times, instructor or status) · <b>${pl.rem.length}</b> removed because they're no longer in the workbook.</p>
+  ${pl.add.length?`<details><summary>New</summary><ul>${li(pl.add)}</ul></details>`:""}${pl.upd.length?`<details><summary>Changed</summary><ul>${li(pl.upd)}</ul></details>`:""}${pl.rem.length?`<details><summary>Removed</summary><ul>${li(pl.rem)}</ul></details>`:""}
+  ${pl.unmatched.length?`<p class="note">Not on the crew list (kept by name – add them on the Crew tab to link): ${pl.unmatched.map(esc).join(", ")}</p>`:""}
+  <p class="note">Completed slots and bookings you created in the app are kept. Download a backup first if you're unsure.</p>
+  <div class="row"><button class="primary" id="xlyes"${pl.add.length+pl.upd.length+pl.rem.length?"":" disabled"}>${pl.add.length+pl.upd.length+pl.rem.length?"Apply changes":"Already up to date"}</button><button id="xlno">Cancel</button></div>`;
+  $("#dlg").showModal();$("#xlno").onclick=()=>$("#dlg").close();
+  $("#xlyes").onclick=async()=>{$("#xlyes").disabled=true;for(const b of [...pl.add,...pl.upd])await saveBooking(b);for(const b of pl.rem)await delBooking(b.id);$("#dlg").close();setStatus(`Workbook imported: ${pl.add.length} new, ${pl.upd.length} changed, ${pl.rem.length} removed.`)};
+ }catch(err){n.textContent=err.message||"Couldn't read that file."}e.target.value=""});
 /* ---------- rotation ---------- */
 function rotation(){
  const ws=weeks();
@@ -502,6 +544,8 @@ function settings(){
  <label>Week note<input data-set="note" value="${esc(F.note)}"></label></div>
  <p class="note">The weekday of the first week sets the ground day. New REC slots: ${F.recSeq.map(([t,o])=>`${esc(t)} (${o>=0?"+":""}${o})`).join(" · ")}. New PC slots: ${F.pcSeq.map(([t,o])=>`${esc(t)} (+${o})`).join(" · ")} days from the ground day.</p></div>
  <div class="sec"><h3>Export</h3><p class="note">Copies every booking of all fleets as CSV, ready to paste into Excel.</p><button id="csv" class="primary">Copy bookings as CSV</button> <span id="csvn" class="note"></span></div>
+ <div class="sec"><h3>Import booking workbook (Excel)</h3><p class="note">Upload <b>THC_Training_Slot_Booking_2027.xlsx</b> after you update it. Bookings in the AW139 / H145 / H160 month tabs are added or updated here. Slots you marked <b>Completed</b> in the app stay completed. Bookings you created in the app are kept. You see a summary before anything changes.</p>
+ <div class="row"><label class="note">Choose workbook <input type="file" id="xlsxfile" accept=".xlsx,.xlsm"></label><span id="xlsxn" class="note"></span></div></div>
  <div class="sec"><h3>Backup &amp; move data</h3><p class="note">All pilots, bookings, rotations and settings as one JSON text – use it to move your data into the GitHub app (Settings → Import) or keep a backup.</p>
  <div class="row"><button id="jsoncopy" class="primary">Copy all data (JSON)</button>${window.THCDB?`<button id="jsondl">Download backup file</button><label class="note">Import backup <input type="file" id="jsonfile" accept=".json,application/json"></label><button id="jsonpaste">Import from pasted text</button>`:""}<span id="jsonn" class="note"></span></div>
  ${window.THCDB?`<textarea id="jsontext" placeholder="Paste data copied from the Claude version here, then press Import from pasted text" style="min-height:90px"></textarea><p class="note">Data is kept in this browser on this device. Download a backup now and then.</p>`:""}</div>`;
