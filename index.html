@@ -40,7 +40,7 @@ header h1 span{color:#3dd6f5}
 .kpi small{color:#8b98a8;font-size:13px}
 #fleets{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}#fleets button{background:#1b2430;border:1px solid #2c3a4b;color:#c9d4df;min-height:34px;padding:4px 14px;font:700 16px "Barlow Condensed",sans-serif}#fleets button[aria-pressed=true]{background:#3dd6f5;color:#001018;border-color:#3dd6f5}
 nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
-nav button{background:none;border:0;color:#8b98a8;border-radius:8px 8px 0 0;font:600 18px "Barlow Condensed",sans-serif;padding:8px 16px}
+nav button{white-space:nowrap;flex:none;background:none;border:0;color:#8b98a8;border-radius:8px 8px 0 0;font:600 18px "Barlow Condensed",sans-serif;padding:8px 16px}
 nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
 main{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
 .note{font-size:13px;color:var(--mute)}
@@ -129,6 +129,46 @@ textarea{width:100%;min-height:170px;background:var(--bg);border:1px solid var(-
 .f label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 </style>
 
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;border-inline-start:6px solid var(--line)}
+.card b{font:700 38px/1 "Barlow Condensed",sans-serif}.card span{font-weight:600;line-height:1.2}.card small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.card.C{border-inline-start-color:var(--grn)}.card.P{border-inline-start-color:var(--amb)}.card.X{border-inline-start-color:var(--red)}.card.D{border-inline-start-color:#3b82f6}
+.card.C,.card.P,.card.X,.card.D{background:var(--panel)}.card.C b,.card.P b,.card.X b,.card.D b,.card.C span,.card.P span,.card.X span,.card.D span{color:var(--ink)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:1000px){.dgrid{grid-template-columns:1fr}}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
+.wk2{display:grid;min-height:40px;padding:3px 9px;text-align:start;line-height:1.2;background:var(--panel)}.wk2 small{font-size:11px;color:var(--mute)}
+.wk2:hover,.bk:hover{outline:2px solid var(--acc)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 3px 0 8px;border:1px solid var(--line)}
+.mini{padding:6px 0;border-bottom:1px solid var(--line)}.mini:last-child{border:0}.mrow{display:flex;gap:8px;align-items:center;padding:2px 0 2px 6px}.mrow .dot{width:8px;height:8px;align-self:center;border-radius:50%}
+.bar2{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--off);width:100%;max-width:220px;display:inline-flex;vertical-align:middle;margin-inline-end:6px}.bar2 i{display:block;height:100%}
+.wline{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px}.wline .wk2{flex:none}
+tr.gh td{background:var(--bg);font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.03em;padding:5px 8px}
+.mtab td{padding:4px 6px}.mtab small{color:var(--mute);font-size:12px}
+.xw{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.xwh{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;padding:10px 14px;background:#0d1117;color:#e6edf3}.xwh b{font:700 22px "Barlow Condensed",sans-serif;color:#3dd6f5}
+.seq{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 14px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line)}.seq b{color:var(--ink);font-weight:600}
+.xl td,.xl th{padding:6px 10px}.xl td small{display:block;color:var(--mute);font-size:12px}.xl .n{width:34px;color:var(--mute);text-align:center}
+.xl tr.grp td{background:var(--bg);font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.04em;padding:6px 10px}
+.xl tr.erow td{color:var(--mute)}
+.bk{border:1px dashed var(--acc);color:var(--acc);background:none;min-height:34px;padding:4px 14px;font-weight:600}
+.addslot{min-height:28px;padding:2px 10px;font:600 12px Barlow,sans-serif;margin-inline-start:10px;color:var(--mute)}
+.x{min-height:32px;min-width:34px;padding:2px 8px;background:none}
+.cyc{border:0;min-height:28px;padding:3px 10px;font-size:13px}
+.cnt{display:inline-block;min-width:22px;padding:0 6px;border-radius:99px;background:var(--off);font-size:12px;color:var(--mute)}
+.chips button[aria-pressed=true] .cnt{background:#0003;color:inherit}
+th.mh{font-size:18px;color:var(--ink)}
+.acts{white-space:nowrap}
+.qlist{display:grid;gap:6px;margin-top:10px;max-height:56vh;overflow:auto}
+.qlist button{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;text-align:start;align-items:center}
+.qlist button.best{border-color:var(--grn);box-shadow:inset 4px 0 0 var(--grn)}
+.qn{font-weight:600}.qn small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.tags{display:flex;flex-wrap:wrap;gap:4px}.tag{font-size:12px;padding:1px 8px;border-radius:99px;font-weight:600}
+.tag.toff{background:var(--off);color:var(--ink);border:1px solid var(--mute)}.tag.ton{background:var(--on);color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0d1117;color:#e6edf3;border:1px solid #3dd6f5;border-radius:10px;padding:10px 14px;display:flex;gap:14px;align-items:center;z-index:50;box-shadow:0 8px 30px #0006;max-width:92vw}
+#toast[hidden]{display:none}#toast button{min-height:32px;background:#3dd6f5;color:#001018;border:0;font-weight:700}
+</style>
+<div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
 
 <script>
@@ -167,7 +207,7 @@ const FDEF={AW139:{capRec:4,capPc:4,from:"2026-11-26",to:"2027-12-30",note:"Grou
  H145:{capRec:4,capPc:4,from:"2026-11-27",to:"2027-12-31",note:"Ground training Friday · Saturday is course day 2",recSeq:[["TRAVEL DATE",-1],["RECURRENT TRAINING - GROUND",0],["COURSE",1],["RECURRENT TRAINING - VFR",2],["RECURRENT TRAINING - IFR",3],["LOFT",4],["TRAVEL DATE",5]],pcSeq:[["TRAVEL DATE",1],["VFR/IFR",2],["PC",3],["TRAVEL DATE",4]]},
  H160:{capRec:4,capPc:4,from:"2026-12-03",to:"2027-12-30",note:"Ground training Thursday · Saturday off (assumed – change in Settings)",...AWSEQ}};
 const GDEF={on:42,off:42,rule:"either"};
-let G={...GDEF},FS={},P=[],B=[],db=null,view=location.hash.slice(1)||"planner",month=null,crewFilter="all",crewQ="",pendingRender=false,profileId=null;
+let G={...GDEF},FS={},P=[],B=[],db=null,view=location.hash.slice(1)||"dash",month=null,crewFilter="all",crewQ="",pendingRender=false,profileId=null;
 let fleet="AW139";try{const f=localStorage.getItem("fleet");if(FLEETS.includes(f))fleet=f}catch(e){}
 const FL=()=>({...FDEF[fleet],...(FS[fleet]||{})});
 const fleetsOf=p=>p&&Array.isArray(p.fleets)&&p.fleets.length?p.fleets:["AW139"];
@@ -216,7 +256,7 @@ function setStatus(t){$("#status").textContent=t}
  if(!db){clearTimeout(timer);setStatus("Storage isn't available in this browser (private mode?), so changes can't be saved.");render();return}
  let got=0;const done=m=>{if(!m.fromCache){got++;if(got>=3){clearTimeout(timer);setStatus("")}}};
  db.collection("pilots").onSnapshot(s=>{P=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name));done(s.metadata);soft()},e=>setStatus("Couldn't load pilots ("+e.code+")."));
- db.collection("bookings").onSnapshot(s=>{B=s.docs.map(d=>{const x={id:d.id,...d.data()};if(!Array.isArray(x.days)||!x.days.length)x.days=x.kind==="OTHER"?[]:seqDays(x.kind,x.week,fleetOf(x));return x});done(s.metadata);soft()},e=>setStatus("Couldn't load bookings ("+e.code+")."));
+ db.collection("bookings").onSnapshot(s=>{B=s.docs.map(d=>{const x={id:d.id,...d.data()};if(!Array.isArray(x.days)||!x.days.length)x.days=x.kind==="OTHER"?[]:seqDays(x.kind,x.week,fleetOf(x));return x});done(s.metadata);setTimeout(autoComplete,0);soft()},e=>setStatus("Couldn't load bookings ("+e.code+")."));
  db.collection("settings").onSnapshot(s=>{FS={};G={...GDEF};s.docs.forEach(d=>{if(d.id==="main")G={...GDEF,...d.data()};else FS[d.id]=d.data()});done(s.metadata);soft()},e=>{});
 })();
 function soft(){const a=document.activeElement;if(a&&a.closest&&a.closest("#view")&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){pendingRender=true;return}if($("#dlg").open){kpis();return}render()}
@@ -227,70 +267,177 @@ async function savePilot(p){if(!db)return;const {id,...data}=p;try{await db.doc(
 const newId=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- shell ---------- */
-const TABS=[["planner","Planner"],["crew","Crew"],["pilot","Pilot profile"],["rotation","Rotation"],["windows","Plan windows"],["settings","Settings"]];
+const TABS=[["dash","Dashboard"],["slots","Slot booking"],["booked","Planned crew"],["crew","Crew"],["rotation","Rotation"],["settings","Settings"]];
+const nowN=(()=>{const t=pd(today);return t.getFullYear()*12+t.getMonth()})();
+const ymOf=s=>{const d=pd(s);return{y:d.getFullYear(),m:d.getMonth()}};
+const KN={REC:"Recurrent",PC:"VFR / IFR / PC"};
+const kindName=b=>b.kind==="OTHER"?(b.label||"Other"):KN[b.kind];
+const isOpenSt=b=>b.status==="PLANNED"||b.status==="CONFIRMED";
+const booked_=b=>!!(b.pilot||b.pilotName);
+const wd=s=>pd(s).toLocaleDateString("en-GB",{weekday:"short"});
+function isoWeek(s){const d=pd(s);const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return[Math.ceil(((t-y0)/864e5+1)/7),t.getUTCFullYear()]}
+const HOR=()=>+(G.horizon||3);
+function upcoming(p,k,fl){fl=fl||fleet;return B.filter(b=>b.pilot===p.id&&b.kind===k&&fleetOf(b)===fl&&isOpenSt(b)&&lastDay(b)>=today).sort((a,b)=>first(a)<first(b)?-1:1)[0]}
+function nextDue(p,k,fl){const c=currency(p,fl)[k];if(c)return{due:c.due,grace:c.grace,rec:true};const bm=MON.indexOf(p.base);if(bm<0)return null;const km=k==="REC"?bm:(bm+6)%12;let d={y:Math.floor(nowN/12)-1,m:km};while(ymNum(d)+1<nowN)d={y:d.y+1,m:km};return{due:d,grace:ym(d.y,d.m+1)}}
+function planState(p,k,fl){const b=upcoming(p,k,fl);const nd=nextDue(p,k,fl);
+ if(b)return{st:"SCHED",b,nd};if(!nd)return{st:"NOBASE",nd};
+ const st=nowN>ymNum(nd.grace)?"OVERDUE":ymNum(nd.due)-nowN<=HOR()?"PENDING":"LATER";return{st,nd}}
+const PS={SCHED:["C","Scheduled"],PENDING:["P","To plan"],OVERDUE:["X","Overdue"],LATER:["N","Not due yet"],NOBASE:["N","No base month"]};
+const psCell=s=>`<span class="pill ${PS[s.st][0]}">${PS[s.st][1]}</span><small>${s.st==="SCHED"?`${esc(STL[s.b.status]?.[1]||"")} · ${esc(span(s.b))}`:s.nd?`due ${ymTxt(s.nd.due)} · grace ${ymTxt(s.nd.grace)}`:"set base month on profile"}</small>`;
+function stats(){const ps=FP();const st={SCHED:0,PENDING:0,OVERDUE:0,LATER:0,NOBASE:0};for(const p of ps)for(const k of["REC","PC"])st[planState(p,k).st]++;
+ const fb=FB().filter(booked_);const up=fb.filter(b=>isOpenSt(b)&&lastDay(b)>=today);
+ return{crew:ps.length,...st,planned:up.filter(b=>b.status==="PLANNED").length,confirmed:up.filter(b=>b.status==="CONFIRMED").length,upcoming:up.length,completed:fb.filter(b=>b.status==="COMPLETED").length}}
+function freeIn(w,k){const list=FB().filter(b=>b.week===w&&b.kind===k);return Math.max(k==="REC"?+FL().capRec:+FL().capPc,list.length)-list.filter(booked_).length}
 function kpis(){
- const FPp=FP(),FBb=FB();const rec=FPp.filter(p=>cover(p,"REC")).length,pc=FPp.filter(p=>cover(p,"PC")).length;
- const pl=FBb.filter(b=>b.pilot&&b.status==="PLANNED").length,cf=FBb.filter(b=>b.pilot&&b.status==="CONFIRMED").length,dn=FBb.filter(b=>b.pilot&&b.status==="COMPLETED").length;
- const cl=FBb.filter(b=>offDays(b)>0).length;
  $("#fleets").innerHTML=FLEETS.map(f=>`<button data-fleet="${f}" aria-pressed="${f===fleet}">${f}</button>`).join("");
- $("#kpis").innerHTML=[[`${rec}/${FPp.length}`,"REC covered"],[`${pc}/${FPp.length}`,"PC covered"],[pl,"Planned"],[cf,"Confirmed"],[dn,"Completed"],[cl,"Rotation clashes"]].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><small>${l}</small></div>`).join("");
+ if(!P.length){$("#kpis").innerHTML="";return}const s=stats();
+ $("#kpis").innerHTML=[[s.upcoming,"Scheduled"],[s.PENDING,"To plan"],[s.OVERDUE,"Overdue"],[s.completed,"Completed"]].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><small>${l}</small></div>`).join("");
 }
 function render(){
  kpis();
- $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k}">${l}</button>`).join("");
- ({planner,crew,pilot:profile,rotation,windows,settings}[view]||planner)();
+ $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k||(view==="pilot"&&k==="crew")}">${l}</button>`).join("");
+ if(!P.length&&view!=="settings"){$("#view").innerHTML=`<div class="sec"><h3>Welcome – load your data</h3><p>This planner keeps everything in this browser. Go to <b>Settings → Import backup</b> and choose your backup file, then import your slot booking workbook.</p><button class="primary" id="gotoset">Open Settings</button></div>`;return}
+ ({dash,slots,booked,crew,pilot:profile,rotation,settings}[view]||dash)();
 }
 $("#fleets").addEventListener("click",e=>{const b=e.target.closest("[data-fleet]");if(!b)return;fleet=b.dataset.fleet;try{localStorage.setItem("fleet",fleet)}catch(err){}month=null;render()});
-$("#nav").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;view=t.dataset.tab;history.replaceState(null,"","#"+view);render()});
-window.addEventListener("hashchange",()=>{view=location.hash.slice(1)||"planner";render()});
+$("#nav").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;go(t.dataset.tab)});
+function go(v){view=v;history.replaceState(null,"","#"+v);render();window.scrollTo(0,0)}
+window.addEventListener("hashchange",()=>{view=location.hash.slice(1)||"dash";render()});
 
-/* ---------- planner ---------- */
-function planner(){
+/* ---------- auto-complete past training ---------- */
+const autoSeen=new Set();
+function autoComplete(){if(!db)return;for(const b of B){if(booked_(b)&&isOpenSt(b)&&!b.noAuto&&b.days.some(x=>x.d)&&lastDay(b)<today&&!autoSeen.has(b.id)){autoSeen.add(b.id);saveBooking({...b,status:"COMPLETED",autoCompleted:today})}}}
+
+/* ---------- quick book + toast ---------- */
+let toastT=null,undoFn=null;
+function toast(msg,undo){const t=$("#toast");undoFn=undo||null;t.innerHTML=`<span>${msg}</span>${undo?'<button id="undo">Undo</button>':""}`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;undoFn=null},7000)}
+document.addEventListener("click",async e=>{if(e.target.id==="undo"&&undoFn){const f=undoFn;undoFn=null;$("#toast").hidden=true;await f()}});
+async function quickBook(pid,k,w,slotId){const p=pById(pid);const open=slotId?B.find(b=>b.id===slotId):FB().find(b=>b.week===w&&b.kind===k&&!booked_(b));
+ if(open){const before=JSON.parse(JSON.stringify(open));await saveBooking({...open,pilot:pid,pilotName:"",status:"PLANNED",source:open.source||"app"});toast(`Booked <b>${esc(p.name)}</b> · ${esc(kindName(open))} · week of ${nice(w)}`,()=>saveBooking(before))}
+ else{const b={id:newId(),fleet,week:w,kind:k,label:k==="REC"?"Recurrent":"VFR/IFR/PC",pilot:pid,pilotName:"",status:"PLANNED",source:"app",days:seqDays(k,w)};await saveBooking(b);toast(`Booked <b>${esc(p.name)}</b> · ${KN[k]} · week of ${nice(w)}`,()=>delBooking(b.id))}}
+function rankFor(k,w,slot){const wn=ymNum(ymOf(w));const days=slot&&slot.days.some(x=>x.d)?slot.days.filter(x=>x.d):seqDays(k==="OTHER"?"REC":k,w);
+ return FP().map(p=>{let sc=0;const tags=[];if(k==="OTHER"){if(p.rot){const on=days.filter(x=>isOn(p,x.d)).length;const r=on===0?"OFF":on===days.length?"ON":"ON+OFF";tags.push([r==="OFF"?"toff":"ton",r+" rotation"])}return{p,sc,tags}}const s=planState(p,k);
+  if(s.st==="SCHED"){sc-=20;tags.push(["N","booked "+short(first(s.b))])}
+  if(s.nd){const d=ymNum(s.nd.due),g=ymNum(s.nd.grace);if(wn>=d-1&&wn<=g&&s.st!=="SCHED"){sc+=10+(nowN>=d?1:0);tags.push([wn===g?"P":"C",wn===g?`grace month (${ymTxt(s.nd.grace)})`:`due ${ymTxt(s.nd.due)}`])}else if(s.st==="OVERDUE"){sc+=9;tags.push(["X","overdue – due "+ymTxt(s.nd.due)])}else{sc-=Math.min(6,Math.abs(wn-d));if(s.st!=="SCHED")tags.push(["N","due "+ymTxt(s.nd.due)])}}else tags.push(["N","no base month"]);
+  if(p.rot){const on=days.filter(x=>isOn(p,x.d)).length;const r=on===0?"OFF":on===days.length?"ON":"ON+OFF";sc+=r==="OFF"?3:r==="ON+OFF"?1:0;if(G.rule!=="either"&&!fits(p,days)){sc-=6;tags.push(["X",r+" rotation ✗"])}else tags.push([r==="OFF"?"toff":"ton",r+" rotation"])}else tags.push(["N","rotation not set"]);
+  return{p,sc,tags}}).sort((a,b)=>b.sc-a.sc||a.p.name.localeCompare(b.p.name))}
+function suggest(k,w){return rankFor(k,w).map(x=>({p:x.p,score:x.sc>=10?6:0,why:x.tags.map(t=>t[1])}))}
+let QK=null;
+function openQuick(k,w,slotId){QK={k,w,slotId};const sl=slotId?B.find(b=>b.id===slotId):null;$("#dlgT").textContent=`Book ${sl?kindName(sl):KN[k]} · week of ${nice(w)}`;D=null;drawQuick("");$("#dlg").showModal();setTimeout(()=>$("#qq")?.focus(),30)}
+function drawQuick(q){const {k,w}=QK;const list=rankFor(k,w,QK.slotId?B.find(b=>b.id===QK.slotId):null).filter(x=>!q||`${x.p.name} ${x.p.epn}`.toLowerCase().includes(q.toLowerCase()));
+ $("#dlgB").innerHTML=`<p class="note">Best matches first: due by base month, then OFF rotation. Click a pilot to book them as <b>Planned</b>. You can confirm later.</p>
+ <input id="qq" placeholder="Search name or EPN…" value="${esc(q)}" aria-label="Search pilot" style="width:100%">
+ <div class="qlist">${list.slice(0,q?60:25).map(x=>`<button data-qp="${esc(x.p.id)}" class="${x.sc>=10?"best":""}"><span class="qn">${esc(x.p.name)}<small>${esc(x.p.role||"")} · base ${esc(x.p.base||"—")} · EPN ${esc(x.p.epn||"—")}</small></span><span class="tags">${x.tags.map(t=>`<span class="tag ${t[0]}">${esc(t[1])}</span>`).join("")}</span></button>`).join("")||'<p class="note">No pilot matches.</p>'}</div>
+ <div class="row" style="margin-top:10px"><button data-qfull="1">Open full form (dates, times, instructor)</button></div>`}
+$("#dlgB").addEventListener("input",e=>{if(e.target.id==="qq"&&QK){const v=e.target.value;drawQuick(v);const n=$("#qq");n.focus();n.setSelectionRange(v.length,v.length)}});
+$("#dlgB").addEventListener("click",async e=>{if(!QK)return;const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.qp){const q=QK;QK=null;$("#dlg").close();await quickBook(b.dataset.qp,q.k,q.w,q.slotId);return}
+ if(b.dataset.qfull){const q=QK;QK=null;$("#dlg").close();setTimeout(()=>q.slotId?openBooking(B.find(x=>x.id===q.slotId)):openBooking(null,q.k,q.w),0)}});
+async function cycleStatus(id){const b=B.find(x=>x.id===id);if(!b)return;const nx={PLANNED:"CONFIRMED",CONFIRMED:"COMPLETED",COMPLETED:"PLANNED"}[b.status]||"PLANNED";const before=JSON.parse(JSON.stringify(b));
+ await saveBooking({...b,status:nx,noAuto:lastDay(b)<today&&nx!=="COMPLETED"?true:b.noAuto||false});toast(`${esc(nameOf(b))} → <b>${STL[nx][1]}</b>`,()=>saveBooking(before))}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-cyc]");if(c){cycleStatus(c.dataset.cyc);return}
+ const q=e.target.closest("[data-qk]");if(q){openQuick(q.dataset.qk,q.dataset.qw,q.dataset.qslot||null);return}
+ const qb=e.target.closest("[data-qbp]");if(qb){quickBook(qb.dataset.qbp,qb.dataset.qbk,qb.dataset.qbw);return}
+ const ed=e.target.closest("[data-edit]");if(ed){openBooking(B.find(b=>b.id===ed.dataset.edit));return}
+ const gm=e.target.closest("[data-gomonth]");if(gm){month=gm.dataset.gomonth;go("slots");return}
+ const sh=e.target.closest("[data-shareb]");if(sh){const b=B.find(x=>x.id===sh.dataset.shareb);const p=pById(b.pilot);if(!p)return;D=null;QK=null;$("#dlgT").textContent="Training plan";$("#dlgB").innerHTML='<div id="share"></div>';shareBox($("#share"),p,B.filter(x=>x.pilot===p.id&&x.status&&lastDay(x)>=today||x.id===b.id));$("#dlg").showModal();return}
+});
+
+/* ---------- dashboard ---------- */
+let dashK="ALL";
+function candWeeks(p,k){const nd=nextDue(p,k);let lo=nowN,hi=nowN+2;if(nd){lo=Math.max(nowN,ymNum(nd.due)-1);hi=Math.max(ymNum(nd.grace),nowN+1)}
+ return weeks().filter(w=>add(w,-1)>today).filter(w=>{const n=ymNum(ymOf(w));return n>=lo&&n<=hi}).slice(0,6).map(w=>{const days=seqDays(k,w);const on=p.rot?days.filter(x=>isOn(p,x.d)).length:null;return{w,rot:on===null?"":on===0?"OFF":on===days.length?"ON":"ON+OFF",free:freeIn(w,k),bad:p.rot&&!fits(p,days)}})}
+function dash(){
+ const s=stats();const todo=[];for(const p of FP())for(const k of["REC","PC"]){if(dashK!=="ALL"&&dashK!==k)continue;const st=planState(p,k);if(st.st==="PENDING"||st.st==="OVERDUE")todo.push({p,k,st})}
+ todo.sort((a,b)=>(a.st.st==="OVERDUE"?0:1)-(b.st.st==="OVERDUE"?0:1)||ymNum(a.st.nd.due)-ymNum(b.st.nd.due)||a.p.name.localeCompare(b.p.name));
+ const ws=weeks();const w0=weekOf(today);const next=ws.filter(w=>w>=w0).slice(0,3);
+ const months=[];for(let i=0;i<12;i++){const o=ym(Math.floor(nowN/12),nowN%12+i);months.push(o)}
+ const bar=(o,k)=>{const mw=ws.filter(w=>ymNum(ymOf(w))===ymNum(o));const bs=FB().filter(b=>b.kind===k&&mw.includes(b.week));const cap=mw.reduce((a,w)=>a+Math.max(k==="REC"?+FL().capRec:+FL().capPc,bs.filter(b=>b.week===w).length),0);
+  const n=st=>bs.filter(b=>booked_(b)&&b.status===st).length;const d=n("COMPLETED"),c=n("CONFIRMED"),p=n("PLANNED"),used=d+c+p;const pc=x=>cap?(x/cap*100).toFixed(1):0;
+  return `<div class="bar2" title="${k}: ${used} of ${cap} slots booked"><i class="D" style="width:${pc(d)}%"></i><i class="C" style="width:${pc(c)}%"></i><i class="P" style="width:${pc(p)}%"></i></div><small>${used}/${cap}</small>`};
+ const chips=x=>candWeeks(x.p,x.k).map(c=>`<button class="wk2 ${c.rot==="OFF"?"w-off":c.rot==="ON"?"w-on":c.rot?"w-mix":""}${c.free<=0?" w-full":""}${c.bad&&G.rule!=="either"?" w-bad":""}" data-qbp="${esc(x.p.id)}" data-qbk="${x.k}" data-qbw="${c.w}" title="Book ${esc(x.p.name)} – week of ${nice(c.w)}${c.free<=0?" (adds an extra slot)":""}"><b>${short(c.w)}</b><small>${c.rot?c.rot+" · ":""}${c.free>0?c.free+" free":"full"}</small></button>`).join("")||'<span class="note">no weeks left – open Slot booking</span>';
+ $("#view").innerHTML=`<div class="cards">
+ <div class="card"><b>${s.crew}</b><span>${fleet} crew</span></div>
+ <div class="card C"><b>${s.upcoming}</b><span>Scheduled<small>${s.planned} planned · ${s.confirmed} confirmed</small></span></div>
+ <div class="card P"><b>${s.PENDING}</b><span>To plan<small>due within ${HOR()} months</small></span></div>
+ <div class="card X"><b>${s.OVERDUE}</b><span>Overdue<small>past grace month</small></span></div>
+ <div class="card D"><b>${s.completed}</b><span>Completed<small>auto when the dates pass</small></span></div>
+ <div class="card"><b>${next.reduce((a,w)=>a+Math.max(0,freeIn(w,"REC"))+Math.max(0,freeIn(w,"PC")),0)}</b><span>Open slots<small>next 3 weeks</small></span></div></div>
+ <div class="dgrid"><div class="sec"><div class="sh"><h3>To plan now · ${todo.length}</h3><div class="chips">${[["ALL","All"],["REC","Recurrent"],["PC","VFR/IFR/PC"]].map(([k,l])=>`<button data-dk="${k}" aria-pressed="${dashK===k}">${l}</button>`).join("")}</div></div>
+ <p class="note">Due by base month (REC in the base month, PC 6 months later) and not yet scheduled. Click a week to book: <span class="sw w-off"></span>OFF rotation <span class="sw w-on"></span>ON <span class="sw w-mix"></span>both.</p>
+ <div class="scroll"><table><thead><tr><th>Pilot</th><th>Training</th><th>Due</th><th>Book a week</th></tr></thead><tbody>
+ ${todo.map((x,i)=>{const gk=x.st.st==="OVERDUE"?"Overdue":"Due "+ymTxt(x.st.nd.due);const prev=i?(todo[i-1].st.st==="OVERDUE"?"Overdue":"Due "+ymTxt(todo[i-1].st.nd.due)):null;return(gk!==prev?`<tr class="gh"><td colspan="4">${gk} · ${todo.filter(y=>(y.st.st==="OVERDUE"?"Overdue":"Due "+ymTxt(y.st.nd.due))===gk).length}</td></tr>`:"")+`<tr><td><button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><div class="note">${esc(x.p.role)} · base ${esc(x.p.base||"—")}${x.p.rot?" · "+esc(nextOn(x.p)):""}</div></td><td>${x.k==="REC"?"Recurrent":"VFR/IFR/PC"}</td><td class="cell"><span class="pill ${PS[x.st.st][0]}">${ymTxt(x.st.nd.due)}</span><small>grace ${ymTxt(x.st.nd.grace)}</small></td><td><div class="wline">${chips(x)}</div></td></tr>`}).join("")||'<tr><td colspan="4">Nothing to plan – everyone due soon is scheduled. 🎉</td></tr>'}
+ </tbody></table></div></div>
+ <div><div class="sec"><h3>Next 3 weeks</h3>${next.map(w=>{const bs=FB().filter(b=>b.week===w&&booked_(b)).sort((a,b)=>a.kind.localeCompare(b.kind)||nameOf(a).localeCompare(nameOf(b)));return`<div class="mini"><button class="lnk" data-gomonth="${w.slice(0,7)}">Week of ${nice(w)}</button> <span class="note">${bs.length} booked · ${Math.max(0,freeIn(w,"REC"))+Math.max(0,freeIn(w,"PC"))} open</span>${bs.map(b=>`<div class="mrow"><span class="dot ${STL[b.status]?.[0]||"N"}"></span><button class="lnk" data-edit="${esc(b.id)}">${esc(nameOf(b))}</button><span class="note">${esc(b.kind==="OTHER"?b.label:b.kind)}</span></div>`).join("")}</div>`}).join("")}</div>
+ <div class="sec"><h3>Slots by month</h3><div class="legend"><span><i class="D"></i>completed</span><span><i class="C"></i>confirmed</span><span><i class="P"></i>planned</span><span><i style="background:var(--off)"></i>free</span></div>
+ <table class="mtab"><thead><tr><th>Month</th><th>Recurrent</th><th>VFR/IFR/PC</th></tr></thead><tbody>${months.map(o=>`<tr><td><button class="lnk" data-gomonth="${o.y}-${String(o.m+1).padStart(2,"0")}">${ymTxt(o)}</button></td><td>${bar(o,"REC")}</td><td>${bar(o,"PC")}</td></tr>`).join("")}</tbody></table></div></div></div>`;
+}
+document.addEventListener("click",e=>{const d=e.target.closest("[data-dk]");if(d){dashK=d.dataset.dk;dash()}});
+
+/* ---------- slot booking (Excel style) ---------- */
+function slots(){
  const ws=weeks();
- if(!P.length){$("#view").innerHTML=`<div class="sec"><h3>Welcome – load your data</h3><p>This planner keeps everything in this browser. Go to <b>Settings → Import backup</b> and choose your backup file (for example <code>thc-sim-planner-backup-2026-12-13.json</code>), or paste data copied from the Claude version.</p><button class="primary" id="gotoset">Open Settings</button></div>`;return}
  if(!month){const t=weekOf(today);month=(ws.find(w=>w>=t)||ws[0]).slice(0,7)}
  const months=[...new Set(ws.map(w=>w.slice(0,7)))];
  if(!months.includes(month))month=months[0];const mi=months.indexOf(month);const inM=ws.filter(w=>w.slice(0,7)===month);
  const label=pd(month+"-01").toLocaleDateString("en-GB",{month:"long",year:"numeric"});
- $("#view").innerHTML=`<div class="bar"><button data-m="-1" ${mi<=0?"disabled":""} aria-label="Previous month">◀</button><h2>${label}</h2><button data-m="1" ${mi>=months.length-1?"disabled":""} aria-label="Next month">▶</button>
+ $("#view").innerHTML=`<div class="bar"><button data-m="-1" ${mi<=0?"disabled":""} aria-label="Previous month">◀</button><h2>${fleet} · ${label}</h2><button data-m="1" ${mi>=months.length-1?"disabled":""} aria-label="Next month">▶</button>
  <select id="mjump" aria-label="Jump to month">${months.map(m=>`<option value="${m}" ${m===month?"selected":""}>${pd(m+"-01").toLocaleDateString("en-GB",{month:"short",year:"numeric"})}</option>`).join("")}</select>
- <span class="note">${esc(FL().note)} · click a slot to assign or edit</span></div>
- <div class="weeks">${inM.map(weekCard).join("")}</div>`;
+ <span class="note">${esc(FL().note)} · <b>＋ Book</b> on an empty row · click a status to move it on (Planned → Confirmed → Completed)</span></div>
+ ${inM.map(weekTable).join("")}`;
 }
-function weekCard(w){
- const bs=FB().filter(b=>b.week===w);
- const lane=(k,title,cap)=>{const list=bs.filter(b=>b.kind===k).sort((a,b)=>(a.pilot?0:1)-(b.pilot?0:1)||nameOf(a).localeCompare(nameOf(b)));
-  const empties=Math.max(0,cap-list.length);
-  return `<div class="lane"><h3>${title} · ${list.filter(b=>b.pilot||b.pilotName).length}/${Math.max(cap,list.length)}</h3>${list.map(slotBtn).join("")}${Array.from({length:empties},()=>`<button class="slot empty" data-new="${k}" data-w="${w}">+ Assign pilot</button>`).join("")}</div>`};
+function weekTable(w){
+ const bs=FB().filter(b=>b.week===w);const F=FL();const [wn,wy]=isoWeek(w);
+ const seq=F.recSeq.map(([t,o])=>{const d=add(w,o);return`<span><b>${wd(d)} ${short(d)}</b> ${esc(t.replace("RECURRENT TRAINING - ","").replace("TRAVEL DATE","Travel").replace("COURSE","Course"))}</span>`}).join("");
+ const row=(b,i,k)=>{if(!b||!booked_(b))return`<tr class="erow"><td class="n">${i}</td><td colspan="6"><button class="bk" data-qk="${k}" data-qw="${w}"${b?` data-qslot="${esc(b.id)}"`:""}>＋ Book pilot</button>${b?` <span class="note">reserved slot · ${esc(span(b))}</span>`:""}</td><td>${b?`<button class="x" data-edit="${esc(b.id)}" title="Edit or delete this reserved slot" aria-label="Edit slot">⋯</button>`:""}</td></tr>`;
+  const p=pById(b.pilot);const cps=[...new Set(b.days.map(x=>x.cp).filter(Boolean))].join(", ");
+  return`<tr><td class="n">${i}</td><td><button class="lnk" data-edit="${esc(b.id)}">${esc(nameOf(b))}</button><small>${p?`${esc(p.role)} · base ${esc(p.base)} · EPN ${esc(p.epn)}`:"not on crew list"}</small></td><td>${esc(kindName(b))}</td><td>${esc(span(b))}</td><td>${esc(cps)}</td><td>${rotTag(b)}</td><td><button class="pill ${STL[b.status]?.[0]||"N"} cyc" data-cyc="${esc(b.id)}" title="Click to change status">${STL[b.status]?.[1]||"—"} ▸</button></td><td><button class="x" data-shareb="${esc(b.id)}" title="Training plan for pilot" aria-label="Share plan">✉</button></td></tr>`};
+ const block=(k,title,cap)=>{const list=bs.filter(b=>b.kind===k).sort((a,b)=>(booked_(a)?0:1)-(booked_(b)?0:1)||nameOf(a).localeCompare(nameOf(b)));const n=Math.max(cap,list.length);const rows=[];for(let i=0;i<n;i++)rows.push(row(list[i],i+1,k));
+  return`<tr class="grp"><td colspan="8">${title} <span class="note">${list.filter(booked_).length}/${n} booked</span> <button class="addslot" data-addslot="${k}" data-w="${w}">＋ extra slot</button></td></tr>${rows.join("")}`};
  const other=bs.filter(b=>b.kind==="OTHER");
- const n=Math.ceil((pd(w)-pd("2027-01-07"))/DAY/7)+1;
- return `<article class="wk"><div class="wkh"><b>Week of ${nice(w)}</b><span class="note">${fleet} · ground ${pd(w).toLocaleDateString("en-GB",{weekday:"short"})} ${short(w)} · travel out ${short(add(w,FL().recSeq[FL().recSeq.length-1][1]))}</span></div>
- <div class="lanes">${lane("REC","Recurrent",+FL().capRec)}${lane("PC","VFR / IFR / PC",+FL().capPc)}${other.length?`<div class="lane"><h3>Other</h3>${other.map(slotBtn).join("")}</div>`:""}</div></article>`;
+ return`<article class="xw"><div class="xwh"><b>WEEK ${wn} (${wy})</b><span>${fleet} · ground ${wd(w)} ${nice(w)}</span></div><div class="seq">${seq}</div>
+ <div class="scroll"><table class="xl"><thead><tr><th>#</th><th>Name</th><th>Training</th><th>Dates</th><th>CP/TCI/TCE</th><th>Rotation</th><th>Status</th><th></th></tr></thead><tbody>
+ ${block("REC","RECURRENT",+F.capRec)}${block("PC","VFR / IFR / PC",+F.capPc)}${other.length?`<tr class="grp"><td colspan="8">OTHER</td></tr>${other.map((b,i)=>row(b,i+1,"OTHER")).join("")}`:""}
+ </tbody></table></div></article>`;
 }
 function slotBtn(b){
- const nm=nameOf(b);const od=offDays(b);const st=STL[b.status]?.[0]||"N";
+ const nm=nameOf(b);const st=STL[b.status]?.[0]||"N";
  if(!nm)return `<button class="slot res" data-id="${esc(b.id)}"><span class="dot"></span><span class="nm">Reserved – no pilot<small>${esc(span(b))}${b.label&&b.kind==="OTHER"?" · "+esc(b.label):""}</small></span><span class="pill N">open</span></button>`;
  const p=pById(b.pilot);
  return `<button class="slot" data-id="${esc(b.id)}"><span class="dot ${st}"></span><span class="nm">${esc(nm)}<small>${esc(p?`${p.role} · base ${p.base}`:"not on crew list")} · ${esc(span(b))}${b.kind==="OTHER"?" · "+esc(b.label):""}</small></span>${rotTag(b)}<span class="pill ${st}">${STL[b.status]?.[1]||"—"}</span></button>`;
 }
-$("#view").addEventListener("click",e=>{
- const m=e.target.closest("[data-m]");if(m){const ms=[...new Set(weeks().map(w=>w.slice(0,7)))];month=ms[ms.indexOf(month)+ +m.dataset.m];planner();return}
- const n=e.target.closest("[data-new]");if(n){openBooking(null,n.dataset.new,n.dataset.w);return}
+$("#view").addEventListener("click",async e=>{
+ const m=e.target.closest("[data-m]");if(m){const ms=[...new Set(weeks().map(w=>w.slice(0,7)))];month=ms[ms.indexOf(month)+ +m.dataset.m];slots();return}
+ const a=e.target.closest("[data-addslot]");if(a){const k=a.dataset.addslot,w=a.dataset.w;await saveBooking({id:newId(),fleet,week:w,kind:k,label:k==="REC"?"Recurrent":"VFR/IFR/PC",pilot:"",pilotName:"",status:"",source:"app",days:seqDays(k,w)});return}
  const s=e.target.closest(".slot[data-id]");if(s){openBooking(B.find(b=>b.id===s.dataset.id));return}
 });
-$("#view").addEventListener("change",e=>{if(e.target.id==="mjump"){month=e.target.value;planner()}});
+$("#view").addEventListener("change",e=>{if(e.target.id==="mjump"){month=e.target.value;slots()}});
+
+/* ---------- planned crew ---------- */
+let bkF="UP",bkQ="",bkM="";
+function booked(){
+ const all=FB().filter(booked_);
+ const f={UP:b=>isOpenSt(b)&&lastDay(b)>=today,PLANNED:b=>b.status==="PLANNED",CONFIRMED:b=>b.status==="CONFIRMED",COMPLETED:b=>b.status==="COMPLETED",ALL:()=>true};
+ const ms=[...new Set(all.map(b=>first(b).slice(0,7)))].sort();
+ let list=all.filter(f[bkF]).filter(b=>!bkM||first(b).slice(0,7)===bkM).filter(b=>{const q=bkQ.toLowerCase();if(!q)return true;const p=pById(b.pilot);return`${nameOf(b)} ${p?.epn||""}`.toLowerCase().includes(q)});
+ list.sort((a,b)=>first(a)<first(b)?-1:first(a)>first(b)?1:nameOf(a).localeCompare(nameOf(b)));
+ const groups={};list.forEach(b=>{const k=first(b).slice(0,7);(groups[k]=groups[k]||[]).push(b)});
+ $("#view").innerHTML=`<div class="bar"><input id="bkq" placeholder="Search name or EPN" value="${esc(bkQ)}" aria-label="Search">
+ <div class="chips">${[["UP","Upcoming"],["PLANNED","Planned"],["CONFIRMED","Confirmed"],["COMPLETED","Completed"],["ALL","All"]].map(([k,l])=>`<button data-bkf="${k}" aria-pressed="${bkF===k}">${l} <span class="cnt">${all.filter(f[k]).length}</span></button>`).join("")}</div>
+ <select id="bkm" aria-label="Month"><option value="">All months</option>${ms.map(m=>`<option value="${m}" ${m===bkM?"selected":""}>${pd(m+"-01").toLocaleDateString("en-GB",{month:"short",year:"numeric"})}</option>`).join("")}</select>
+ <button id="bkcsv">Export list (CSV)</button></div>
+ ${Object.entries(groups).map(([m,bs])=>`<div class="tbl scroll" style="margin-bottom:14px"><table><thead><tr><th colspan="7" class="mh">${pd(m+"-01").toLocaleDateString("en-GB",{month:"long",year:"numeric"})} · ${bs.length}</th></tr><tr><th>Pilot</th><th>Training</th><th>Dates</th><th>CP/TCI/TCE</th><th>Rotation</th><th>Status</th><th></th></tr></thead><tbody>
+ ${bs.map(b=>{const p=pById(b.pilot);return`<tr><td>${p?`<button class="lnk" data-pilot="${esc(p.id)}">${esc(p.name)}</button>`:esc(nameOf(b))}<div class="note">${p?`${esc(p.role)} · EPN ${esc(p.epn)} · base ${esc(p.base)}`:"not on crew list"}</div></td><td>${esc(kindName(b))}</td><td>${esc(span(b))}</td><td>${esc([...new Set(b.days.map(x=>x.cp).filter(Boolean))].join(", "))}</td><td>${rotTag(b)}</td><td><button class="pill ${STL[b.status]?.[0]||"N"} cyc" data-cyc="${esc(b.id)}">${STL[b.status]?.[1]||"—"} ▸</button>${b.autoCompleted?'<small class="note"> auto</small>':""}</td><td class="acts"><button class="x" data-edit="${esc(b.id)}" aria-label="Edit">✎</button>${p?`<button class="x" data-shareb="${esc(b.id)}" aria-label="Share plan">✉</button>`:""}</td></tr>`}).join("")}</tbody></table></div>`).join("")||'<div class="sec">No bookings match.</div>'}`;
+}
+document.addEventListener("click",e=>{const f=e.target.closest("[data-bkf]");if(f){bkF=f.dataset.bkf;booked();return}
+ if(e.target.id==="bkcsv"){const rows=[["Pilot","EPN","Fleet","Training","Week","First day","Last day","Instructor","Status"]];FB().filter(booked_).sort((a,b)=>first(a)<first(b)?-1:1).forEach(b=>{const p=pById(b.pilot);rows.push([nameOf(b),p?.epn||"",fleetOf(b),kindName(b),b.week,first(b),lastDay(b),[...new Set(b.days.map(x=>x.cp).filter(Boolean))].join(" / "),STL[b.status]?.[1]||""])});
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const blob=new Blob(["﻿"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`${fleet}-planned-crew-${today}.csv`;document.body.appendChild(a);a.click();a.remove()}});
+$("#view").addEventListener("input",e=>{if(e.target.id==="bkq"){bkQ=e.target.value;booked();const n=$("#bkq");n.focus();n.setSelectionRange(bkQ.length,bkQ.length)}});
+$("#view").addEventListener("change",e=>{if(e.target.id==="bkm"){bkM=e.target.value;booked()}});
 
 /* ---------- booking dialog ---------- */
 let D=null;
 function seqDays(kind,w,fl){const F={...FDEF[fl||fleet],...(FS[fl||fleet]||{})};return (kind==="REC"?F.recSeq:F.pcSeq).map(([t,o])=>({t,d:add(w,o),on:"",off:"",cp:"",pm:""}))}
-function suggest(kind,w){
- const m=pd(w).getMonth();
- return FP().map(p=>{const b=MON.indexOf(p.base);let score=0,why=[];
-  if(b>=0){const tg=kind==="REC"?[b,(b+11)%12]:[(b+6)%12,(b+5)%12,(b+7)%12];const i=tg.indexOf(m);if(i===0){score+=4;why.push("target month")}else if(i>0){score+=2;why.push("near target")}}
-  const c=cover(p,kind);if(!c){score+=3;why.push(kind+" not planned")}else score-=5;
-  const days=seqDays(kind,w);if(p.rot){const n=days.filter(x=>isOn(p,x.d)).length;const lab=n===days.length?"ON rotation":n===0?"OFF rotation":"ON+OFF";if(G.rule!=="either"&&!fits(p,days)){score-=4;why.push(lab+" ✗")}else{if(G.rule!=="either")score+=2;why.push(lab)}}
-  return{p,score,why}}).sort((a,b)=>b.score-a.score||a.p.name.localeCompare(b.p.name));
-}
 function openBooking(b,kind,w,pid){
  D=b?JSON.parse(JSON.stringify(b)):{id:newId(),fleet,week:w,kind,label:kind==="REC"?"Recurrent":"VFR/IFR/PC",pilot:pid||"",pilotName:"",status:"PLANNED",source:"app",days:seqDays(kind,w)};
  D._new=!b;$("#dlgT").textContent=`${fleetOf(D)} ${D.kind==="OTHER"?D.label:D.kind==="REC"?"Recurrent":"VFR / IFR / PC"} · week of ${nice(D.week)}`;
@@ -311,14 +458,14 @@ function drawDlg(q){
  <div id="share"></div>`;
 }
 $("#dlgX").onclick=()=>$("#dlg").close();
-$("#dlg").addEventListener("close",()=>{if(!$("#dlg").open)D=null;pendingRender=false;render()});
+$("#dlg").addEventListener("close",()=>{if(!$("#dlg").open){D=null;QK=null}pendingRender=false;render()});
 $("#dlgB").addEventListener("input",e=>{const t=e.target;if(t.id==="pq"){const v=t.value;drawDlg(v);const n=$("#pq");n.focus();n.setSelectionRange(v.length,v.length);return}
  if(t.dataset.k){let v=t.value;if(t.dataset.k==="on"||t.dataset.k==="off")v=v.replace(/\D/g,"")?+v.replace(/\D/g,""):"";D.days[+t.dataset.i][t.dataset.k]=v}});
 $("#dlgB").addEventListener("change",e=>{if(e.target.dataset.k==="d"){const od=offDays(D);}});
 $("#dlgB").addEventListener("click",async e=>{
  const t=e.target.closest("button");if(!t)return;
  if(t.dataset.pick){D.pilot=t.dataset.pick;D.pilotName="";if(!D.status)D.status="PLANNED";drawDlg("");return}
- if(t.dataset.st){D.status=t.dataset.st;drawDlg($("#pq").value);return}
+ if(t.dataset.st){D.status=t.dataset.st;D.noAuto=lastDay(D)<today&&D.status!=="COMPLETED";drawDlg($("#pq").value);return}
  if(t.dataset.clear){D.pilot="";D.status="";drawDlg("");return}
  if(t.dataset.save){const {_new,...b}=D;if(!b.pilot&&!b.pilotName&&_new){$("#dlg").close();return}if(!b.pilot&&!b.pilotName)b.status="";t.disabled=true;await saveBooking(b);$("#dlg").close();return}
  if(t.dataset.del){t.disabled=true;await delBooking(D.id);$("#dlg").close();return}
@@ -338,17 +485,16 @@ function shareBox(el,p,bs){
 
 /* ---------- crew ---------- */
 function crew(){
- const rows=FP().filter(p=>{const q=crewQ.toLowerCase();if(q&&!(`${p.name} ${p.epn}`.toLowerCase().includes(q)))return false;
-  if(crewFilter==="rec")return !cover(p,"REC");if(crewFilter==="pc")return !cover(p,"PC");if(crewFilter==="clash")return FB().some(b=>b.pilot===p.id&&offDays(b)>0);if(crewFilter==="norot")return !p.rot;if(crewFilter==="due"){const c=currency(p);return["DUE","GRACE","EXPIRED"].some(s=>c.REC?.st===s||c.PC?.st===s)}return true});
- const cell=(p,k)=>{const c=cover(p,k);if(!c)return`<span class="pill N">not planned</span>`;if(c.st==="MANUAL")return`<span class="pill N">manual tick</span>`;return`${stPill(c.st)}<small>${esc(span(c.b))}</small>`};
- 
+ const CF={all:()=>true,todo:p=>["PENDING","OVERDUE"].some(x=>planState(p,"REC").st===x||planState(p,"PC").st===x),over:p=>planState(p,"REC").st==="OVERDUE"||planState(p,"PC").st==="OVERDUE",sched:p=>planState(p,"REC").st==="SCHED"||planState(p,"PC").st==="SCHED",norot:p=>!p.rot};
+ const base=FP().filter(p=>{const q=crewQ.toLowerCase();return !q||`${p.name} ${p.epn}`.toLowerCase().includes(q)});
+ const rows=base.filter(CF[crewFilter]||CF.all);
  $("#view").innerHTML=`<div class="bar"><input id="cq" placeholder="Search name or EPN" value="${esc(crewQ)}" aria-label="Search crew">
- <div class="chips">${[["all","All"],["rec","REC not planned"],["pc","PC not planned"],["clash","Breaks rotation rule"],["norot","No rotation date"],["due","Due / grace / expired"]].map(([k,l])=>`<button data-cf="${k}" aria-pressed="${crewFilter===k}">${l}</button>`).join("")}</div>
- <button data-addp="1">+ Add pilot</button><span class="note">${rows.length} of ${FP().length} ${fleet} pilots</span></div>
- <div class="tbl scroll"><table><thead><tr><th>Pilot</th><th>Base</th><th>REC</th><th>PC</th><th>REC validity</th><th>PC validity</th><th>Rotation</th><th>ON period</th><th></th></tr></thead><tbody>
- ${rows.map(p=>`<tr><td><button class="lnk" data-pilot="${esc(p.id)}">${esc(p.name)}</button><div class="note">${esc(p.role)} · EPN ${esc(p.epn)}</div></td><td>${esc(p.base)}</td><td class="cell">${cell(p,"REC")}</td><td class="cell">${cell(p,"PC")}</td><td class="cell">${curCell(currency(p).REC)}</td><td class="cell">${curCell(currency(p).PC)}</td>
- <td>${p.rot?`${onD(p)}/${offD(p)} from ${esc(short(p.rot))}`:'<span class="pill N">not set</span>'}</td><td>${esc(nextOn(p))}</td><td><button data-pilot="${esc(p.id)}">Profile</button></td></tr>`).join("")}
- </tbody></table></div><div id="pdetail"></div>`;
+ <div class="chips">${[["all","All"],["todo","To plan"],["over","Overdue"],["sched","Scheduled"],["norot","No rotation date"]].map(([k,l])=>`<button data-cf="${k}" aria-pressed="${crewFilter===k}">${l} <span class="cnt">${base.filter(CF[k]).length}</span></button>`).join("")}</div>
+ <button data-addp="1" class="primary">＋ Add pilot</button></div>
+ <div class="tbl scroll"><table><thead><tr><th>Pilot</th><th>Base</th><th>Recurrent</th><th>VFR / IFR / PC</th><th>Rotation</th></tr></thead><tbody>
+ ${rows.map(p=>`<tr><td><button class="lnk" data-pilot="${esc(p.id)}">${esc(p.name)}</button><div class="note">${esc(p.role)} · EPN ${esc(p.epn)}</div></td><td>${esc(p.base||"—")}</td><td class="cell">${psCell(planState(p,"REC"))}</td><td class="cell">${psCell(planState(p,"PC"))}</td>
+ <td>${p.rot?`${onD(p)}/${offD(p)}<div class="note">${esc(nextOn(p))}</div>`:'<span class="pill N">not set</span>'}</td></tr>`).join("")||'<tr><td colspan="5">No pilots match.</td></tr>'}
+ </tbody></table></div>`;
 }
 $("#view").addEventListener("change",async e=>{
  const t=e.target;
@@ -471,33 +617,6 @@ function rotation(){
  ${rows.map(p=>`<tr><td class="nm"><button class="lnk" data-pilot="${esc(p.id)}">${esc(p.name)}</button></td>${ws.map(w=>cellFor(p,w)).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
-/* ---------- plan windows ---------- */
-let winKind="REC",winAll=false;
-function targetMonths(p,k){const b=MON.indexOf(p.base);if(b<0)return[];return(k==="REC"?[-1,0]:[5,6,7]).map(o=>(b+o+12)%12)}
-function windows(){
- const ws=weeks().filter(w=>add(w,-1)>today);
- const free=(w,k)=>{const list=FB().filter(b=>b.week===w&&b.kind===k);const filled=list.filter(b=>b.pilot||b.pilotName).length;return Math.max(k==="REC"?+FL().capRec:+FL().capPc,list.length)-filled};
- const rows=FP().filter(p=>winAll||!cover(p,winKind)).sort((a,b)=>{const ma=targetMonths(a,winKind)[0]??99,mb=targetMonths(b,winKind)[0]??99;return ma-mb||a.name.localeCompare(b.name)});
- const row=p=>{const tm=targetMonths(p,winKind);const c=cover(p,winKind);
-  const cand=ws.filter(w=>tm.includes(pd(w).getMonth())).slice(0,14);
-  const chips=cand.map(w=>{const days=seqDays(winKind,w);const n=p.rot?days.filter(x=>isOn(p,x.d)).length:null;const lab=n===null?"no rotation":n===days.length?"ON":n===0?"OFF":"ON+OFF";
-   const f=free(w,winKind);const bad=p.rot&&G.rule!=="either"&&!fits(p,days);
-   return `<button class="wchip ${n===null?"":n===days.length?"w-on":n===0?"w-off":"w-mix"}${f<=0?" w-full":""}${bad?" w-bad":""}" data-wp="${esc(p.id)}" data-ww="${w}" ${f<=0?'title="week full – opening anyway adds an extra slot"':""}><b>${short(w)}</b><small>${lab} · ${f>0?f+" free":"full"}</small></button>`}).join("");
-  return `<tr><td><button class="lnk" data-pilot="${esc(p.id)}">${esc(p.name)}</button><div class="note">${esc(p.role)} · base ${esc(p.base||"—")} · ${p.rot?`${onD(p)}/${offD(p)} · ${esc(nextOn(p))}`:"rotation not set"}</div>${c?`<div class="note">${c.st==="MANUAL"?"manual tick":(STL[c.st]?.[1]||"")+" "+esc(span(c.b))}</div>`:""}</td>
-  <td>${tm.map(m=>MON[m]).join(" · ")||"no base month"}</td><td><div class="wrow">${chips||'<span class="note">no weeks left in the target months this plan year</span>'}</div></td></tr>`};
- $("#view").innerHTML=`<div class="bar"><div class="chips">${[["REC","Recurrent (REC)"],["PC","VFR / IFR / PC"]].map(([k,l])=>`<button data-wk="${k}" aria-pressed="${winKind===k}">${l}</button>`).join("")}</div>
- <label class="note"><input type="checkbox" id="winall" ${winAll?"checked":""}> include pilots already planned</label>
- <span class="note">${rows.length} ${fleet} pilot(s) · ${winKind==="REC"?"REC window: month before base month and base month":"PC window: 5–7 months after base month"}</span></div>
- <div class="legend"><span><i class="g-on"></i>ON rotation</span><span><i class="g-off"></i>OFF rotation</span><span><i style="background:linear-gradient(90deg,var(--on) 50%,var(--off) 50%)"></i>part ON / part OFF</span><span><i style="border:1px dashed var(--mute)"></i>no rotation date / week full</span></div>
- <p class="note">Nothing is booked from here. Click a week to open that pilot's booking, check it, then Save.</p>
- <div class="tbl scroll"><table><thead><tr><th>Pilot</th><th>Target months</th><th>Weeks you can plan (ground day · rotation · free slots)</th></tr></thead><tbody>${rows.map(row).join("")||'<tr><td colspan="3">Everyone is planned.</td></tr>'}</tbody></table></div>`;
-}
-document.addEventListener("click",e=>{
- const k=e.target.closest("[data-wk]");if(k){winKind=k.dataset.wk;windows();return}
- const c=e.target.closest("[data-wp]");if(c){openBooking(null,winKind,c.dataset.ww,c.dataset.wp);return}
-});
-document.addEventListener("change",e=>{if(e.target.id==="winall"){winAll=e.target.checked;windows()}});
-
 const isAuto=b=>b.status==="PLANNED"&&(b.source==="auto"||(b.source==="plan"&&/^[bh]\d{4}$/.test(b.id)));
 document.addEventListener("click",e=>{if(e.target.id!=="rmauto")return;const list=B.filter(isAuto);if(!list.length)return;
  D=null;$("#dlgT").textContent="Remove auto-planned bookings";
@@ -511,6 +630,7 @@ function settings(){
  $("#view").innerHTML=`<div class="sec"><h3>Default rotation (all fleets)</h3><div class="f">
  <label>ON rotation (days)<input type="number" data-gset="on" value="${esc(G.on)}"></label><label>OFF rotation (days)<input type="number" data-gset="off" value="${esc(G.off)}"></label>
  <label>Rotation rule<select data-gsel="rule">${Object.entries({either:"Either ON or OFF (no flags)",off:"OFF rotation only",on:"ON rotation only"}).map(([k,l])=>`<option value="${k}" ${(G.rule||"either")===k?"selected":""}>${l}</option>`).join("")}</select></label></div>
+ <label style="display:grid;gap:4px;font-size:13px;color:var(--mute);margin-top:10px;max-width:320px">Show pilots as "To plan" this many months before they are due<input type="number" min="1" max="12" data-gset="horizon" value="${esc(HOR())}"></label>
  <p class="note">6×6 = 42 days ON / 42 OFF. A pilot with a different pattern can override it on their profile. Rule now: ${RULETXT[G.rule]||RULETXT.either}.</p></div>
  <div class="sec"><h3>${fleet} weeks &amp; capacity</h3><div class="f">
  <label>REC slots per week<input type="number" data-set="capRec" value="${esc(F.capRec)}"></label><label>PC slots per week<input type="number" data-set="capPc" value="${esc(F.capPc)}"></label>
