@@ -256,6 +256,32 @@ dialog{background:var(--panel)!important;color:var(--ink)!important;border:1px s
 .chip.P{border-left-color:#f5a524}.chip.C{border-left-color:#22c55e}.chip.D{border-left-color:#3b82f6}.chip small{display:block;color:var(--mute);font:500 10px "JetBrains Mono",monospace}
 .chip.dim{opacity:.2}.chip.hit{outline:2px solid #f5a524}
 </style>
+<style>
+.legend2{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:0 0 10px;font-size:12px;color:#aab1d6}.legend2 span{display:inline-flex;align-items:center;gap:6px}
+.lg{display:inline-block;width:16px;height:12px;border-radius:3px;border:1px solid var(--line)}
+table.board{border-collapse:separate;border-spacing:0;font-size:12px}
+table.board th,table.board td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0}
+table.board thead th{position:sticky;background:var(--panel2);z-index:3}
+table.board thead tr:nth-child(1) th{top:0;height:28px}table.board thead tr:nth-child(2) th{top:28px;height:24px}table.board thead tr:nth-child(3) th{top:52px;height:24px}
+.mh2{font:700 11px Inter;letter-spacing:.1em;text-transform:uppercase;color:#cfd5f5;text-align:start;padding-left:8px!important}
+.wh{font:500 11px "JetBrains Mono",monospace;color:var(--mute);min-width:58px;width:58px;text-align:center}.wh.now{color:#fff;box-shadow:inset 0 -2px 0 #e2462f}
+.cap{font:600 10px "JetBrains Mono",monospace;white-space:nowrap}.cap span{padding:0 2px}.cap .ok{color:#22c55e}.cap .full{color:#5b6390}
+th.pc{position:sticky;left:0;z-index:4;background:var(--panel);text-align:start;padding:6px 10px!important;min-width:230px;max-width:230px;font-weight:400}
+thead th.pc{z-index:6;background:var(--panel2);font:600 12px Inter;color:#cfd5f5}
+th.pc .lnk{font-weight:600;font-size:13px;text-align:start;text-transform:none;letter-spacing:0}th.pc small{display:block;color:var(--mute);font-size:11px;line-height:1.35;text-transform:none;letter-spacing:0;font-weight:400}
+table.board{width:100%}table.board th.pc{width:240px}
+td.bc{height:46px;text-align:center;vertical-align:middle;position:relative;background:var(--panel)}
+td.bc[data-bcell]{cursor:pointer}td.bc[data-bcell]:hover{background:#26306a!important}
+td.bc.ron,.lg.ron{background:repeating-linear-gradient(135deg,#1b2147 0 5px,#232a58 5px 10px)}
+td.bc.rmix{background:linear-gradient(90deg,#232a58 50%,var(--panel) 50%)}.lg.roff{background:var(--panel)}
+td.bc.due,.lg.due{box-shadow:inset 0 0 0 2px #5b7cfa}td.bc.grace,.lg.grace{box-shadow:inset 0 0 0 2px #f5a524}
+td.bc.past{opacity:.55}
+.dm{font:700 9px Inter;letter-spacing:.06em;color:#8fa6ff}td.bc.grace .dm{color:#f5a524}
+.blk{min-height:24px;padding:1px 6px;font:800 10px Inter;border-radius:4px;border:0;margin:1px;letter-spacing:.04em}
+.blk.P,.lg.P{background:#f5a524!important;color:#1a1200!important}.blk.C,.lg.C{background:#22c55e!important;color:#04210f!important}.blk.D,.lg.D{background:#3b82f6!important;color:#fff!important}
+.wlist button.best{border-color:#22c55e;box-shadow:inset 4px 0 0 #22c55e}
+.kstrip button.kc{cursor:pointer}.kstrip button.kc:hover{outline:2px solid var(--acc)}
+</style>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
 
@@ -358,7 +384,7 @@ async function savePilot(p){if(!db)return;const {id,...data}=p;try{await db.doc(
 const newId=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- shell ---------- */
-const TABS=[["sched","Schedule"],["dash","Plan"],["slots","Courses"],["booked","Booked"],["crew","Crew"],["settings","Setup"]];
+const TABS=[["sched","Planning board"],["dash","Plan"],["slots","Courses"],["booked","Booked"],["crew","Crew"],["settings","Setup"]];
 const nowN=(()=>{const t=pd(today);return t.getFullYear()*12+t.getMonth()})();
 const ymOf=s=>{const d=pd(s);return{y:d.getFullYear(),m:d.getMonth()}};
 const KN={REC:"Recurrent",PC:"VFR / IFR / PC"};
@@ -444,76 +470,58 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-cyc]");if(
 });
 
 
-/* ---------- schedule timeline ---------- */
-let sDate=today,sMode="day",sFleet="ALL",sQ="",sHW=80;const H0=6,H1=22;
-const hm=v=>{if(v===null||v===undefined||v==="")return null;let n=+v;if(isNaN(n))return null;if(n<1)return Math.round(n*1440);return Math.floor(n/100)*60+n%100};
-const fmtm=m=>`${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
-const isClass=t=>/GROUND|COURSE|CLASS/i.test(t||"");
-const skipT=t=>!t||/TRAVEL|^OFF$/i.test(t.trim());
-const shortT=t=>{t=(t||"").toUpperCase().replace("RECURRENT TRAINING - ","REC ").replace("UPGRADE TRAINING - ","UPG ").replace("UPGRADE TRAINING- ","UPG ").replace("RECURRENT TRAINING","REC");return t.length>18?t.slice(0,18)+"…":t};
-function sessionsOn(dates){const fls=sFleet==="ALL"?FLEETS:[sFleet];const out=[];
- for(const b of B){if(!booked_(b))continue;const fl=fleetOf(b);if(!fls.includes(fl))continue;
-  for(const x of b.days){if(!x.d||!dates.includes(x.d)||skipT(x.t))continue;const st=hm(x.on),en=hm(x.off);
-   out.push({b,x,fl,res:(isClass(x.t)?"class:":"sim:")+fl,d:x.d,st,en:en&&st!==null&&en>st?en:(st!==null?st+120:null),type:shortT(x.t)})}}
- const g={};for(const o of out){const k=[o.res,o.d,o.st,o.en,o.type].join("|");(g[k]=g[k]||{...o,items:[]}).items.push(o)}
- return Object.values(g).sort((a,b)=>(a.st??-1)-(b.st??-1))}
-const evSt=g=>{const ss=g.items.map(o=>o.b.status);return ss.includes("PLANNED")?"P":ss.includes("CONFIRMED")?"C":"D"};
-function evHTML(g,style){const pil=g.items.map(o=>o.b);const p0=pById(pil[0].pilot);const pm=g.items[0].x.pm,fi=g.items[0].x.cp;
- const q=sQ.toLowerCase();const hay=[...pil.map(nameOf),pm||"",fi||""].join(" ").toLowerCase();const cls=q?(hay.includes(q)?" hit":" dim"):"";
- const lines=pil.length>2?pil.map(b=>`<div class="ln"><i>TRN</i><span data-open="${esc(b.id)}">${esc(nameOf(b))}</span></div>`).join(""):`<div class="ln"><i>PF</i><span data-open="${esc(pil[0].id)}">${esc(nameOf(pil[0]))}</span></div>${pil[1]?`<div class="ln"><i>PM</i><span data-open="${esc(pil[1].id)}">${esc(nameOf(pil[1]))}</span></div>`:pm?`<div class="ln"><i>PM</i><span>${esc(pm)}</span></div>`:""}`;
- return`<div class="ev ${evSt(g)}${cls}" ${style?`style="${style}"`:""} data-open="${esc(pil[0].id)}" title="${esc(pil.map(nameOf).join(", "))}"><div class="eh"><span class="org">THC</span><span class="ty">${esc(g.type)}</span><span class="st"></span></div>${lines}<span class="tag2">${esc((p0?.base||"").slice(0,3))} ${esc(pil[0].kind==="OTHER"?(pil[0].label||"").slice(0,10).toUpperCase():pil[0].kind)}-${esc(g.fl.replace("AW",""))}</span>${fi?`<div class="ln"><i>FI</i><span>${esc(fi)}</span></div>`:""}<div class="tm">${g.st!==null?`${fmtm(g.st)}–${fmtm(g.en)} · ${(g.en-g.st)%60?((g.en-g.st)/60).toFixed(1):(g.en-g.st)/60}h`:"time not set"}</div></div>`}
-const cardH=g=>{const n=g.items.length;const pm=g.items[0].x.pm;return 14+20+(n>2?n:(n===2||pm?2:1))*17+20+(g.items[0].x.cp?17:0)+18};
-function lanes(list){const L=[];for(const g of list){let i=0;while(L[i]&&L[i]>g.st)i++;L[i]=g.en;g.lane=i}return Math.max(1,L.length)}
+/* ---------- planning board ---------- */
+let bStart=null,bSpan=13,bFil="todo",bQ="";
 function sched(){
- const td=sMode==="day"?[sDate]:Array.from({length:7},(_,i)=>add(add(sDate,-pd(sDate).getDay()),i));
- const ss=sessionsOn(td);const fls=sFleet==="ALL"?FLEETS:[sFleet];
- const timed=ss.filter(g=>g.st!==null),sim=timed.filter(g=>g.res.startsWith("sim:"));const simH=sim.reduce((a,g)=>a+(g.en-g.st)/60,0),capH=fls.length*(H1-H0)*td.length;
- const trainees=new Set(ss.flatMap(g=>g.items.map(o=>o.b.pilot||o.b.pilotName)));
- let conf=0;const byP={};for(const g of timed)for(const o of g.items){const k=(o.b.pilot||o.b.pilotName)+"|"+g.d;(byP[k]=byP[k]||[]).push(g)}for(const k in byP){const a=byP[k].sort((x,y)=>x.st-y.st);for(let i=1;i<a.length;i++)if(a[i].st<a[i-1].en)conf++}
- const fi={};for(const g of timed){const f=g.items[0].x.cp;if(!f)continue;const k=f+"|"+g.d;(fi[k]=fi[k]||[]).push(g)}for(const k in fi){const a=fi[k].sort((x,y)=>x.st-y.st);for(let i=1;i<a.length;i++)if(a[i].st<a[i-1].en&&a[i].res!==a[i-1].res)conf++}
- let need=0;for(const fl of fls)for(const p of P.filter(p=>fleetsOf(p).includes(fl)))if(["PENDING","OVERDUE"].some(x=>planState(p,"REC",fl).st===x||planState(p,"PC",fl).st===x))need++;
- const dl=pd(sDate).toLocaleDateString("en-GB",{weekday:"short",day:"2-digit",month:"short",year:"numeric"}).replace(",","");
- const wl=`${short(td[0])} – ${short(td[6]||td[0])} ${td[0].slice(0,4)}`;
+ const all=weeks();const cw=weekOf(today);
+ if(!bStart)bStart=add(cw,-7);
+ let si=all.findIndex(w=>w>=bStart);if(si<0)si=Math.max(0,all.length-bSpan);const ws=all.slice(si,si+bSpan);bStart=ws[0];
+ const due=x=>x.st==="PENDING"||x.st==="OVERDUE";
+ const rows=FP().map(p=>{const r=planState(p,"REC"),c=planState(p,"PC");const keyN=[r,c].filter(due).map(x=>ymNum(x.nd.due));const nxt=[r.nd,c.nd].filter(Boolean).map(n=>ymNum(n.due));return{p,r,c,todo:due(r)||due(c),over:r.st==="OVERDUE"||c.st==="OVERDUE",bk:B.some(b=>b.pilot===p.id&&fleetOf(b)===fleet&&isOpenSt(b)&&lastDay(b)>=today),sk:keyN.length?Math.min(...keyN)-1000:Math.min(...nxt,99999)}})
+  .filter(x=>bFil==="all"||(bFil==="todo"&&x.todo)||(bFil==="over"&&x.over)||(bFil==="booked"&&x.bk))
+  .filter(x=>{const q=bQ.toLowerCase();return !q||`${x.p.name} ${x.p.epn}`.toLowerCase().includes(q)})
+  .sort((a,b)=>(b.over-a.over)||a.sk-b.sk||a.p.name.localeCompare(b.p.name));
+ const s=stats();const yr=today.slice(0,4);const doneYr=FB().filter(b=>booked_(b)&&b.status==="COMPLETED"&&(b.doneTo||lastDay(b)).slice(0,4)===yr).length;
+ const nT=FP().filter(p=>["REC","PC"].some(k=>due(planState(p,k)))).length,nO=FP().filter(p=>["REC","PC"].some(k=>planState(p,k).st==="OVERDUE")).length;
+ const open4=all.filter(w=>w>=cw).slice(0,4).reduce((a,w)=>a+Math.max(0,freeIn(w,"REC"))+Math.max(0,freeIn(w,"PC")),0);
+ const mon=[];ws.forEach(w=>{const m=w.slice(0,7);const l=mon[mon.length-1];if(l&&l.m===m)l.n++;else mon.push({m,n:1})});
+ const cell=(x,w)=>{const p=x.p;const wn=ymNum(ymOf(w));const bs=B.filter(b=>b.pilot===p.id&&fleetOf(b)===fleet&&b.week===w);
+  let cls="";if(p.rot){const on=Array.from({length:7},(_,i)=>isOn(p,add(w,i))).filter(Boolean).length;cls+=on===7?" ron":on?" rmix":" roff"}
+  const mk=[];for(const [k,st] of [["REC",x.r],["PC",x.c]]){if(!st.nd||st.st==="SCHED"&&!bs.length)continue;const d=ymNum(st.nd.due),g=ymNum(st.nd.grace);if(wn===d){cls+=" due";mk.push(k)}else if(wn===g){cls+=" grace";mk.push(k)}}
+  const past=add(w,7)<today;
+  return`<td class="bc${cls}${past?" past":""}"${!bs.length&&!past?` data-bcell="${esc(p.id)}" data-w="${w}" title="Book ${esc(p.name)} – week of ${nice(w)}"`:""}>${bs.map(b=>`<button class="blk ${STL[b.status]?.[0]||"N"}" data-open="${esc(b.id)}" title="${esc(kindName(b))} · ${esc(dspan(b))} · ${STL[b.status]?.[1]||""}">${b.kind==="OTHER"?esc((b.label||"OTH").slice(0,4).toUpperCase()):b.kind}</button>`).join("")}${!bs.length&&mk.length?`<span class="dm">${mk.join("+")}</span>`:""}</td>`};
  $("#view").innerHTML=`<div class="tb">
- <div class="grp2"><button data-sd="-1" aria-label="Previous">◀</button><button data-sd="0">Return to today</button><span class="dt" style="align-self:center">${sMode==="day"?dl:wl}</span><button data-sd="1" aria-label="Next">▶</button></div>
- <input type="date" id="sdate" value="${sDate}" aria-label="Go to date" style="width:140px">
- <div class="grp2">${[["day","Day"],["week","Week"]].map(([k,l])=>`<button data-sm="${k}" aria-pressed="${sMode===k}">${l}</button>`).join("")}<button data-gomonth="${sDate.slice(0,7)}">Courses</button></div>
- <select id="sfl" aria-label="Fleet"><option value="ALL">All fleets</option>${FLEETS.map(f=>`<option ${sFleet===f?"selected":""}>${f}</option>`).join("")}</select>
- <input id="sq" placeholder="Find a person…" value="${esc(sQ)}" aria-label="Find a person" style="width:190px">
- ${sMode==="day"?`<div class="grp2"><button data-hw="-20" aria-label="Zoom out">−</button><span class="dt" style="align-self:center">${sHW}px</span><button data-hw="20" aria-label="Zoom in">+</button><button data-hw="fit">Fit</button></div>`:""}
- <span class="sp"></span><button data-tabgo="dash">Plan course</button><button class="needs" data-tabgo="dash">Needs you<b>${need}</b></button><button class="primary" data-newb="1">＋ New booking</button></div>
+ <div class="grp2"><button data-bs="-4" aria-label="Earlier">◀</button><button data-bs="0">This week</button><button data-bs="4" aria-label="Later">▶</button></div>
+ <div class="grp2">${[[13,"3 months"],[26,"6 months"],[52,"12 months"]].map(([n,l])=>`<button data-bspan="${n}" aria-pressed="${bSpan===n}">${l}</button>`).join("")}</div>
+ <div class="grp2">${[["todo","To plan"],["over","Overdue"],["booked","Booked"],["all","All crew"]].map(([k,l])=>`<button data-bfil="${k}" aria-pressed="${bFil===k}">${l}</button>`).join("")}</div>
+ <input id="bq" placeholder="Find a pilot…" value="${esc(bQ)}" aria-label="Find a pilot" style="width:190px">
+ <span class="sp"></span><button data-gomonth="${(ws.find(w=>w>=cw)||ws[0]).slice(0,7)}">Courses</button><button class="needs" data-tabgo="dash">Needs you<b>${nT}</b></button></div>
  <div class="kstrip">
- <div class="kc"><b>${capH?Math.round(simH/capH*100):0}%</b><i>Sim use</i><small>${simH.toFixed(0)} of ${capH} h booked</small><div class="meter"><i style="width:${capH?Math.min(100,simH/capH*100):0}%"></i></div></div>
- <div class="kc"><b>${ss.length}</b><i>Sessions</i><small>${trainees.size} trainees ${sMode==="day"?"this day":"this week"}</small></div>
- <div class="kc"><b>${fls.length}</b><i>Simulators</i><small>${fls.join(" · ")}</small></div>
- <div class="kc ${ss.length-timed.length?"warn":""}"><b>${ss.length-timed.length}</b><i>Time not set</i><small>${ss.length-timed.length?"add times in the booking":"all sessions timed"}</small></div>
- <button class="kc ${need?"warn":""}" data-tabgo="dash"><b>${need}</b><i>To plan</i><small>pilots due, not booked</small></button>
- <div class="kc ${conf?"bad":""}"><b>${conf}</b><i>Conflicts</i><small>${conf?"same person or instructor overlaps":"nothing double-booked"}</small></div></div>
- ${sMode==="day"?dayGrid(ss,fls):weekGrid(ss,fls,td)}`;
- if(sMode==="day"&&sDate===today){const t=new Date();const m=t.getHours()*60+t.getMinutes();const el=$("#view .tl");if(el&&!el.dataset.sc){el.scrollLeft=Math.max(0,(m/60-H0-2)*sHW)}}
+ <button class="kc warn" data-bfil="todo"><b>${nT}</b><i>To plan</i><small>${fleet} pilots due, not booked</small></button>
+ <button class="kc ${nO?"bad":""}" data-bfil="over"><b>${nO}</b><i>Overdue</i><small>past grace month</small></button>
+ <button class="kc" data-go="PLANNED"><b>${s.planned}</b><i>Planned</i><small>waiting for pilot</small></button>
+ <button class="kc" data-go="CONFIRMED"><b>${s.confirmed}</b><i>Confirmed</i><small>upcoming</small></button>
+ <button class="kc" data-go="COMPLETED"><b>${doneYr}</b><i>Completed</i><small>in ${yr}</small></button>
+ <div class="kc"><b>${open4}</b><i>Open slots</i><small>next 4 weeks</small></div></div>
+ <div class="legend2"><span><i class="lg roff"></i>OFF rotation</span><span><i class="lg ron"></i>ON rotation</span><span><i class="lg due"></i>due month</span><span><i class="lg grace"></i>grace month</span><span><i class="lg P"></i>Planned</span><span><i class="lg C"></i>Confirmed</span><span><i class="lg D"></i>Completed</span><span class="note">Click an empty week to book · click a block to open it</span></div>
+ <div class="tl"><table class="board"><thead>
+ <tr><th class="pc" rowspan="3">${rows.length} pilot${rows.length===1?"":"s"} · ${fleet}</th>${mon.map(m=>`<th colspan="${m.n}" class="mh2">${pd(m.m+"-01").toLocaleDateString("en-GB",{month:"short",year:"numeric"})}</th>`).join("")}</tr>
+ <tr>${ws.map(w=>`<th class="wh${w===cw?" now":""}">${short(w)}</th>`).join("")}</tr>
+ <tr>${ws.map(w=>{const r=freeIn(w,"REC"),c=freeIn(w,"PC");return`<th class="cap" title="Free slots: REC ${r}, PC ${c}"><span class="${r>0?"ok":"full"}">R${Math.max(0,r)}</span><span class="${c>0?"ok":"full"}">P${Math.max(0,c)}</span></th>`}).join("")}</tr></thead>
+ <tbody>${rows.map(x=>`<tr><th class="pc"><button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><small>${esc(x.p.role||"")} · base ${esc(x.p.base||"—")}${x.p.rot?"":" · <span class=\"amb\">no rotation</span>"}</small><small>${[["REC",x.r],["PC",x.c]].map(([k,st])=>st.st==="SCHED"?`${k} ✓`:st.nd?`${k} <span class="${st.st==="OVERDUE"?"red":st.st==="PENDING"?"amb":""}">${ymTxt(st.nd.due).replace(" 20"," ’")}</span>`:"").join(" · ")}</small></th>${ws.map(w=>cell(x,w)).join("")}</tr>`).join("")||`<tr><td colspan="${ws.length+1}" style="padding:20px">No pilots in this filter.</td></tr>`}</tbody></table></div>`;
 }
-function dayGrid(ss,fls){const W=(H1-H0)*sHW,LAB=210,TBC=190;
- const res=[...fls.map(f=>({id:"sim:"+f,lab:`<span class="fl">${f}</span>`,sect:"Simulators"})),...fls.map(f=>({id:"class:"+f,lab:`<span class="cl">Classroom ${f}</span>`,sect:"Classrooms"}))];
- const hrs=Array.from({length:H1-H0},(_,i)=>`<span style="left:${i*sHW}px;width:${sHW}px">${String(H0+i).padStart(2,"0")}:00</span>`).join("");
- let html=`<div class="tl"><div class="tlg" style="grid-template-columns:${LAB}px ${TBC}px ${W}px;--hw:${sHW}px"><div class="tlh lab" style="position:sticky;left:0;z-index:6">${pd(sDate).toLocaleDateString("en-GB",{weekday:"short",day:"2-digit",month:"short",year:"numeric"}).replace(",","")}</div><div class="tlh tbc">Time not set</div><div class="tlh hrs">${hrs}</div>`;
- let sect="";for(const r of res){const list=ss.filter(g=>g.res===r.id);if(r.sect==="Classrooms"&&!list.length)continue;if(r.sect!==sect){sect=r.sect;html+=`<div class="sect">${sect}</div>`}
-  const tm=list.filter(g=>g.st!==null),nt=list.filter(g=>g.st===null);const nl=lanes(tm);const LH=Math.max(116,...tm.map(cardH));const rowH=Math.max(128,nl*(LH+8)+6,nt.reduce((a,g)=>a+cardH(g)+6,12));
-  html+=`<div class="rlab" style="min-height:${rowH}px">${r.lab}<span class="av ${list.length?"busy":""}">${list.length?list.length+" SESSION"+(list.length>1?"S":""):"AVAILABLE"}</span></div><div class="tbccol" style="min-height:${rowH}px">${nt.map(g=>evHTML(g,"position:static;height:auto")).join("")}</div>
-  <div class="track" style="height:${rowH}px">${tm.map(g=>{const l=(Math.max(g.st,H0*60)-H0*60)/60*sHW,w=Math.max(60,(Math.min(g.en,H1*60)-Math.max(g.st,H0*60))/60*sHW-6);return evHTML(g,`left:${l+3}px;width:${w}px;top:${6+g.lane*(LH+8)}px;height:${LH}px`)}).join("")}${sDate===today?(()=>{const t=new Date(),m=t.getHours()*60+t.getMinutes();return m>H0*60&&m<H1*60?`<div class="nowl" style="left:${(m-H0*60)/60*sHW}px"></div>`:""})():""}</div>`}
- return html+`</div></div>`}
-function weekGrid(ss,fls,td){const res=[...fls.map(f=>({id:"sim:"+f,lab:`<span class="fl" style="font-size:20px">${f}</span>`})),...fls.map(f=>({id:"class:"+f,lab:`<span class="cl">Classroom ${f}</span>`}))].filter(r=>r.id.startsWith("sim:")||ss.some(g=>g.res===r.id));
- const q=sQ.toLowerCase();
- let h=`<div class="tl"><div class="wkg" style="grid-template-columns:180px repeat(7,minmax(170px,1fr))"><div class="dh" style="position:sticky;left:0;z-index:6">Week</div>${td.map(d=>`<div class="dh ${d===today?"today":""}">${wd(d)} ${short(d)}</div>`).join("")}`;
- for(const r of res){h+=`<div class="rlab">${r.lab}</div>`+td.map(d=>`<div class="cellw">${ss.filter(g=>g.res===r.id&&g.d===d).map(g=>{const hay=g.items.map(o=>nameOf(o.b)+" "+(o.x.cp||"")+" "+(o.x.pm||"")).join(" ").toLowerCase();return`<button class="chip ${evSt(g)}${q?(hay.includes(q)?" hit":" dim"):""}" data-open="${esc(g.items[0].b.id)}"><b>${esc(g.type)}</b> ${esc(g.items.map(o=>nameOf(o.b)).join(", "))}<small>${g.st!==null?fmtm(g.st)+"–"+fmtm(g.en):"time not set"}${g.items[0].x.cp?" · FI "+esc(g.items[0].x.cp):""}</small></button>`}).join("")}</div>`).join("")}
- return h+`</div></div>`}
-document.addEventListener("click",e=>{if(view!=="sched")return;const t=e.target.closest("[data-sd],[data-sm],[data-hw],[data-newb]");if(!t)return;
- if(t.dataset.sd!==undefined){const v=+t.dataset.sd;sDate=v===0?today:add(sDate,v*(sMode==="day"?1:7))}
- else if(t.dataset.sm)sMode=t.dataset.sm;
- else if(t.dataset.hw){if(t.dataset.hw==="fit"){const el=$("#view .tl");sHW=Math.max(30,Math.floor(((el?el.clientWidth:1200)-410)/(H1-H0)))}else sHW=Math.min(240,Math.max(30,sHW+ +t.dataset.hw))}
- else if(t.dataset.newb){const f=sFleet==="ALL"?fleet:sFleet;fleet=f;openQuick("REC",weekOf(sDate));return}
+function bookCell(pid,w){const p=pById(pid);const r=planState(p,"REC"),c=planState(p,"PC");const wn=ymNum(ymOf(w));
+ const fit=st=>st.nd&&wn>=ymNum(st.nd.due)-1&&wn<=ymNum(st.nd.grace);const sug=st=>st.st!=="SCHED"&&(fit(st)||st.st==="OVERDUE");
+ QK=null;D=null;PB=null;$("#dlgT").textContent=`Book ${p.name}`;
+ $("#dlgB").innerHTML=`<p class="note">Week of ${wd(w)} ${nice(w)}${p.rot?` · ${(()=>{const on=Array.from({length:7},(_,i)=>isOn(p,add(w,i))).filter(Boolean).length;return on===0?"OFF rotation":on===7?"ON rotation":"ON + OFF rotation"})()}`:" · rotation not set"}</p>
+ <div class="wlist">${[["REC","Recurrent",r],["PC","VFR / IFR / PC",c]].map(([k,l,st])=>`<button data-bck="${k}" class="${sug(st)?"best":""}"><span><b>${l}</b><small>${st.st==="SCHED"?"already booked "+esc(span(st.b)):st.nd?`due ${ymTxt(st.nd.due)} · grace ${ymTxt(st.nd.grace)}`:"no base month"}</small></span><span class="wtag"><span class="tag ${freeIn(w,k)>0?"C":"N"}">${freeIn(w,k)>0?freeIn(w,k)+" free":"full – adds slot"}</span>${sug(st)?'<span class="tag P">suggested</span>':""}</span></button>`).join("")}</div>`;
+ $("#dlg").showModal();$("#dlgB").onclick=async e=>{const b=e.target.closest("[data-bck]");if(!b)return;$("#dlgB").onclick=null;$("#dlg").close();await quickBook(pid,b.dataset.bck,w)}}
+document.addEventListener("click",e=>{if(view!=="sched")return;const t=e.target.closest("[data-bs],[data-bspan],[data-bfil],[data-bcell]");if(!t)return;
+ if(t.dataset.bcell){bookCell(t.dataset.bcell,t.dataset.w);return}
+ if(t.dataset.bs!==undefined){const v=+t.dataset.bs;const all=weeks();if(v===0)bStart=add(weekOf(today),-7);else{const i=all.indexOf(bStart);bStart=all[Math.max(0,Math.min(all.length-1,i+v))]}}
+ else if(t.dataset.bspan)bSpan=+t.dataset.bspan;else if(t.dataset.bfil)bFil=t.dataset.bfil;
  sched()});
-document.addEventListener("change",e=>{if(view!=="sched")return;if(e.target.id==="sdate"&&e.target.value){sDate=e.target.value;sched()}if(e.target.id==="sfl"){sFleet=e.target.value;sched()}});
-document.addEventListener("input",e=>{if(view==="sched"&&e.target.id==="sq"){sQ=e.target.value;sched();const n=$("#sq");n.focus();n.setSelectionRange(sQ.length,sQ.length)}});
+document.addEventListener("input",e=>{if(view==="sched"&&e.target.id==="bq"){bQ=e.target.value;sched();const n=$("#bq");n.focus();n.setSelectionRange(bQ.length,bQ.length)}});
 /* ---------- dashboard ---------- */
 let dashK="ALL";
 function candWeeks(p,k){const nd=nextDue(p,k);let lo=nowN,hi=nowN+2;if(nd){lo=Math.max(nowN,ymNum(nd.due)-1);hi=Math.max(ymNum(nd.grace),nowN+1)}
