@@ -75,10 +75,10 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
 .slot.empty{border-style:dashed;color:var(--mute);justify-content:center}
 .slot.res{border-style:dashed}
 .pill{font:600 12px Barlow,sans-serif;padding:2px 8px;border-radius:99px;white-space:nowrap}
-.P{background:var(--amb);color:#1a1200}.C{background:var(--grn);color:#04210f}.N{background:var(--off);color:var(--mute)}
+.P{background:var(--amb);color:#1a1200}.C{background:var(--grn);color:#04210f}.N{background:var(--off);color:var(--mute)}.D{background:#3b82f6;color:#fff}.X{background:var(--red);color:#fff}
 .clash{background:var(--red);color:#fff}
 .dot{width:6px;align-self:stretch;border-radius:3px;background:var(--off)}
-.dot.P{background:var(--amb)}.dot.C{background:var(--grn)}
+.dot.P{background:var(--amb)}.dot.C{background:var(--grn)}.dot.D{background:#3b82f6}
 </style>
 
 <style>
@@ -186,7 +186,26 @@ const fits=(p,days)=>!p.rot||G.rule==="either"||days.every(x=>isOn(p,x.d)===(G.r
 const RULETXT={either:"training may fall in ON or OFF rotation – shown, never flagged",on:"training must fall inside ON rotation",off:"training must fall inside OFF rotation"};
 const span=b=>{const ds=b.days.map(x=>x.d).filter(Boolean).sort();return ds.length?`${short(ds[0])} – ${short(ds[ds.length-1])}`:""};
 const first=b=>b.days.map(x=>x.d).filter(Boolean).sort()[0]||b.week;
-function cover(p,k,fl){fl=fl||fleet;const bs=B.filter(b=>b.pilot===p.id&&b.kind===k&&fleetOf(b)===fl);if(bs.length){const c=bs.find(b=>b.status==="CONFIRMED");const b=c||bs.sort((a,b)=>first(a)<first(b)?-1:1)[0];return{b,st:c?"CONFIRMED":"PLANNED"}}if(k==="REC"&&p.recManual||k==="PC"&&p.pcManual)return{st:"MANUAL"};return null}
+function cover(p,k,fl){fl=fl||fleet;const bs=B.filter(b=>b.pilot===p.id&&b.kind===k&&fleetOf(b)===fl);if(bs.length){const c=bs.filter(b=>b.status==="COMPLETED").sort((a,b)=>first(a)<first(b)?1:-1)[0]||bs.find(b=>b.status==="CONFIRMED");const b=c||bs.sort((a,b)=>first(a)<first(b)?-1:1)[0];return{b,st:c?c.status:"PLANNED"}}if(k==="REC"&&p.recManual||k==="PC"&&p.pcManual)return{st:"MANUAL"};return null}
+const STL={PLANNED:["P","Planned"],CONFIRMED:["C","Confirmed"],COMPLETED:["D","Completed"]};
+const stPill=st=>`<span class="pill ${STL[st]?.[0]||"N"}">${STL[st]?.[1]||st}</span>`;
+/* currency: due month + 1 grace month. REC every 12 months from REC base month; PC 6 months after the last REC/PC */
+const ym=(y,m)=>{y+=Math.floor(m/12);m=((m%12)+12)%12;return{y,m}};
+const ymTxt=o=>o?`${MON[o.m][0]+MON[o.m].slice(1).toLowerCase()} ${o.y}`:"";
+const ymNum=o=>o.y*12+o.m;
+function dueOf(dateStr,bm){const d=pd(dateStr);const y=d.getFullYear(),m=d.getMonth();if(bm<0)return{y,m};let best=null;for(const yy of[y-1,y,y+1]){const c={y:yy,m:bm};if(!best||Math.abs(ymNum(c)-(y*12+m))<Math.abs(ymNum(best)-(y*12+m)))best=c}return best}
+const lastDay=b=>b.days.map(x=>x.d).filter(Boolean).sort().pop()||b.week;
+function currency(p,fl){fl=fl||fleet;const bm=MON.indexOf(p.base);const pm=bm<0?-1:(bm+6)%12;
+ const done=k=>B.filter(b=>b.pilot===p.id&&b.kind===k&&fleetOf(b)===fl&&b.status==="COMPLETED").map(lastDay);
+ const rec=[...done("REC"),...(p.recDone?[p.recDone+"-15"]:[])].map(d=>({d,due:dueOf(d,bm)}));
+ const pcs=[...done("PC"),...(p.pcDone?[p.pcDone+"-15"]:[])].map(d=>({d,due:dueOf(d,pm)}));
+ const lr=rec.sort((a,b)=>ymNum(b.due)-ymNum(a.due))[0];
+ const lc=[...rec,...pcs].sort((a,b)=>ymNum(b.due)-ymNum(a.due))[0];
+ const mk=(last,add)=>{if(!last)return null;const due=ym(last.due.y,last.due.m+add),grace=ym(due.y,due.m+1);const t=pd(today),n=t.getFullYear()*12+t.getMonth();
+  const st=n>ymNum(grace)?"EXPIRED":n===ymNum(grace)?"GRACE":n===ymNum(due)?"DUE":ymNum(due)-n<=2?"SOON":"VALID";return{last:last.d,due,grace,st}};
+ return{REC:mk(lr,12),PC:mk(lc,6)}}
+const CST={VALID:["C","Valid"],SOON:["P","Due soon"],DUE:["P","Due this month"],GRACE:["P","In grace month"],EXPIRED:["X","Expired"]};
+const curCell=c=>c?`<span class="pill ${CST[c.st][0]}">${CST[c.st][1]}</span><small>due ${ymTxt(c.due)} · grace/expiry ${ymTxt(c.grace)}</small>`:'<span class="note">no completed record</span>';
 const nameOf=b=>b.pilot?(pById(b.pilot)?.name||"Unknown pilot"):(b.pilotName||"");
 function setStatus(t){$("#status").textContent=t}
 
@@ -211,10 +230,10 @@ const newId=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6
 const TABS=[["planner","Planner"],["crew","Crew"],["pilot","Pilot profile"],["rotation","Rotation"],["windows","Plan windows"],["settings","Settings"]];
 function kpis(){
  const FPp=FP(),FBb=FB();const rec=FPp.filter(p=>cover(p,"REC")).length,pc=FPp.filter(p=>cover(p,"PC")).length;
- const pl=FBb.filter(b=>b.pilot&&b.status==="PLANNED").length,cf=FBb.filter(b=>b.pilot&&b.status==="CONFIRMED").length;
+ const pl=FBb.filter(b=>b.pilot&&b.status==="PLANNED").length,cf=FBb.filter(b=>b.pilot&&b.status==="CONFIRMED").length,dn=FBb.filter(b=>b.pilot&&b.status==="COMPLETED").length;
  const cl=FBb.filter(b=>offDays(b)>0).length;
  $("#fleets").innerHTML=FLEETS.map(f=>`<button data-fleet="${f}" aria-pressed="${f===fleet}">${f}</button>`).join("");
- $("#kpis").innerHTML=[[`${rec}/${FPp.length}`,"REC covered"],[`${pc}/${FPp.length}`,"PC covered"],[pl,"Planned"],[cf,"Confirmed"],[cl,"Rotation clashes"]].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><small>${l}</small></div>`).join("");
+ $("#kpis").innerHTML=[[`${rec}/${FPp.length}`,"REC covered"],[`${pc}/${FPp.length}`,"PC covered"],[pl,"Planned"],[cf,"Confirmed"],[dn,"Completed"],[cl,"Rotation clashes"]].map(([v,l])=>`<div class="kpi"><b>${esc(v)}</b><small>${l}</small></div>`).join("");
 }
 function render(){
  kpis();
@@ -249,10 +268,10 @@ function weekCard(w){
  <div class="lanes">${lane("REC","Recurrent",+FL().capRec)}${lane("PC","VFR / IFR / PC",+FL().capPc)}${other.length?`<div class="lane"><h3>Other</h3>${other.map(slotBtn).join("")}</div>`:""}</div></article>`;
 }
 function slotBtn(b){
- const nm=nameOf(b);const od=offDays(b);const st=b.status==="CONFIRMED"?"C":b.status==="PLANNED"?"P":"N";
+ const nm=nameOf(b);const od=offDays(b);const st=STL[b.status]?.[0]||"N";
  if(!nm)return `<button class="slot res" data-id="${esc(b.id)}"><span class="dot"></span><span class="nm">Reserved – no pilot<small>${esc(span(b))}${b.label&&b.kind==="OTHER"?" · "+esc(b.label):""}</small></span><span class="pill N">open</span></button>`;
  const p=pById(b.pilot);
- return `<button class="slot" data-id="${esc(b.id)}"><span class="dot ${st}"></span><span class="nm">${esc(nm)}<small>${esc(p?`${p.role} · base ${p.base}`:"not on crew list")} · ${esc(span(b))}${b.kind==="OTHER"?" · "+esc(b.label):""}</small></span>${rotTag(b)}<span class="pill ${st}">${st==="C"?"Confirmed":st==="P"?"Planned":"—"}</span></button>`;
+ return `<button class="slot" data-id="${esc(b.id)}"><span class="dot ${st}"></span><span class="nm">${esc(nm)}<small>${esc(p?`${p.role} · base ${p.base}`:"not on crew list")} · ${esc(span(b))}${b.kind==="OTHER"?" · "+esc(b.label):""}</small></span>${rotTag(b)}<span class="pill ${st}">${STL[b.status]?.[1]||"—"}</span></button>`;
 }
 $("#view").addEventListener("click",e=>{
  const m=e.target.closest("[data-m]");if(m){const ms=[...new Set(weeks().map(w=>w.slice(0,7)))];month=ms[ms.indexOf(month)+ +m.dataset.m];planner();return}
@@ -284,7 +303,7 @@ function drawDlg(q){
  <div class="row"><strong>Pilot:</strong> ${p?`${esc(p.name)} <span class="note">${esc(p.role)} · base ${esc(p.base)} · EPN ${esc(p.epn)}</span>`:D.pilotName?esc(D.pilotName)+' <span class="note">(not on crew list)</span>':'<span class="note">none – reserved slot</span>'} ${rotTag(D)}</div>
  <input id="pq" placeholder="Search pilot to assign or change…" value="${esc(q)}" aria-label="Search pilot">
  <div class="picks">${sug.map(x=>`<button data-pick="${esc(x.p.id)}" class="${x.score>=6?"sug":""}">${esc(x.p.name)}<small>${esc(x.p.role)} · ${esc(x.p.base||"no base")} · ${esc(x.why.join(", ")||"—")}</small></button>`).join("")}</div>
- <div class="row"><strong>Status:</strong><div class="chips">${["PLANNED","CONFIRMED"].map(s=>`<button data-st="${s}" aria-pressed="${D.status===s}">${s==="PLANNED"?"Planned (amber)":"Confirmed (green)"}</button>`).join("")}</div>${D.pilot?`<button data-clear="1">Remove pilot (keep slot)</button>`:""}</div>
+ <div class="row"><strong>Status:</strong><div class="chips">${["PLANNED","CONFIRMED","COMPLETED"].map(s=>`<button data-st="${s}" aria-pressed="${D.status===s}">${{PLANNED:"Planned (amber)",CONFIRMED:"Confirmed (green)",COMPLETED:"Completed (blue)"}[s]}</button>`).join("")}</div>${D.pilot?`<button data-clear="1">Remove pilot (keep slot)</button>`:""}</div>
  <div class="scroll"><table class="days"><thead><tr><th>Training</th><th>Date</th><th>On</th><th>Off</th><th>CP/TCI/TCE</th><th>PM</th></tr></thead><tbody>
  ${D.days.map((x,i)=>`<tr><td><input data-i="${i}" data-k="t" value="${esc(x.t)}" aria-label="Training"></td><td><input type="date" data-i="${i}" data-k="d" value="${esc(x.d)}" aria-label="Date"></td><td><input data-i="${i}" data-k="on" value="${esc(x.on)}" inputmode="numeric" aria-label="Slot on"></td><td><input data-i="${i}" data-k="off" value="${esc(x.off)}" inputmode="numeric" aria-label="Slot off"></td><td><input data-i="${i}" data-k="cp" value="${esc(x.cp)}" aria-label="Instructor"></td><td><input data-i="${i}" data-k="pm" value="${esc(x.pm)}" aria-label="PM"></td></tr>`).join("")}
  </tbody></table></div>
@@ -320,14 +339,14 @@ function shareBox(el,p,bs){
 /* ---------- crew ---------- */
 function crew(){
  const rows=FP().filter(p=>{const q=crewQ.toLowerCase();if(q&&!(`${p.name} ${p.epn}`.toLowerCase().includes(q)))return false;
-  if(crewFilter==="rec")return !cover(p,"REC");if(crewFilter==="pc")return !cover(p,"PC");if(crewFilter==="clash")return FB().some(b=>b.pilot===p.id&&offDays(b)>0);if(crewFilter==="norot")return !p.rot;return true});
- const cell=(p,k)=>{const c=cover(p,k);if(!c)return`<span class="pill N">not planned</span>`;if(c.st==="MANUAL")return`<span class="pill N">manual tick</span>`;return`<span class="pill ${c.st==="CONFIRMED"?"C":"P"}">${c.st==="CONFIRMED"?"Confirmed":"Planned"}</span><small>${esc(span(c.b))}</small>`};
+  if(crewFilter==="rec")return !cover(p,"REC");if(crewFilter==="pc")return !cover(p,"PC");if(crewFilter==="clash")return FB().some(b=>b.pilot===p.id&&offDays(b)>0);if(crewFilter==="norot")return !p.rot;if(crewFilter==="due"){const c=currency(p);return["DUE","GRACE","EXPIRED"].some(s=>c.REC?.st===s||c.PC?.st===s)}return true});
+ const cell=(p,k)=>{const c=cover(p,k);if(!c)return`<span class="pill N">not planned</span>`;if(c.st==="MANUAL")return`<span class="pill N">manual tick</span>`;return`${stPill(c.st)}<small>${esc(span(c.b))}</small>`};
  
  $("#view").innerHTML=`<div class="bar"><input id="cq" placeholder="Search name or EPN" value="${esc(crewQ)}" aria-label="Search crew">
- <div class="chips">${[["all","All"],["rec","REC not planned"],["pc","PC not planned"],["clash","Breaks rotation rule"],["norot","No rotation date"]].map(([k,l])=>`<button data-cf="${k}" aria-pressed="${crewFilter===k}">${l}</button>`).join("")}</div>
+ <div class="chips">${[["all","All"],["rec","REC not planned"],["pc","PC not planned"],["clash","Breaks rotation rule"],["norot","No rotation date"],["due","Due / grace / expired"]].map(([k,l])=>`<button data-cf="${k}" aria-pressed="${crewFilter===k}">${l}</button>`).join("")}</div>
  <button data-addp="1">+ Add pilot</button><span class="note">${rows.length} of ${FP().length} ${fleet} pilots</span></div>
- <div class="tbl scroll"><table><thead><tr><th>Pilot</th><th>Base</th><th>REC</th><th>PC</th><th>Rotation</th><th>ON period</th><th></th></tr></thead><tbody>
- ${rows.map(p=>`<tr><td><button class="lnk" data-pilot="${esc(p.id)}">${esc(p.name)}</button><div class="note">${esc(p.role)} · EPN ${esc(p.epn)}</div></td><td>${esc(p.base)}</td><td class="cell">${cell(p,"REC")}</td><td class="cell">${cell(p,"PC")}</td>
+ <div class="tbl scroll"><table><thead><tr><th>Pilot</th><th>Base</th><th>REC</th><th>PC</th><th>REC validity</th><th>PC validity</th><th>Rotation</th><th>ON period</th><th></th></tr></thead><tbody>
+ ${rows.map(p=>`<tr><td><button class="lnk" data-pilot="${esc(p.id)}">${esc(p.name)}</button><div class="note">${esc(p.role)} · EPN ${esc(p.epn)}</div></td><td>${esc(p.base)}</td><td class="cell">${cell(p,"REC")}</td><td class="cell">${cell(p,"PC")}</td><td class="cell">${curCell(currency(p).REC)}</td><td class="cell">${curCell(currency(p).PC)}</td>
  <td>${p.rot?`${onD(p)}/${offD(p)} from ${esc(short(p.rot))}`:'<span class="pill N">not set</span>'}</td><td>${esc(nextOn(p))}</td><td><button data-pilot="${esc(p.id)}">Profile</button></td></tr>`).join("")}
  </tbody></table></div><div id="pdetail"></div>`;
 }
@@ -366,7 +385,7 @@ function profile(){
  const bs=B.filter(b=>b.pilot===p.id).sort((a,b)=>first(a)<first(b)?-1:1);
  const periods=[];if(p.rot){const on=onD(p),c=on+offD(p);const n=Math.round((pd(today)-pd(p.rot))/DAY);const s0=add(p.rot,Math.floor(n/c)*c);for(let i=0;i<5;i++){const st=add(s0,i*c);periods.push([st,add(st,on-1),add(st,on),add(st,c-1)])}}
  const strip=[];if(p.rot){const w0=weekOf(today);for(let i=-2;i<50;i++){const w=add(w0,i*7);const b=bs.find(b=>b.days.some(x=>x.d&&x.d>=w&&x.d<add(w,7)));const on=isOn(p,add(w,3));strip.push(`<td class="${b?("g-"+(b.kind==="PC"?"PC":"REC"))+(offDays(b)>0?" g-x":""):on?"g-on":"g-off"}" title="${esc(short(w))}">${b?(b.kind==="REC"?"R":b.kind==="PC"?"P":"T"):""}</td>`)}}
- const cv=(fl,k)=>{const c=cover(p,k,fl);return !c?'<span class="pill N">not planned</span>':c.st==="MANUAL"?'<span class="pill N">manual tick</span>':`<span class="pill ${c.st==="CONFIRMED"?"C":"P"}">${c.st==="CONFIRMED"?"Confirmed":"Planned"}</span> <span class="note">${esc(span(c.b))}</span>`};
+ const cv=(fl,k)=>{const c=cover(p,k,fl);return !c?'<span class="pill N">not planned</span>':c.st==="MANUAL"?'<span class="pill N">manual tick</span>':`${stPill(c.st)} <span class="note">${esc(span(c.b))}</span>`};
  $("#view").innerHTML=`<div class="bar"><select id="psel" aria-label="Choose pilot">${list.map(x=>`<option value="${esc(x.id)}" ${x.id===p.id?"selected":""}>${esc(x.name)} – ${esc(fleetsOf(x).join("/"))}</option>`).join("")}</select><span class="note">All pilots of all fleets</span></div>
  <div class="sec"><h2 style="margin:0;font-size:34px">${esc(p.name)}</h2><p class="note" style="margin:2px 0 12px">${esc(p.role)} · EPN ${esc(p.epn)} · base month ${esc(p.base||"—")} · ${esc(p.nat||"")} · ${esc(fleetsOf(p).join(" / "))}</p>
  <div class="f"><label>Name<input data-pf="name" value="${esc(p.name)}"></label><label>EPN<input data-pf="epn" value="${esc(p.epn)}"></label>
@@ -380,7 +399,9 @@ function profile(){
  ${p.rot?`<p><b>${esc(nextOn(p))}</b> · pattern ${onD(p)} ON / ${offD(p)} OFF</p>
  <div class="scroll"><table class="grid"><tbody><tr>${strip.join("")}</tr></tbody></table></div><p class="note">Next 50 weeks: green ON · grey OFF · R recurrent · P PC · red = breaks the rotation rule (Settings).</p>
  <div class="scroll"><table><thead><tr><th>ON from</th><th>ON until</th><th>OFF from</th><th>OFF until</th></tr></thead><tbody>${periods.map(r=>`<tr>${r.map(d=>`<td>${nice(d)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:'<p class="note">Enter the first day of any ON rotation – the cycle repeats from it and every booking is checked against it.</p>'}</div>
- <div class="sec"><h3>Training</h3><div class="scroll"><table><thead><tr><th>Fleet</th><th>REC</th><th>PC</th></tr></thead><tbody>${fleetsOf(p).map(f=>`<tr><td><b>${f}</b></td><td>${cv(f,"REC")}</td><td>${cv(f,"PC")}</td></tr>`).join("")}</tbody></table></div>
+ <div class="sec"><h3>Training</h3><div class="scroll"><table><thead><tr><th>Fleet</th><th>REC</th><th>PC</th><th>REC validity</th><th>PC validity</th></tr></thead><tbody>${fleetsOf(p).map(f=>{const c=currency(p,f);return`<tr><td><b>${f}</b></td><td>${cv(f,"REC")}</td><td>${cv(f,"PC")}</td><td class="cell">${curCell(c.REC)}</td><td class="cell">${curCell(c.PC)}</td></tr>`}).join("")}</tbody></table></div>
+ <div class="f" style="margin-top:10px"><label>Last REC completed outside planner (month)<input type="month" data-pf="recDone" value="${esc(p.recDone||"")}"></label><label>Last PC completed outside planner (month)<input type="month" data-pf="pcDone" value="${esc(p.pcDone||"")}"></label></div>
+ <p class="note">Mark a slot <b>Completed</b> when the pilot finishes. REC is due every 12 months in the base month (${esc(p.base||"—")}); PC is due 6 months after the last REC/PC. Each has one grace month – the end of the grace month is the expiry.</p>
  <div style="margin-top:10px">${bs.length?bs.map(b=>slotBtn(b).replace('<span class="nm">',`<span class="nm"><small style="display:inline;color:var(--acc)">${fleetOf(b)} ${b.kind==="OTHER"?esc(b.label):b.kind}</small> `)).join(""):'<p>No training booked yet.</p>'}</div><div id="share"></div></div>
  <div class="sec"><h3>Remove pilot</h3><p class="note">For crew who have left. Their booked slots stay in the planner as open slots, so you can give them to someone else.</p><button class="danger" data-rmp="${esc(p.id)}">Remove ${esc(p.name)}</button></div>`;
  if(bs.length)shareBox($("#share"),p,bs.filter(b=>b.status));
@@ -420,7 +441,7 @@ function windows(){
   const chips=cand.map(w=>{const days=seqDays(winKind,w);const n=p.rot?days.filter(x=>isOn(p,x.d)).length:null;const lab=n===null?"no rotation":n===days.length?"ON":n===0?"OFF":"ON+OFF";
    const f=free(w,winKind);const bad=p.rot&&G.rule!=="either"&&!fits(p,days);
    return `<button class="wchip ${n===null?"":n===days.length?"w-on":n===0?"w-off":"w-mix"}${f<=0?" w-full":""}${bad?" w-bad":""}" data-wp="${esc(p.id)}" data-ww="${w}" ${f<=0?'title="week full – opening anyway adds an extra slot"':""}><b>${short(w)}</b><small>${lab} · ${f>0?f+" free":"full"}</small></button>`}).join("");
-  return `<tr><td><button class="lnk" data-pilot="${esc(p.id)}">${esc(p.name)}</button><div class="note">${esc(p.role)} · base ${esc(p.base||"—")} · ${p.rot?`${onD(p)}/${offD(p)} · ${esc(nextOn(p))}`:"rotation not set"}</div>${c?`<div class="note">${c.st==="MANUAL"?"manual tick":(c.st==="CONFIRMED"?"Confirmed ":"Planned ")+esc(span(c.b))}</div>`:""}</td>
+  return `<tr><td><button class="lnk" data-pilot="${esc(p.id)}">${esc(p.name)}</button><div class="note">${esc(p.role)} · base ${esc(p.base||"—")} · ${p.rot?`${onD(p)}/${offD(p)} · ${esc(nextOn(p))}`:"rotation not set"}</div>${c?`<div class="note">${c.st==="MANUAL"?"manual tick":(STL[c.st]?.[1]||"")+" "+esc(span(c.b))}</div>`:""}</td>
   <td>${tm.map(m=>MON[m]).join(" · ")||"no base month"}</td><td><div class="wrow">${chips||'<span class="note">no weeks left in the target months this plan year</span>'}</div></td></tr>`};
  $("#view").innerHTML=`<div class="bar"><div class="chips">${[["REC","Recurrent (REC)"],["PC","VFR / IFR / PC"]].map(([k,l])=>`<button data-wk="${k}" aria-pressed="${winKind===k}">${l}</button>`).join("")}</div>
  <label class="note"><input type="checkbox" id="winall" ${winAll?"checked":""}> include pilots already planned</label>
@@ -448,7 +469,7 @@ function propose(){
  const targets=(p,k)=>{const b=MON.indexOf(p.base);if(b<0)return[];return(k==="REC"?[0,-1]:[6,5,7]).map(o=>(b+o+12)%12)};
  const place=(p,k,moving)=>{for(const m of targets(p,k)){const cand=ws.filter(w=>pd(w).getMonth()===m).filter(w=>{const days=seqDays(k,w);return fits(p,days)}).filter(w=>capLeft(w,k,moving?new Set([moving.id]):new Set())>0);
   if(cand.length){cand.sort((a,b)=>FB().filter(x=>x.week===a&&x.kind===k).length-FB().filter(x=>x.week===b&&x.kind===k).length||(a<b?-1:1));return cand[0]}}return null};
- for(const b of FB().filter(b=>b.pilot&&b.status!=="CONFIRMED"&&offDays(b)>0&&b.kind!=="OTHER")){const p=pById(b.pilot);const w=place(p,b.kind,b);proposals.push({p,k:b.kind,w,move:b,why:w?`move – ${offDays(b)} day(s) break the rotation rule`:`clash, no fitting week free in target months`})}
+ for(const b of FB().filter(b=>b.pilot&&b.status!=="CONFIRMED"&&b.status!=="COMPLETED"&&offDays(b)>0&&b.kind!=="OTHER")){const p=pById(b.pilot);const w=place(p,b.kind,b);proposals.push({p,k:b.kind,w,move:b,why:w?`move – ${offDays(b)} day(s) break the rotation rule`:`clash, no fitting week free in target months`})}
  for(const k of["REC","PC"])for(const p of FP()){if(cover(p,k))continue;const w=place(p,k,null);proposals.push({p,k,w,why:w?"not planned yet":"no free slot in target months"})}
  const ok=proposals.filter(x=>x.w);
  $("#prop").innerHTML=`<div class="sec"><h3>${ok.length} change(s) ready · ${proposals.length-ok.length} need your decision</h3>
