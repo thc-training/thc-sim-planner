@@ -289,6 +289,9 @@ table.due td:nth-child(1){width:32%}table.due td:nth-child(2){width:14%}table.du
 .sbadge{display:inline-block;border-radius:99px;padding:2px 10px;font:700 12px Inter;white-space:nowrap}
 .sbadge.C{background:#22c55e22;color:#4ade80;border:1px solid #22c55e66}.sbadge.P{background:#f5a52422;color:#fbbf24;border:1px solid #f5a52466}.sbadge.X{background:#f0525a1f;color:#ff8a8f;border:1px solid #f0525a66}
 .kc.sel{outline:2px solid var(--acc)}
+.rmslot{min-height:34px;padding:4px 12px;background:none;border:1px dashed var(--line);color:var(--mute);margin-left:6px}.rmslot:hover{border-color:#f0525a;color:#ff8a8f}
+.rsopt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}.rsopt span{display:grid;gap:6px;flex:1}.rsopt small{color:var(--mute)}.rsopt input[type=radio]{margin-top:3px}
+tr.cutrow td{padding:6px 10px;background:repeating-linear-gradient(135deg,transparent 0 8px,#ffffff06 8px 16px)}
 .dsel{width:18px;height:18px;min-height:0!important;padding:0!important;vertical-align:-4px;margin:0 8px 0 0;accent-color:var(--acc)}
 </style>
 <div id="toast" role="status" hidden></div>
@@ -416,7 +419,24 @@ const psCell=s=>`<span class="pill ${PS[s.st][0]}">${PS[s.st][1]}</span><small>$
 function stats(){const ps=FP();const st={SCHED:0,PENDING:0,OVERDUE:0,LATER:0,NOBASE:0};for(const p of ps)for(const k of["REC","PC"])st[planState(p,k).st]++;
  const fb=FB().filter(booked_);const up=fb.filter(b=>isOpenSt(b)&&lastDay(b)>=today);
  return{crew:ps.length,...st,planned:up.filter(b=>b.status==="PLANNED").length,confirmed:up.filter(b=>b.status==="CONFIRMED").length,upcoming:up.length,completed:fb.filter(b=>b.status==="COMPLETED").length}}
-function freeIn(w,k){const list=FB().filter(b=>b.week===w&&b.kind===k);return Math.max(k==="REC"?+FL().capRec:+FL().capPc,list.length)-list.filter(booked_).length}
+const rmOf=(w,k)=>((FL().wkCut||{})[w]||{})[k]||[];
+const capOf=(w,k)=>Math.max(0,(k==="REC"?+FL().capRec:+FL().capPc)-rmOf(w,k).length);
+function freeIn(w,k){const list=FB().filter(b=>b.week===w&&b.kind===k);return Math.max(capOf(w,k),list.length)-list.filter(booked_).length}
+async function saveCut(w,k,arr){const cut={...(FL().wkCut||{})};cut[w]={...(cut[w]||{}),[k]:arr};if(!arr.length)delete cut[w][k];if(!Object.keys(cut[w]).length)delete cut[w];try{await db.doc("settings/"+fleet).set({...(FS[fleet]||{}),wkCut:cut})}catch(e){toast("Couldn't save – try again.")}}
+function openRmSlot(k,w,slotId){QK=null;D=null;PB=null;const clients=[...new Set(Object.values(FL().wkCut||{}).flatMap(x=>Object.values(x).flat()).map(x=>x.client).filter(Boolean))];
+ $("#dlgT").textContent=`Remove slot · ${k==="REC"?"Recurrent":"VFR / IFR / PC"} · week of ${nice(w)}`;
+ $("#dlgB").innerHTML=`<p class="note">The slot is taken out of this week for THC crew. You can restore it any time from the same week.</p>
+ <div class="wlist"><label class="rsopt"><input type="radio" name="rsw" value="client" checked> <span><b>Given to a client</b><input id="rscl" list="rsclients" placeholder="Client name, e.g. GSAC" value="${esc(clients[0]||"")}"><datalist id="rsclients">${clients.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></span></label>
+ <label class="rsopt"><input type="radio" name="rsw" value="na"> <span><b>Not available</b><small>maintenance, no instructor, etc.</small></span></label></div>
+ <div class="row" style="margin-top:12px"><button class="danger" id="rsok">Remove slot</button><button id="rsno">Cancel</button></div>`;
+ $("#dlg").showModal();$("#rsno").onclick=()=>$("#dlg").close();
+ $("#rsok").onclick=async()=>{const why=document.querySelector("input[name=rsw]:checked").value;const cl=$("#rscl").value.trim();const rec=why==="client"?{why:"client",client:cl||"Client"}:{why:"na"};
+  $("#rsok").disabled=true;const list=FB().filter(b=>b.week===w&&b.kind===k);const before=rmOf(w,k);let delB=null;
+  if(slotId){delB=B.find(b=>b.id===slotId);await delBooking(slotId)}
+  if(!slotId||list.length<=capOf(w,k))await saveCut(w,k,[...before,rec]);
+  $("#dlg").close();toast(`Slot removed${rec.client?" · given to <b>"+esc(rec.client)+"</b>":""}`,async()=>{await saveCut(w,k,before);if(delB)await saveBooking(delB)})}}
+document.addEventListener("click",async e=>{const r=e.target.closest("[data-rmslot]");if(r){openRmSlot(r.dataset.rmslot,r.dataset.w,r.dataset.slot||null);return}
+ const x=e.target.closest("[data-restslot]");if(x){const k=x.dataset.restslot,w=x.dataset.w;const a=rmOf(w,k);await saveCut(w,k,a.slice(0,-1));toast("Slot restored")}});
 function kpis(){
  $("#fleets").innerHTML=FLEETS.map(f=>`<button data-fleet="${f}" aria-pressed="${f===fleet}">${f}</button>`).join("");
  $("#kpis").innerHTML="";
@@ -666,15 +686,15 @@ let slotsScrolled=false;
 function weekTable(w){
  const bs=FB().filter(b=>b.week===w);const F=FL();const [wn,wy]=isoWeek(w);
  const seq=F.recSeq.map(([t,o])=>{const d=add(w,o);return`<span><b>${wd(d)} ${short(d)}</b> ${esc(t.replace("RECURRENT TRAINING - ","").replace("TRAVEL DATE","Travel").replace("COURSE","Course"))}</span>`}).join("");
- const row=(b,i,k)=>{if(!b||!booked_(b))return`<tr class="erow"><td class="n">${i}</td><td colspan="4"><button class="bk" data-qk="${k}" data-qw="${w}"${b?` data-qslot="${esc(b.id)}"`:""}>＋ Book pilot</button></td></tr>`;
+ const row=(b,i,k)=>{if(!b||!booked_(b))return`<tr class="erow"><td class="n">${i}</td><td colspan="4"><button class="bk" data-qk="${k}" data-qw="${w}"${b?` data-qslot="${esc(b.id)}"`:""}>＋ Book pilot</button>${k!=="OTHER"?` <button class="rmslot" data-rmslot="${k}" data-w="${w}"${b?` data-slot="${esc(b.id)}"`:""} title="Remove this slot (given to a client / not available)">✕ Remove slot</button>`:""}</td></tr>`;
   const p=pById(b.pilot);const r=p&&p.rot?rotCount(b):null;
   return`<tr class="click" data-open="${esc(b.id)}"><td class="n">${i}</td><td><b>${esc(nameOf(b))}</b><small>${p?`${esc(p.role)} · base ${esc(p.base)}`:"not on crew list"}${r&&(r.on+r.off)?` · ${r.off===0?"ON":r.on===0?"OFF":"ON+OFF"} rotation`:""}</small></td><td>${esc(kindName(b))}</td><td>${esc(dspan(b))}</td><td class="r">${stPill(b.status)}</td></tr>`};
- const past=add(w,8)<today;const block=(k,title,cap)=>{if(past)cap=0;const list=bs.filter(b=>b.kind===k).sort((a,b)=>(booked_(a)?0:1)-(booked_(b)?0:1)||nameOf(a).localeCompare(nameOf(b)));const n=Math.max(cap,list.length);const rows=[];for(let i=0;i<n;i++)rows.push(row(list[i],i+1,k));
-  return`<tr class="grp"><td colspan="5">${title} <span class="note">${list.filter(booked_).length}/${n} booked</span> ${past?"":`<button class="addslot" data-addslot="${k}" data-w="${w}">＋ extra slot</button>`}</td></tr>${rows.join("")||`<tr><td></td><td colspan="4" class="note">none</td></tr>`}`};
+ const past=add(w,8)<today;const block=(k,title,cap)=>{if(past)cap=0;const cut=rmOf(w,k);const list=bs.filter(b=>b.kind===k).sort((a,b)=>(booked_(a)?0:1)-(booked_(b)?0:1)||nameOf(a).localeCompare(nameOf(b)));const n=Math.max(cap,list.length);const rows=[];for(let i=0;i<n;i++)rows.push(row(list[i],i+1,k));
+  return`<tr class="grp"><td colspan="5">${title} <span class="note">${list.filter(booked_).length}/${n} booked</span> ${past?"":`<button class="addslot" data-addslot="${k}" data-w="${w}">＋ extra slot</button>`}</td></tr>${rows.join("")||`<tr><td></td><td colspan="4" class="note">none</td></tr>`}${cut.length?`<tr class="cutrow"><td></td><td colspan="4"><span class="note">${cut.length} slot${cut.length>1?"s":""} removed: ${Object.entries(cut.reduce((a,x)=>{const l=x.client?"Client "+x.client:"Not available";a[l]=(a[l]||0)+1;return a},{})).map(([l,n])=>esc(l)+(n>1?" ×"+n:"")).join(" · ")}</span> <button class="addslot" data-restslot="${k}" data-w="${w}">Restore one</button></td></tr>`:""}`};
  const other=bs.filter(b=>b.kind==="OTHER");
  return`<article class="xw" id="w${w}"><div class="xwh"><b>WEEK ${wn} (${wy})</b><span>${fleet} · ground ${wd(w)} ${nice(w)}</span></div><div class="seq">${seq}</div>
  <div class="scroll"><table class="xl"><tbody>
- ${block("REC","RECURRENT",+F.capRec)}${block("PC","VFR / IFR / PC",+F.capPc)}${other.length?`<tr class="grp"><td colspan="5">OTHER</td></tr>${other.map((b,i)=>row(b,i+1,"OTHER")).join("")}`:""}
+ ${block("REC","RECURRENT",capOf(w,"REC"))}${block("PC","VFR / IFR / PC",capOf(w,"PC"))}${other.length?`<tr class="grp"><td colspan="5">OTHER</td></tr>${other.map((b,i)=>row(b,i+1,"OTHER")).join("")}`:""}
  </tbody></table></div></article>`;
 }
 function slotBtn(b){
