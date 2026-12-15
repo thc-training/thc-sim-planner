@@ -292,6 +292,7 @@ table.due td:nth-child(1){width:32%}table.due td:nth-child(2){width:14%}table.du
 .rmslot{min-height:34px;padding:4px 12px;background:none;border:1px dashed var(--line);color:var(--mute);margin-left:6px}.rmslot:hover{border-color:#f0525a;color:#ff8a8f}
 .rsopt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}.rsopt span{display:grid;gap:6px;flex:1}.rsopt small{color:var(--mute)}.rsopt input[type=radio]{margin-top:3px}
 tr.cutrow td{padding:6px 10px;background:repeating-linear-gradient(135deg,transparent 0 8px,#ffffff06 8px 16px)}
+.nvtag{display:inline-block;font:800 10px Inter;letter-spacing:.08em;background:#7c3aed33;color:#c4b5fd;border:1px solid #7c3aed88;border-radius:4px;padding:0 5px;margin-right:4px;vertical-align:1px}
 .dsel{width:18px;height:18px;min-height:0!important;padding:0!important;vertical-align:-4px;margin:0 8px 0 0;accent-color:var(--acc)}
 </style>
 <style>
@@ -536,6 +537,32 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-cyc]");if(
 });
 
 
+
+/* ---------- NVIS (AW139, listed pilots only) ---------- */
+const NVL={NVR:"NVIS Recurrent",NVE:"NVIS Emergency (1 h sim)"};
+const ymd=d=>ymNum(ymOf(d));const eom=n=>{const a=ym(0,n);return fd(new Date(a.y,a.m+1,0))};
+function nvisInfo(p){const n=p.nvis;if(!n||!n.req)return null;
+ let rec=n.recExp?{exp:n.recExp,done:n.recDone||""}:null;let ep=n.epExp?{exp:n.epExp,base:n.epBase}:null;let pending=n.pending||"";
+ const since=[n.recDone||"",n.epIssue||""].sort().pop()||"0000";
+ const bs=B.filter(b=>b.pilot===p.id&&b.status==="COMPLETED"&&["NVIS REC","NVIS NP","NVIS EP"].includes(b.label)).map(b=>({l:b.label,d:b.doneTo||lastDay(b)})).filter(x=>x.d>since).sort((a,b)=>a.d<b.d?-1:1);
+ for(const x of bs){const c=ymd(x.d);
+  if(x.l==="NVIS EP"){if(ep)ep=null;else if(!rec)rec={exp:eom(c+13),done:x.d};continue}
+  let nb;if(rec){const due=ymd(rec.exp)-1;nb=c<=ymd(rec.exp)?due+12:c+12}else nb=c+12;
+  rec={exp:eom(nb+1),done:x.d};pending="";ep=x.l==="NVIS NP"?{exp:eom(c+6),base:MON[(c+5)%12]}:null}
+ const up=lab=>B.filter(b=>b.pilot===p.id&&isOpenSt(b)&&lastDay(b)>=today&&lab.includes(b.label)).sort((a,b)=>first(a)<first(b)?-1:1)[0];
+ const st=(nd,b)=>{if(b)return{st:"SCHED",b,nd};return{st:nowN>ymNum(nd.grace)?"OVERDUE":ymNum(nd.due)-nowN<=HOR()?"PENDING":"LATER",nd}};
+ const out={pending,note:n.note||"",rec,ep};
+ if(pending)return out;
+ if(ep){const g=ymd(ep.exp);const bi=MON.indexOf(ep.base);const due=bi<0?g-1:g-(((g%12)-bi+12)%12);
+  if(nowN>g){const nd={due:ym(0,nowN),grace:ym(0,nowN)};out.NVR={...st(nd,up(["NVIS REC","NVIS NP"])),expiredEP:true}}
+  else out.NVE=st({due:ym(0,due),grace:ym(0,g)},up(["NVIS EP"]))}
+ if(rec&&!out.NVR){const g=ymd(rec.exp);out.NVR=st({due:ym(0,g-1),grace:ym(0,g)},up(["NVIS REC","NVIS NP"]))}
+ return out}
+function nvisCell(p){const v=nvisInfo(p);if(!v)return'<span class="note">—</span>';if(v.pending)return`<span class="amb">Initial – pending flight/check</span><small>${esc(v.pending)}</small>`;
+ const parts=[];if(v.NVE){const s=v.NVE;parts.push(s.st==="SCHED"?`<span class="dot2 ${STL[s.b.status][0]}"></span>EP ${STL[s.b.status][1]} ${esc(short(first(s.b)))}`:`<span class="${s.st==="OVERDUE"?"red":"amb"}">EP due by ${ymTxt(s.nd.grace)}</span>`)}
+ if(v.NVR){const s=v.NVR;parts.push(s.st==="SCHED"?`<span class="dot2 ${STL[s.b.status][0]}"></span>REC ${STL[s.b.status][1]} ${esc(short(first(s.b)))}`:s.expiredEP?'<span class="red">EP missed – full recurrent required</span>':s.st==="PENDING"||s.st==="OVERDUE"?`<span class="${s.st==="OVERDUE"?"red":"amb"}">Book by ${ymTxt(s.nd.grace)}</span>`:`<span class="note">Next due ${ymTxt(s.nd.due)}</span>`)}
+ return parts.join("<br>")||'<span class="note">—</span>'}
+async function quickBookNV(pid,k,w){const p=pById(pid);const lab=k==="NVE"?"NVIS EP":"NVIS REC";const b={id:newId(),fleet:"AW139",week:w,kind:"OTHER",label:lab,pilot:pid,pilotName:"",status:"PLANNED",source:"app",days:[{t:k==="NVE"?"NVIS REC EP (1 h, SIM)":"NVIS REC – GS 1 h · NP 2 h · EP 1 h",d:add(w,3)}]};await saveBooking(b);toast(`Booked <b>${esc(p.name)}</b> · ${NVL[k]} · week of ${nice(w)}`,()=>delBooking(b.id))}
 /* ---------- due list (main screen) ---------- */
 let dRange=3,dFil="all",dQ="";const dSel=new Set();let dLast=[];
 function dueItems(){const out=[];const lim=nowN+dRange-1;
@@ -543,7 +570,8 @@ function dueItems(){const out=[];const lim=nowN+dRange-1;
   const mk=(k,st,both)=>({p,k,st,both,m:(st.st==="OVERDUE"||ymNum(st.nd.grace)<nowN)?-1:ymNum(st.nd.due)});
   const inR=st=>st.nd&&(st.st==="OVERDUE"||(st.st==="SCHED"&&ymNum(st.nd.grace)<nowN)||(ymNum(st.nd.due)<=lim&&ymNum(st.nd.grace)>=nowN));
   const rIn=inR(r),cIn=inR(c);
-  if(rIn)out.push(mk("REC",r));if(cIn)out.push(mk("PC",c))}
+  if(rIn)out.push(mk("REC",r));if(cIn)out.push(mk("PC",c));
+  if(fleet==="AW139"){const v=nvisInfo(p);if(v&&!v.pending)for(const k of["NVE","NVR"]){const s=v[k];if(s&&inR(s))out.push(mk(k,s))}}}
  return out}
 function dueList(){
  const all=dueItems();dLast=all;const q=dQ.toLowerCase();for(const k of [...dSel])if(!all.some(x=>x.p.id+"|"+x.k===k&&x.st.st!=="SCHED"))dSel.delete(k);
@@ -551,7 +579,7 @@ function dueList(){
  const list=all.filter(x=>dFil==="all"||(dFil==="need"&&x.st.st!=="SCHED")||(dFil==="sched"&&x.st.st==="SCHED")).filter(x=>!q||`${x.p.name} ${x.p.epn}`.toLowerCase().includes(q))
   .sort((a,b)=>a.m-b.m||(a.st.st==="SCHED")-(b.st.st==="SCHED")||a.p.name.localeCompare(b.p.name));
  const groups=[];for(const x of list){const key=x.m<0?"over":String(x.m);let g=groups.find(g=>g.key===key);if(!g){g={key,title:x.m<0?"Overdue – past grace month (book first)":`Due ${ymTxt(ym(0,x.m))}`,items:[]};groups.push(g)}g.items.push(x)}
- const row=x=>{const st=x.st;const tr=x.k==="REC"?"Recurrent":"VFR / IFR / PC";
+ const row=x=>{const st=x.st;const tr=NVL[x.k]?`<span class="nvtag">NVIS</span> ${x.k==="NVE"?"Emergency (1 h sim)":st.expiredEP?"Full recurrent (EP missed)":"Recurrent"}`:x.k==="REC"?"Recurrent":"VFR / IFR / PC";
   const stat=st.st==="SCHED"?`<span class="sbadge ${STL[st.st==="SCHED"?st.b.status:""]?.[0]}">${st.b.status==="CONFIRMED"?"✔ Confirmed":"○ Planned"}</span>`:`<span class="sbadge X">${st.st==="OVERDUE"?"Overdue":"Not scheduled"}</span>`;
   const key=x.p.id+"|"+x.k;return`<tr${st.st==="SCHED"?` class="click" data-open="${esc(st.b.id)}"`:""}><td>${st.st==="SCHED"?"":`<input type="checkbox" class="dsel" data-dsel="${esc(key)}" ${dSel.has(key)?"checked":""} aria-label="Select ${esc(x.p.name)}"> `}<button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><small>${esc(x.p.role||"")} · EPN ${esc(x.p.epn||"—")} · base ${baseTxt(x.p)}</small></td><td>${tr}</td><td class="mono">${st.nd?`${ymTxt(st.nd.due)}<small>${ymNum(st.nd.grace)===ymNum(st.nd.due)?'<span class="red">no grace – must be done this month</span>':"grace "+ymTxt(st.nd.grace)}</small>`:"—"}</td><td class="mono">${st.st==="SCHED"?esc(span(st.b)):"—"}</td><td>${stat}</td><td class="r">${st.st==="SCHED"?"":`<button class="sm" data-done1="${esc(key)}" title="Already trained – enter the dates">Done ✓</button> <button class="primary sm" data-bookfor="${esc(x.p.id)}" data-bk="${x.k}">Book</button>`}</td></tr>`};
  $("#view").innerHTML=`<div class="tb"><h2 style="margin:0 12px 0 0;font-size:22px">${fleet} · due in the next</h2>
@@ -571,16 +599,17 @@ document.addEventListener("input",e=>{if(view==="due"&&e.target.id==="dq"){dQ=e.
 function markDone(keys){const items=keys.map(k=>dLast.find(x=>x.p.id+"|"+x.k===k)).filter(Boolean);if(!items.length)return;
  QK=null;D=null;PB=null;const one=items.length===1;const x0=items[0];
  const dueTxt=x=>x.st.nd?`due ${ymTxt(x.st.nd.due)}`:"";
+ const anyNV=items.some(x=>x.k==="NVR");
  $("#dlgT").textContent=one?`Completed training – ${x0.p.name}`:`Mark ${items.length} pilots completed`;
- $("#dlgB").innerHTML=`${one?`<p class="note">${x0.k==="REC"?"Recurrent":"VFR / IFR / PC"} · ${dueTxt(x0)} · base ${esc(x0.p.base||"—")}</p>`:`<ul class="note" style="max-height:180px;overflow:auto;margin:0 0 8px">${items.map(x=>`<li>${esc(x.p.name)} – ${x.k==="REC"?"Recurrent":"PC"} (${dueTxt(x)})</li>`).join("")}</ul>`}
- <div class="f"><label>Training started<input type="date" id="mdf" max="${today}"></label><label>Training finished<input type="date" id="mdt" max="${today}"></label></div>
+ $("#dlgB").innerHTML=`${one?`<p class="note">${NVL[x0.k]||(x0.k==="REC"?"Recurrent":"VFR / IFR / PC")} · ${dueTxt(x0)} · base ${esc(x0.p.base||"—")}</p>`:`<ul class="note" style="max-height:180px;overflow:auto;margin:0 0 8px">${items.map(x=>`<li>${esc(x.p.name)} – ${NVL[x.k]||(x.k==="REC"?"Recurrent":"PC")} (${dueTxt(x)})</li>`).join("")}</ul>`}
+ ${anyNV?`<div class="wlist" style="margin-bottom:10px"><label class="rsopt"><input type="radio" name="nvt" value="NVIS REC" checked> <span><b>Full NVIS recurrent</b><small>1 h GS + 2 h NP + 1 h EP</small></span></label><label class="rsopt"><input type="radio" name="nvt" value="NVIS NP"> <span><b>Normal procedures only (2 h)</b><small>emergency 1 h (sim) then due within 6 months</small></span></label></div>`:""}<div class="f"><label>Training started<input type="date" id="mdf" max="${today}"></label><label>Training finished<input type="date" id="mdt" max="${today}"></label></div>
  ${one?"":'<p class="note">The same dates are saved for every selected pilot. If they trained on different dates, use Done ✓ on each row instead.</p>'}
  <p class="note" id="mdn">The finish date sets the next due and grace month.</p>
  <div class="row"><button class="primary" id="mdok">Save as completed</button><button id="mdno">Cancel</button></div>`;
  $("#dlg").showModal();$("#mdf").focus();$("#mdf").onchange=()=>{if(!$("#mdt").value)$("#mdt").value=add($("#mdf").value,5)>today?today:add($("#mdf").value,5)};$("#mdno").onclick=()=>$("#dlg").close();
  $("#mdok").onclick=async()=>{const a=$("#mdf").value,z=$("#mdt").value;if(!a||!z){$("#mdn").textContent="Enter both dates.";return}if(z<a){$("#mdn").textContent="Finish can't be before start.";return}
   $("#mdok").disabled=true;const made=[];let i=0;
-  for(const x of items){const b={id:newId()+(i++),fleet,week:wkOfFl(a,fleet),kind:x.k,label:x.k==="REC"?"Recurrent":"VFR/IFR/PC",pilot:x.p.id,pilotName:"",status:"COMPLETED",source:"manual",doneFrom:a,doneTo:z,days:[{t:x.k==="REC"?"RECURRENT TRAINING":"PC",d:a},{t:"",d:z}]};await saveBooking(b);made.push(b.id)}
+  const nvt=document.querySelector("input[name=nvt]:checked")?.value||"NVIS REC";for(const x of items){if(NVL[x.k]){const lab=x.k==="NVE"?"NVIS EP":nvt;const b={id:newId()+(i++),fleet:"AW139",week:wkOfFl(a,"AW139"),kind:"OTHER",label:lab,pilot:x.p.id,pilotName:"",status:"COMPLETED",source:"manual",doneFrom:a,doneTo:z,days:[{t:lab,d:a},{t:"",d:z}]};await saveBooking(b);made.push(b.id);continue}const b={id:newId()+(i++),fleet,week:wkOfFl(a,fleet),kind:x.k,label:x.k==="REC"?"Recurrent":"VFR/IFR/PC",pilot:x.p.id,pilotName:"",status:"COMPLETED",source:"manual",doneFrom:a,doneTo:z,days:[{t:x.k==="REC"?"RECURRENT TRAINING":"PC",d:a},{t:"",d:z}]};await saveBooking(b);made.push(b.id)}
   items.forEach(x=>dSel.delete(x.p.id+"|"+x.k));$("#dlg").close();
   toast(`${made.length} training${made.length>1?"s":""} saved as completed ${short(a)} – ${short(z)}`,async()=>{for(const id of made)await delBooking(id)})}}
 document.addEventListener("change",e=>{const c=e.target.closest("[data-dsel]");if(!c)return;if(c.checked)dSel.add(c.dataset.dsel);else dSel.delete(c.dataset.dsel);dueList()});
@@ -662,13 +691,19 @@ function dash(){
  <section class="sec"><h3>Coming up · next 2 weeks</h3>${soon.length?`<table class="simple"><tbody>${soon.map(b=>`<tr data-open="${esc(b.id)}" class="click"><td>${esc(nameOf(b))}<small>${esc(kindName(b))}</small></td><td>${esc(span(b))}</td><td class="r">${stPill(b.status)}</td></tr>`).join("")}</tbody></table>`:'<p class="note">Nothing booked in the next 2 weeks.</p>'}
  <p style="margin-top:10px"><button data-gomonth="${w0.slice(0,7)}">Open slots for this month →</button></p></section></div>`;
 }
-function bookFor(pid,k){const p=pById(pid);let ws=candWeeksAll(p,k);QK=null;D=null;PB=null;
+function bookFor(pid,k){if(NVL[k])return bookForNV(pid,k);const p=pById(pid);let ws=candWeeksAll(p,k);QK=null;D=null;PB=null;
  $("#dlgT").textContent=`Book ${p.name}`;
  const nd=nextDue(p,k);
  $("#dlgB").innerHTML=`<p class="note">${k==="REC"?"Recurrent":"VFR / IFR / PC"} · ${nd?`due ${ymTxt(nd.due)}, grace ${ymTxt(nd.grace)}`:"no base month"}${p.rot?" · "+esc(nextOn(p)):" · rotation not set"}</p>
  <div class="wlist">${ws.map(c=>`<button data-bw="${c.w}" class="${c.free<=0?"full":""}"><span><b>${wd(c.w)} ${nice(c.w)}</b><small>${esc(span({days:seqDays(k,c.w)}))}</small></span><span class="wtag">${c.rot?`<span class="tag ${c.rot==="OFF"?"toff":"ton"}">${c.rot}</span>`:""}<span class="tag ${c.free>0?"C":"N"}">${c.free>0?c.free+" free":"full – adds slot"}</span></span></button>`).join("")||'<p>No weeks found – check Settings → weeks.</p>'}</div>`;
  $("#dlg").showModal();
  $("#dlgB").onclick=async e=>{const b=e.target.closest("[data-bw]");if(!b)return;$("#dlgB").onclick=null;$("#dlg").close();await quickBook(pid,k,b.dataset.bw)}}
+function bookForNV(pid,k){const p=pById(pid);QK=null;D=null;PB=null;const v=nvisInfo(p);const s=v&&v[k];
+ const f0=fleet;fleet="AW139";const ws=weeks().filter(w=>add(w,-1)>today).slice(0,10);fleet=f0;
+ $("#dlgT").textContent=`Book ${p.name} – ${NVL[k]}`;
+ $("#dlgB").innerHTML=`<p class="note">${k==="NVE"?"1 h NVIS emergency procedures – simulator only.":"NVIS recurrent: 1 h GS · 2 h NVIS REC NP (aircraft or sim) · 1 h NVIS REC EP (sim)."} ${s&&s.nd?`Due ${ymTxt(s.nd.due)}, must be done by end of ${ymTxt(s.nd.grace)}.`:""}</p>
+ <div class="wlist">${ws.map(w=>`<button data-bw="${w}"><span><b>Week of ${wd(w)} ${nice(w)}</b><small>AW139 training week</small></span></button>`).join("")}</div>`;
+ $("#dlg").showModal();$("#dlgB").onclick=async e=>{const b=e.target.closest("[data-bw]");if(!b)return;$("#dlgB").onclick=null;$("#dlg").close();await quickBookNV(pid,k,b.dataset.bw)}}
 function candWeeksAll(p,k){const nd=nextDue(p,k);let lo=nowN,hi=nowN+3;if(nd){lo=Math.max(nowN,ymNum(nd.due)-1);hi=Math.max(ymNum(nd.grace),nowN+1)}
  let ws=weeks().filter(w=>add(w,-1)>today).filter(w=>{const n=ymNum(ymOf(w));return n>=lo&&n<=hi});if(ws.length<4)ws=weeks().filter(w=>add(w,-1)>today).slice(0,8);
  return ws.map(w=>{const days=seqDays(k,w);const on=p.rot?days.filter(x=>isOn(p,x.d)).length:null;return{w,rot:on===null?"":on===0?"OFF":on===days.length?"ON":"ON+OFF",free:freeIn(w,k)}})}
@@ -829,17 +864,17 @@ function crewRemoved(base,gone){const miss=Object.entries(bkPilots).filter(([id,
  ${Object.keys(bkPilots).length?(miss.length?`<table class="simple" style="margin-top:10px"><tbody>${miss.map(([id,d])=>`<tr><td><b>${esc(d.name)}</b><small>${esc(d.role||"")} · EPN ${esc(d.epn||"—")} · base ${esc(d.base||"—")}</small></td><td class="r"><button class="primary sm" data-rbk="${esc(id)}">Restore</button></td></tr>`).join("")}</tbody></table>`:'<p class="note" style="margin-top:8px">Everyone in that backup is already in the planner.</p>'):""}</div>`}
 
 function crew(){
- const CF={all:()=>true,todo:p=>["PENDING","OVERDUE"].some(x=>planState(p,"REC").st===x||planState(p,"PC").st===x),over:p=>planState(p,"REC").st==="OVERDUE"||planState(p,"PC").st==="OVERDUE"};
+ const CF={nvis:p=>!!(p.nvis&&p.nvis.req),all:()=>true,todo:p=>["PENDING","OVERDUE"].some(x=>planState(p,"REC").st===x||planState(p,"PC").st===x),over:p=>planState(p,"REC").st==="OVERDUE"||planState(p,"PC").st==="OVERDUE"};
  const base=FP().filter(p=>{const q=crewQ.toLowerCase();return !q||`${p.name} ${p.epn}`.toLowerCase().includes(q)});
  const gone=FPX().filter(p=>{const q=crewQ.toLowerCase();return !q||`${p.name} ${p.epn}`.toLowerCase().includes(q)});
  if(crewFilter==="removed")return crewRemoved(base,gone);
  if(!CF[crewFilter])crewFilter="all";const rows=base.filter(CF[crewFilter]);
  const cell=(p,k)=>{if(k==="PC"){const w=pcWithRec(p);if(w)return`<span class="note">${w.b?"Included in REC":"With REC "+ymTxt(w.recDue)}</span><small>next PC due ${ymTxt(w.due)} · grace ${ymTxt(w.grace)}</small>`}const s=planState(p,k);if(s.st==="SCHED")return`<span class="dot2 ${STL[s.b.status][0]}"></span>${STL[s.b.status][1]} ${esc(short(first(s.b)))}`;if(!s.nd)return'<span class="note">no base month</span>';if(s.st==="OVERDUE")return`<span class="red">Overdue</span> <small>(due ${ymTxt(s.nd.due)})</small>`;if(s.st==="PENDING")return`<span class="amb">Book by ${ymTxt(s.nd.grace)}</span>`;return`<span class="note">Next due ${ymTxt(s.nd.due)}</span>`};
  $("#view").innerHTML=`<div class="bar"><input id="cq" placeholder="Search name or EPN" value="${esc(crewQ)}" aria-label="Search crew">
- <div class="chips">${[["all","All"],["todo","To plan"],["over","Overdue"]].map(([k,l])=>`<button data-cf="${k}" aria-pressed="${crewFilter===k}">${l} <span class="cnt">${base.filter(CF[k]).length}</span></button>`).join("")}<button data-cf="removed" aria-pressed="false">Removed <span class="cnt">${gone.length}</span></button></div>
+ <div class="chips">${[["all","All"],["todo","To plan"],["over","Overdue"],...(fleet==="AW139"?[["nvis","NVIS crew"]]:[])].map(([k,l])=>`<button data-cf="${k}" aria-pressed="${crewFilter===k}">${l} <span class="cnt">${base.filter(CF[k]).length}</span></button>`).join("")}<button data-cf="removed" aria-pressed="false">Removed <span class="cnt">${gone.length}</span></button></div>
  <button data-addp="1">＋ Add pilot</button></div>
- <div class="tbl scroll"><table class="simple"><thead><tr><th>Pilot</th><th>Base</th><th>Recurrent</th><th>PC</th></tr></thead><tbody>
- ${rows.map(p=>`<tr class="click" data-pilot="${esc(p.id)}"><td><b>${esc(p.name)}</b><small>${esc(p.role)} · EPN ${esc(p.epn)}</small></td><td>${baseTxt(p)}</td><td>${cell(p,"REC")}</td><td>${cell(p,"PC")}</td></tr>`).join("")||'<tr><td colspan="4">No pilots match.</td></tr>'}
+ <div class="tbl scroll"><table class="simple"><thead><tr><th>Pilot</th><th>Base</th><th>Recurrent</th><th>PC</th>${fleet==="AW139"?"<th>NVIS</th>":""}</tr></thead><tbody>
+ ${rows.map(p=>`<tr class="click" data-pilot="${esc(p.id)}"><td><b>${esc(p.name)}</b><small>${esc(p.role)} · EPN ${esc(p.epn)}</small></td><td>${baseTxt(p)}</td><td>${cell(p,"REC")}</td><td>${cell(p,"PC")}</td>${fleet==="AW139"?`<td>${nvisCell(p)}</td>`:""}</tr>`).join("")||'<tr><td colspan="4">No pilots match.</td></tr>'}
  </tbody></table></div>`;
 }
 $("#view").addEventListener("change",async e=>{
@@ -879,7 +914,7 @@ function profile(){
  const line=(f,k)=>{const s=planState(p,k,f);const c=currency(p,f)[k];const w=k==="PC"?pcWithRec(p,f):null;if(w)return`<tr><td>${f} PC</td><td>${c&&c.last?(c.assumed?`assumed done ${MON[+c.last.slice(5,7)-1]} ${c.last.slice(0,4)}`:`last done ${esc(short(c.last))} ${c.last.slice(0,4)}`):'<span class="note">no record</span>'}</td><td>${w.b?`Included in the recurrent ${esc(span(w.b))}`:`Comes with the recurrent (${ymTxt(w.recDue)})`} · next PC due ${ymTxt(w.due)} · grace ${ymTxt(w.grace)}</td><td></td></tr>`;return`<tr><td>${f} ${k==="REC"?"Recurrent":"PC"}</td><td>${c&&c.last?`${c.assumed?`assumed done ${MON[+c.last.slice(5,7)-1]} ${c.last.slice(0,4)}`:`last done ${esc(short(c.last))} ${c.last.slice(0,4)}`}`:'<span class="note">no record</span>'}</td><td>${s.st==="SCHED"?`${stPill(s.b.status)} ${esc(span(s.b))}`:s.nd?`${s.st==="OVERDUE"?'<span class="red">Overdue</span> – ':s.st==="PENDING"?'<span class="amb">To plan</span> – ':""}due ${ymTxt(s.nd.due)} · ${ymNum(s.nd.grace)===ymNum(s.nd.due)?'<span class="red">no grace</span>':"grace "+ymTxt(s.nd.grace)}`:"set base month"}</td><td class="r">${s.st==="SCHED"?"":`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="${k}">Book</button>`}</td></tr>`};
  $("#view").innerHTML=`<div class="bar"><button data-goback="1">← Back to ${esc(VNAME[backTo.view]||"Crew")}</button></div>
  ${p.inactive?`<div class="sec" style="border-color:#f0525a!important;display:flex;gap:12px;align-items:center;justify-content:space-between"><span><b>Removed</b> · ${esc(p.leftReason||"")} ${p.leftOn?esc(nice(p.leftOn)):""} – not shown in Due list or Crew</span><button class="primary sm" data-restore="${esc(p.id)}">Restore</button></div>`:""}<div class="sec"><h2 style="margin:0;font-size:32px">${esc(p.name)}</h2><p class="note" style="margin:2px 0 12px">${esc(p.role)} · EPN ${esc(p.epn)} · base month <b>${baseTxt(p)}</b> · ${esc(fleetsOf(p).join(" / "))}${p.email?" · "+esc(p.email):""}</p>
- <table class="simple"><tbody>${fleetsOf(p).flatMap(f=>[line(f,"REC"),line(f,"PC")]).join("")}</tbody></table></div>
+ <table class="simple"><tbody>${fleetsOf(p).flatMap(f=>[line(f,"REC"),line(f,"PC")]).join("")}${(()=>{const v=nvisInfo(p);if(!v)return"";return`<tr><td>AW139 NVIS</td><td>${v.rec?`last done ${esc(short(v.rec.done||""))} ${esc((v.rec.done||"").slice(0,4))}`:'<span class="note">no record</span>'}</td><td>${nvisCell(p)}${v.note?`<small>${esc(v.note)}</small>`:""}</td><td class="r">${v.NVE&&v.NVE.st!=="SCHED"?`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="NVE">Book EP</button>`:v.NVR&&v.NVR.st!=="SCHED"&&v.NVR.st!=="LATER"?`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="NVR">Book NVIS</button>`:""}</td></tr>`})()}</tbody></table></div>
  <div class="sec"><h3>Rotation</h3><div class="f"><label>First day of any ON rotation<input type="date" data-pf="rot" value="${esc(p.rot||"")}"></label><label>ON days<input type="number" data-pf="rotOn" value="${esc(p.rotOn||"")}" placeholder="${G.on}"></label><label>OFF days<input type="number" data-pf="rotOff" value="${esc(p.rotOff||"")}" placeholder="${G.off}"></label></div>
  <p>${p.rot?`<b>${esc(nextOn(p))}</b> · ${onD(p)} ON / ${offD(p)} OFF`:'<span class="note">Not set – enter it so booking can show ON/OFF weeks.</span>'}</p></div>
  <div class="sec"><h3>Training history · ${bs.length}</h3>${bs.length?`<table class="simple"><tbody>${bs.map(b=>`<tr class="click" data-open="${esc(b.id)}"><td>${esc(fleetOf(b))} ${esc(kindName(b))}</td><td>${esc(dspan(b))}</td><td class="r">${stPill(b.status)}</td></tr>`).join("")}</tbody></table>`:'<p class="note">No training yet.</p>'}</div>
@@ -938,7 +973,7 @@ const nrm=t=>String(t||"").toLowerCase().replace(/-/g," ").replace(/[^a-z ]/g,""
 const MERGE=new Set(["al","el","abu","abou","bin","bn","abd","abdul","de","van","von","da"]);
 function ntoks(s){const t=String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z]+/g," ").trim().split(" ").filter(Boolean);const o=[];for(let i=0;i<t.length;i++){if(MERGE.has(t[i])&&i+1<t.length){o.push(t[i]+t[i+1]);i++}else o.push(t[i])}return o}
 function lev(a,b){const m=a.length,n=b.length;const d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=i?0:j}for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]}
-function sim(a,b){if(a===b)return 1;if(Math.min(a.length,b.length)>=3&&(a.startsWith(b)||b.startsWith(a)))return .9;if(Math.min(a.length,b.length)>=4&&(a.endsWith(b)||b.endsWith(a)))return .88;return 1-lev(a,b)/Math.max(a.length,b.length)}
+function sim(a,b){if(a===b)return 1;if(Math.min(a.length,b.length)>=3&&(a.startsWith(b)||b.startsWith(a)))return .9;if(Math.min(a.length,b.length)>=4&&(a.endsWith(b)||b.endsWith(a)))return .88;{let k=0;while(k<a.length&&k<b.length&&a[a.length-1-k]===b[b.length-1-k])k++;if(k>=5&&k>=.75*Math.min(a.length,b.length))return .8}return 1-lev(a,b)/Math.max(a.length,b.length)}
 function fuzzy(name,P){const t=ntoks(name);if(!t.length)return null;const N=P.length;const df={};P.forEach(p=>new Set(ntoks(p.name)).forEach(x=>df[x]=(df[x]||0)+1));const w=x=>Math.log(1+N/(df[x]||1));
  const sc=P.map(p=>{const q=ntoks(p.name);let s=0,m=0;for(const a of t){let bs=0,bt=null;for(const b of q){const v=sim(a,b);if(v>bs){bs=v;bt=b}}if(bt&&bs>=.75){s+=bs*(df[a]?w(a):w(bt));m++}}return{p,s,m}}).sort((a,b)=>b.s-a.s);
  const [a,b]=sc;if(!a||!a.m)return null;const ok=(a.m>=2||(t.length===1&&a.m===1&&a.s>=2))&&(!b||a.s>=1.15*b.s);return ok?a.p:null}
@@ -966,7 +1001,7 @@ function planImport(items){const used=new Set(),add=[],upd=[];
  const wks=items.map(x=>x.week).sort(),w1=wks[0],w2=wks[wks.length-1];const rem=B.filter(b=>!used.has(b.id)&&fls.has(fleetOf(b))&&b.pilot&&fromWB(b)&&b.status!=="COMPLETED"&&b.week>=w1&&b.week<=w2&&lastDay(b)>=today);
  return{add,upd,rem,unmatched:[...new Set(items.filter(x=>!x.pid).map(x=>x.name))]}}
 document.addEventListener("change",async e=>{if(e.target.id!=="xlsxfile"||!e.target.files[0])return;const n=$("#xlsxn");n.textContent="Reading workbook…";
- try{await loadXLSX();const wb=XLSX.read(await e.target.files[0].arrayBuffer(),{type:"array",cellStyles:true});if(wb.SheetNames.includes("AW-139")||wb.SheetNames.includes("H-145")){n.textContent="";rosterImport(wb);e.target.value="";return}const items=parseWorkbook(wb);if(!items.length)throw new Error("No bookings found – is this the slot booking workbook?");
+ try{await loadXLSX();const wb=XLSX.read(await e.target.files[0].arrayBuffer(),{type:"array",cellStyles:true});if(findCertSheet(wb)){n.textContent="";certImport(wb);e.target.value="";return}if(wb.SheetNames.includes("AW-139")||wb.SheetNames.includes("H-145")){n.textContent="";rosterImport(wb);e.target.value="";return}const items=parseWorkbook(wb);if(!items.length)throw new Error("No bookings found – is this the slot booking workbook?");
   const pl=planImport(items);n.textContent="";const li=a=>a.slice(0,40).map(b=>`<li>${esc(fleetOf(b))} · ${esc(nice(b.week))} · ${esc(b.kind==="OTHER"?b.label:b.kind)} · ${esc(nameOf(b))}</li>`).join("")+(a.length>40?`<li>…and ${a.length-40} more</li>`:"");
   D=null;$("#dlgT").textContent="Update bookings from workbook";
   $("#dlgB").innerHTML=`<p>${items.length} bookings found in the workbook.</p>
@@ -979,6 +1014,26 @@ document.addEventListener("change",async e=>{if(e.target.id!=="xlsxfile"||!e.tar
   $("#xlyes").onclick=async()=>{$("#xlyes").disabled=true;for(const b of [...pl.add,...pl.upd])await saveBooking(b);for(const b of pl.rem)await delBooking(b.id);$("#dlg").close();setStatus(`Workbook imported: ${pl.add.length} new, ${pl.upd.length} changed, ${pl.rem.length} removed.`)};
  }catch(err){n.textContent=err.message||"Couldn't read that file."}e.target.value=""});
 
+
+/* ---------- import NVIS certificates export ---------- */
+function findCertSheet(wb){for(const sn of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});for(let i=0;i<Math.min(6,rows.length);i++){const r=(rows[i]||[]).map(x=>String(x||"").trim());if(r.includes("Owner")&&r.includes("Date of Expiry")&&r.includes("Name"))return{rows,hi:i,h:r}}}return null}
+function parseCerts(wb){const f=findCertSheet(wb);if(!f)return null;const ix=n=>f.h.indexOf(n);const cO=ix("Owner"),cN=ix("Name"),cB=ix("Base Month"),cI=ix("Date of Issue"),cE=ix("Date of Expiry"),cR=ix("Remarks");
+ const by={};for(const r of f.rows.slice(f.hi+1)){if(!r||!r[cO])continue;const own=String(r[cO]);const nm=String(r[cN]||"");if(!/NVIS/i.test(nm))continue;
+  const o=by[own]=by[own]||{own};const rec={base:r[cB]?String(r[cB]).trim().toUpperCase().slice(0,3):"",issue:xd(r[cI])||rdate(r[cI]),exp:xd(r[cE])||rdate(r[cE]),note:r[cR]?String(r[cR]).trim():""};
+  if(/normal/i.test(nm))o.np=rec;else o.rec=rec}
+ return Object.values(by).map(o=>{const disp=o.own.replace(/\(.*?\)/g,"").split(",").map(x=>x.trim());const name=(disp[1]?disp[1]+" ":"")+disp[0];const code=(o.own.match(/\(([^)]+)\)/)||[])[1]||"";const p=matchPilot(name);
+  const r=o.rec||{};const pending=!r.exp?(r.note||"No NVIS certificate yet"):(/pending/i.test(r.note||"")?r.note:"");
+  return{own:o.own,name,code,p,nvis:{req:true,recBase:r.base||"",recDone:r.issue||"",recExp:r.exp||"",epBase:o.np?o.np.base:"",epExp:o.np?o.np.exp:"",epIssue:o.np?o.np.issue:"",pending,note:[r.note,o.np&&o.np.note].filter(Boolean).filter(x=>x!==pending).join(" · "),code,asOf:today}}})}
+async function applyCerts(list){let n=0;for(const x of list){if(!x.p)continue;await savePilot({...x.p,nvis:x.nvis});n++}
+ const ids=new Set(list.filter(x=>x.p).map(x=>x.p.id));let off=0;for(const p of P){if(p.nvis&&p.nvis.req&&!ids.has(p.id)){await savePilot({...p,nvis:{...p.nvis,req:false}});off++}}return{n,off}}
+function certImport(wb){const list=parseCerts(wb);const m=list.filter(x=>x.p),u=list.filter(x=>!x.p);
+ const cnt=f=>m.filter(f).length;D=null;QK=null;PB=null;$("#dlgT").textContent="NVIS crew from certificates";
+ $("#dlgB").innerHTML=`<p>${list.length} pilots in the certificate list · <b>${m.length}</b> matched to the crew list.</p>
+ <p class="note">${cnt(x=>!x.nvis.pending&&!x.nvis.epExp)} current · <b>${cnt(x=>!x.nvis.pending&&x.nvis.epExp)}</b> with the 1 h emergency outstanding (2 h normal done) · <b>${cnt(x=>x.nvis.pending)}</b> initial pending (sim only / flight or check outstanding).</p>
+ <p class="note">Only these pilots will be tracked for NVIS. Anyone else is shown without NVIS.</p>
+ ${u.length?`<details><summary>${u.length} not found on the crew list</summary><p class="note">${u.map(x=>esc(x.own)).join(" · ")}</p></details>`:""}
+ <div class="row" style="margin-top:10px"><button class="primary" id="cyes">Apply</button><button id="cno">Cancel</button></div>`;
+ $("#dlg").showModal();$("#cno").onclick=()=>$("#dlg").close();$("#cyes").onclick=async()=>{$("#cyes").disabled=true;const r=await applyCerts(list);$("#dlg").close();toast(`NVIS updated for ${r.n} pilots${r.off?` · ${r.off} no longer on the NVIS list`:""}`)}}
 /* ---------- import THC-TA-ROSTER ---------- */
 function rdate(v){if(typeof v==="number")return xd(v);if(typeof v==="string"){const m=v.match(/^\s*(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})\s*$/);if(m){let y=+m[3];if(y<100)y+=2000;const d=new Date(y,+m[2]-1,+m[1]);if(d.getMonth()===+m[2]-1)return fd(d)}}return null}
 function wkOfFl(s,fl){const g=pd(FDEF[fl].from).getDay();const d=pd(s);return add(s,-((d.getDay()+7-g)%7))}
@@ -1034,6 +1089,7 @@ async function linkFile(){let h;try{[h]=await showOpenFilePicker({types:[{descri
  LINKS=(await hGet()).filter(x=>x.name!==h.name);LINKS.push(h);await hSet(LINKS);delete linkState[h.name];await syncLinks(true)}
 async function unlinkFile(name){LINKS=(await hGet()).filter(x=>x.name!==name);await hSet(LINKS);delete linkState[name];linkUI()}
 async function applyWorkbook(wb){
+ if(findCertSheet(wb)){const r=await applyCerts(parseCerts(wb));return{kind:"certs",add:0,upd:r.n,rem:0}}
  if(wb.SheetNames.includes("AW-139")||wb.SheetNames.includes("H-145")){const raw=parseRoster(wb);const yrs=[...new Set(raw.flatMap(b=>b.days.map(x=>x.d).filter(Boolean).map(d=>d.slice(0,4))))].filter(y=>y>="2026");
   const items=yrs.flatMap(y=>rosterItems(raw,y).items).filter(x=>x.status==="COMPLETED");const pl=planRoster(items);for(const b of [...pl.add,...pl.upd])await saveBooking(b);return{kind:"roster",add:pl.add.length,upd:pl.upd.length,rem:0}}
  const items=parseWorkbook(wb);if(!items.length)throw new Error("No bookings found in this file");const pl=planImport(items);
