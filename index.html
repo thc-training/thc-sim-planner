@@ -401,7 +401,7 @@ function setStatus(t){$("#status").textContent=t}
  if(!db){clearTimeout(timer);setStatus("Storage isn't available in this browser (private mode?), so changes can't be saved.");render();return}
  let got=0;const done=m=>{if(!m.fromCache){got++;if(got>=3){clearTimeout(timer);setStatus("")}}};
  db.collection("pilots").onSnapshot(s=>{P=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.name.localeCompare(b.name));done(s.metadata);soft()},e=>setStatus("Couldn't load pilots ("+e.code+")."));
- db.collection("bookings").onSnapshot(s=>{B=s.docs.map(d=>{const x={id:d.id,...d.data()};if(!Array.isArray(x.days)||!x.days.length)x.days=x.kind==="OTHER"?[]:seqDays(x.kind,x.week,fleetOf(x));return x});done(s.metadata);setTimeout(autoComplete,0);if(!linkBoot){linkBoot=true;setTimeout(()=>syncLinks(false),800)};soft()},e=>setStatus("Couldn't load bookings ("+e.code+")."));
+ db.collection("bookings").onSnapshot(s=>{B=s.docs.map(d=>{const x={id:d.id,...d.data()};if(!Array.isArray(x.days)||!x.days.length)x.days=x.kind==="OTHER"?[]:seqDays(x.kind,x.week,fleetOf(x));return x});done(s.metadata);setTimeout(()=>{fixKinds();autoComplete()},0);if(!linkBoot){linkBoot=true;setTimeout(()=>syncLinks(false),800)};soft()},e=>setStatus("Couldn't load bookings ("+e.code+")."));
  db.collection("settings").onSnapshot(s=>{FS={};G={...GDEF};s.docs.forEach(d=>{if(d.id==="main")G={...GDEF,...d.data()};else FS[d.id]=d.data()});done(s.metadata);soft()},e=>{});
 })();
 function soft(){if(PB&&$("#dlg").open){drawPanel();kpis();return}const a=document.activeElement;if(a&&a.closest&&a.closest("#view")&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)){pendingRender=true;return}if($("#dlg").open){kpis();return}render()}
@@ -467,6 +467,11 @@ function go(v){view=v;history.replaceState(null,"","#"+v);render();window.scroll
 window.addEventListener("hashchange",()=>{view=location.hash.slice(1)||"due";render()});
 window.addEventListener("popstate",()=>{if(view==="pilot"&&location.hash!=="#pilot")goBack()});
 
+/* base-month rule: REC in base month ±1, PC in base month +6 ±1 */
+function kindByBase(p,date,kind){if(!p||!date||(kind!=="REC"&&kind!=="PC"))return kind;const bm=MON.indexOf(p.base);if(bm<0)return kind;const m=pd(date).getMonth();const d=((m-bm)%12+12)%12;if(d===0||d===1||d===11)return"REC";if(d>=5&&d<=7)return"PC";return kind}
+const KLAB={REC:"Recurrent",PC:"VFR/IFR/PC"};
+const fixSeen=new Set();
+function fixKinds(){if(!db)return;for(const b of B){if(!b.pilot||(b.kind!=="REC"&&b.kind!=="PC")||b.source==="app"||b.source==="manual"||fixSeen.has(b.id))continue;fixSeen.add(b.id);const k=kindByBase(pById(b.pilot),wkFirst(b),b.kind);if(k!==b.kind)saveBooking({...b,kind:k,label:KLAB[k],kindWas:b.kind})}}
 /* ---------- auto-complete past training ---------- */
 const autoSeen=new Set();
 function autoComplete(){if(!db)return;for(const b of B){if(booked_(b)&&isOpenSt(b)&&!b.noAuto&&b.days.some(x=>x.d)&&lastDay(b)<today&&!autoSeen.has(b.id)){autoSeen.add(b.id);saveBooking({...b,status:"COMPLETED",autoCompleted:today,doneFrom:b.doneFrom||wkFirst(b),doneTo:b.doneTo||lastDay(b)})}}}
@@ -940,7 +945,7 @@ function parseWorkbook(wb){const out=[];
    else if(cur&&!r.slice(0,9).some(x=>x!==null&&x!==""))cur=null}}
  return out.filter(b=>b.week&&b.days.length).map(b=>{const t=(b.days.find(d=>!/TRAVEL/i.test(d.t))||{t:""}).t.toUpperCase();
   let kind="PC",label="VFR/IFR/PC";if(/RECURRENT/.test(t)){kind="REC";label="Recurrent"}else if(/UPGRADE/.test(t)){kind="OTHER";label="Upgrade"}else if(/NVIS/.test(t)){kind="OTHER";label="NVIS"}else if(!/VFR|IFR|PC|LOFT/.test(t)){kind="OTHER";label=b.days.find(d=>!/TRAVEL/i.test(d.t)).t}
-  const p=matchPilot(b.name);return{...b,kind,label,pid:p?p.id:"",status:["PLANNED","CONFIRMED","COMPLETED"].includes(b.status)?b.status:"PLANNED"}})}
+  const p=matchPilot(b.name);{const st=(b.days.find(d=>d.d&&!/TRAV/i.test(d.t))||b.days.find(d=>d.d)||{}).d;const k2=kindByBase(p,st,kind);if(k2!==kind){kind=k2;label=KLAB[k2]}}return{...b,kind,label,pid:p?p.id:"",status:["PLANNED","CONFIRMED","COMPLETED"].includes(b.status)?b.status:"PLANNED"}})}
 const fromWB=b=>b.source==="roster"||b.source==="excel"||/^[bh]\d{4}$/.test(b.id);
 function planImport(items){const used=new Set(),add=[],upd=[];
  for(const x of items){const ex=B.find(b=>!used.has(b.id)&&fleetOf(b)===x.fleet&&b.week===x.week&&b.kind===x.kind&&(x.pid?b.pilot===x.pid:(!b.pilot&&b.pilotName===x.name)));
@@ -985,7 +990,7 @@ function rosterItems(raw,year){let cancelled=0,empty=0;const items=[];
   const T=b.days.map(x=>(x.t||"").toUpperCase());let kind="OTHER",label;
   if(T.some(t=>/RECURRENT/.test(t))){kind="REC";label="Recurrent"}else if(T.some(t=>/UPGRAD/.test(t))){label="Upgrade"}else if(T.some(t=>/\bPC\b|P133|P121|VFR|IFR/.test(t))){kind="PC";label="VFR/IFR/PC"}else if(T.some(t=>/NVIS/.test(t))){label="NVIS"}else label=(b.days.find(x=>x.t&&!/TRAV/i.test(x.t))||{t:"Other"}).t;
   const end=core[core.length-1]||start;const st=end<today?"COMPLETED":/00B050|92D050/.test(col)?"CONFIRMED":"PLANNED";
-  const p=matchPilot(nm);items.push({fleet:b.fleet,week:wkOfFl(start,b.fleet),kind,label,name:nm,pid:p?p.id:"",status:st,doneFrom:st==="COMPLETED"?start:"",doneTo:st==="COMPLETED"?end:"",days:b.days.filter(x=>x.t||x.d)})}
+  const p=matchPilot(nm);{const k2=kindByBase(p,start,kind);if(k2!==kind){kind=k2;label=KLAB[k2]}}items.push({fleet:b.fleet,week:wkOfFl(start,b.fleet),kind,label,name:nm,pid:p?p.id:"",status:st,doneFrom:st==="COMPLETED"?start:"",doneTo:st==="COMPLETED"?end:"",days:b.days.filter(x=>x.t||x.d)})}
  return{items,cancelled,empty}}
 function planRoster(items){const add_=[],upd=[],same=[];const used=new Set();
  for(const x of items){const near=b=>!used.has(b.id)&&fleetOf(b)===x.fleet&&b.kind===x.kind&&(x.pid?b.pilot===x.pid:(!b.pilot&&b.pilotName===x.name))&&Math.abs((pd(b.week)-pd(x.week))/DAY)<=7;
