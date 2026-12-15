@@ -378,17 +378,29 @@ const wkFirst=b=>b.days.map(x=>x.d).filter(d=>d&&d>=add(b.week,-7)).sort()[0]||f
 const dspan=b=>b.status==="COMPLETED"&&b.doneTo?`${short(b.doneFrom||b.doneTo)} – ${short(b.doneTo)}`:span(b);
 function dueOf6(dateStr,bm){const d=pd(dateStr);const n=d.getFullYear()*12+d.getMonth();if(bm<0)return ym(0,n);let best=null;for(let k=n-6;k<=n+6;k++){if(((k-bm)%6+6)%6===0){if(best===null||Math.abs(k-n)<Math.abs(best-n))best=k}}return ym(0,best)}
 const lastDay=b=>b.days.map(x=>x.d).filter(Boolean).sort().pop()||b.week;
-function currency(p,fl){fl=fl||fleet;const bm=MON.indexOf(p.base);const pm=bm<0?-1:(bm+6)%12;
- const done=k=>B.filter(b=>b.pilot===p.id&&b.kind===k&&fleetOf(b)===fl&&b.status==="COMPLETED").map(b=>b.doneTo||lastDay(b));
- const rec=[...done("REC"),...(p.recTo?[p.recTo]:p.recDone?[p.recDone+"-15"]:[])].map(d=>({d,due:dueOf(d,bm)}));
- const pcs=[...done("PC"),...(p.pcTo?[p.pcTo]:p.pcDone?[p.pcDone+"-15"]:[])].map(d=>({d,due:dueOf(d,pm)}));
- const cut=G.assumeBefore===undefined?"2026-12":G.assumeBefore;if(cut&&bm>=0){const cn=ymNum(ymOf(cut+"-01"));let k=cn-1;while(((k-bm)%12+12)%12)k--;if(Math.floor(k/12)===Math.floor(cn/12)){const a=ym(0,k);const ad=`${a.y}-${String(a.m+1).padStart(2,"0")}-15`;if(!rec.some(x=>ymNum(x.due)>=k))rec.push({d:ad,due:a,assumed:true})}}
- if(cut&&bm>=0){const cn=ymNum(ymOf(cut+"-01"));let k=cn-1;while(((k-bm)%6+6)%6)k--;const a=ym(0,k);if(!pcs.some(x=>ymNum(x.due)>=k)&&!rec.some(x=>ymNum(dueOf6(x.d,bm))>=k))pcs.push({d:`${a.y}-${String(a.m+1).padStart(2,"0")}-15`,due:a,assumed:true})}
- const lr=rec.sort((a,b)=>ymNum(b.due)-ymNum(a.due))[0];
- const lc=[...rec,...pcs].map(x=>({d:x.d,due:dueOf6(x.d,bm),assumed:x.assumed})).sort((a,b)=>ymNum(b.due)-ymNum(a.due))[0];
- const mk=(last,add)=>{if(!last)return null;const due=ym(last.due.y,last.due.m+add),grace=ym(due.y,due.m+1);const t=pd(today),n=t.getFullYear()*12+t.getMonth();
-  const st=n>ymNum(grace)?"EXPIRED":n===ymNum(grace)?"GRACE":n===ymNum(due)?"DUE":ymNum(due)-n<=2?"SOON":"VALID";return{last:last.d,due,grace,st,assumed:!!last.assumed}};
- return{REC:mk(lr,12),PC:mk(lc,6)}}
+/* REC/PC chain: REC in base month, PC 6 months later; window = early month, month, grace month.
+   Done late (after grace) or early (before the early month) -> base month moves to the month it was done,
+   but the next check must still be done before the old validity runs out. */
+function checkChain(p,fl){fl=fl||fleet;const b0=MON.indexOf(p.base);const ymn=d=>{const x=pd(d);return x.getFullYear()*12+x.getMonth()};
+ let rs=[];for(const b of B){if(b.pilot!==p.id||fleetOf(b)!==fl||b.status!=="COMPLETED"||(b.kind!=="REC"&&b.kind!=="PC"))continue;rs.push({k:b.kind,d:b.doneTo||lastDay(b)})}
+ if(p.recTo||p.recDone)rs.push({k:"REC",d:p.recTo||p.recDone+"-15"});if(p.pcTo||p.pcDone)rs.push({k:"PC",d:p.pcTo||p.pcDone+"-15"});
+ const cut=G.assumeBefore===undefined?"2026-12":G.assumeBefore;
+ if(cut&&b0>=0){const cn=ymn(cut+"-01");for(const k of["REC","PC"]){const g=k==="REC"?b0:(b0+6)%12;let q=cn-1;while(((q-g)%12+12)%12)q--;if(k==="REC"&&Math.floor(q/12)!==Math.floor(cn/12))continue;
+  if(!rs.some(r=>r.k===k&&Math.abs(ymn(r.d)-q)<=2)&&!B.some(b=>b.pilot===p.id&&fleetOf(b)===fl&&b.kind===k&&booked_(b)&&Math.abs(ymn(wkFirst(b))-q)<=2)){const a=ym(0,q);rs.push({k,d:`${a.y}-${String(a.m+1).padStart(2,"0")}-15`,assumed:true})}}}
+ rs.sort((a,b)=>a.d<b.d?-1:1);const m=[];for(const r of rs){const l=m[m.length-1];if(l&&l.k===r.k&&(pd(r.d)-pd(l.d))/DAY<=150){if(l.assumed&&!r.assumed)m[m.length-1]=r;continue}m.push(r)}
+ let S=null,D=null,kind=null;const last={REC:null,PC:null};let shifted=false;
+ for(const r of m){const c=ymn(r.d);
+  if(S===null){if(b0<0){D=c}else{const g=r.k==="REC"?b0:(b0+6)%12;let best=null;for(let q=c-6;q<=c+6;q++)if(((q-g)%12+12)%12===0&&(best===null||Math.abs(q-c)<Math.abs(best-c)))best=q;D=best}
+   S=c<=D+1?D:c}
+  else{const gap=kind===r.k?12:6;const Dn=S+gap;const dl=Math.min(S+gap+1,D+gap+1);D=Dn;S=c<=dl?Dn:c}
+  if(S!==D)shifted=true;kind=r.k;last[r.k]={d:r.d,S,D,assumed:!!r.assumed}}
+ if(S===null)return null;
+ const nk=kind==="REC"?"PC":"REC";const n1d=Math.min(S+7,D+7),n1=Math.min(S+6,n1d);const n2d=S+13,n2=S+12;
+ const base=kind==="REC"?((S%12)+12)%12:(((S-6)%12)+12)%12;
+ return{next:{[nk]:{due:n1,dl:n1d},[kind]:{due:n2,dl:n2d}},last,base,baseChanged:b0>=0&&base!==b0}}
+function currency(p,fl){const ch=checkChain(p,fl);if(!ch)return{REC:null,PC:null};const n=nowN;
+ const mk=k=>{const x=ch.next[k];const L=ch.last[k];const due=ym(0,x.due),grace=ym(0,x.dl);const st=n>x.dl?"EXPIRED":n===x.dl?"GRACE":n===x.due?"DUE":x.due-n<=2?"SOON":"VALID";return{last:L?L.d:null,assumed:L?L.assumed:false,due,grace,st,noGrace:x.dl===x.due}};
+ return{REC:mk("REC"),PC:mk("PC"),base:ch.base,baseChanged:ch.baseChanged}}
 const CST={VALID:["C","Valid"],SOON:["P","Due soon"],DUE:["P","Due this month"],GRACE:["P","In grace month"],EXPIRED:["X","Expired"]};
 const curCell=c=>c?`<span class="pill ${CST[c.st][0]}">${CST[c.st][1]}</span><small>due ${ymTxt(c.due)} · grace/expiry ${ymTxt(c.grace)}</small>`:'<span class="note">no completed record</span>';
 const nameOf=b=>b.pilot?(pById(b.pilot)?.name||"Unknown pilot"):(b.pilotName||"");
@@ -424,13 +436,14 @@ function isoWeek(s){const d=pd(s);const t=new Date(Date.UTC(d.getFullYear(),d.ge
 const HOR=()=>+(G.horizon||3);
 function upcoming(p,k,fl){fl=fl||fleet;return B.filter(b=>b.pilot===p.id&&b.kind===k&&fleetOf(b)===fl&&isOpenSt(b)&&lastDay(b)>=today).sort((a,b)=>first(a)<first(b)?-1:1)[0]}
 function nextDue(p,k,fl){const c=currency(p,fl)[k];if(c)return{due:c.due,grace:c.grace,rec:true};const bm=MON.indexOf(p.base);if(bm<0)return null;const km=k==="REC"?bm:(bm+6)%12;const hist=p.recTo||p.pcTo||p.recDone||p.pcDone||B.some(b=>b.pilot===p.id&&fleetOf(b)===(fl||fleet)&&b.status==="COMPLETED"&&b.kind!=="OTHER");let q=hist?nowN-6:nowN-1;while(((q-km)%12+12)%12)q++;const d=ym(0,q);return{due:d,grace:ym(d.y,d.m+1)}}
-function planState(p,k,fl){const nd=nextDue(p,k,fl);let b=upcoming(p,k,fl);if(!b&&k==="PC"&&nd){const r=upcoming(p,"REC",fl);if(r){const n=ymNum(ymOf(first(r)));if(n<=ymNum(nd.grace)||nowN>ymNum(nd.grace))b=r}}
+function planState(p,k,fl){const nd=nextDue(p,k,fl);let b=upcoming(p,k,fl);
  if(b)return{st:"SCHED",b,nd};if(!nd)return{st:"NOBASE",nd};
  const st=nowN>ymNum(nd.grace)?"OVERDUE":ymNum(nd.due)-nowN<=HOR()?"PENDING":"LATER";return{st,nd}}
-function pcWithRec(p,fl){const c=planState(p,"PC",fl);const r=planState(p,"REC",fl);if(c.st==="SCHED"&&c.b.kind==="REC"){const base=r.nd?r.nd.due:ymOf(first(c.b));const d=ym(base.y,base.m+6);return{due:d,grace:ym(d.y,d.m+1),b:c.b}}
+const baseTxt=(p,fl)=>{const c=currency(p,fl);if(c.base===undefined||!c.baseChanged)return esc(p.base||"—");return`${MON[c.base]} <span class="amb">(was ${esc(p.base)})</span>`};
+function pcWithRec(p,fl){return null;const c=planState(p,"PC",fl);const r=planState(p,"REC",fl);if(c.st==="SCHED"&&c.b.kind==="REC"){const base=r.nd?r.nd.due:ymOf(first(c.b));const d=ym(base.y,base.m+6);return{due:d,grace:ym(d.y,d.m+1),b:c.b}}
  if(c.st!=="SCHED"&&r.nd&&c.nd&&ymNum(c.nd.due)>=ymNum(r.nd.due)-1&&ymNum(c.nd.due)<=ymNum(r.nd.grace)){const d=ym(r.nd.due.y,r.nd.due.m+6);return{due:d,grace:ym(d.y,d.m+1),b:r.st==="SCHED"?r.b:null,recDue:r.nd.due}}return null}
 const PS={SCHED:["C","Scheduled"],PENDING:["P","To plan"],OVERDUE:["X","Overdue"],LATER:["N","Not due yet"],NOBASE:["N","No base month"]};
-const psCell=s=>`<span class="pill ${PS[s.st][0]}">${PS[s.st][1]}</span><small>${s.st==="SCHED"?`${esc(STL[s.b.status]?.[1]||"")} · ${esc(span(s.b))}`:s.nd?`due ${ymTxt(s.nd.due)} · grace ${ymTxt(s.nd.grace)}`:"set base month on profile"}</small>`;
+const psCell=s=>`<span class="pill ${PS[s.st][0]}">${PS[s.st][1]}</span><small>${s.st==="SCHED"?`${esc(STL[s.b.status]?.[1]||"")} · ${esc(span(s.b))}`:s.nd?`due ${ymTxt(s.nd.due)} · ${ymNum(s.nd.grace)===ymNum(s.nd.due)?'<span class="red">no grace</span>':"grace "+ymTxt(s.nd.grace)}`:"set base month on profile"}</small>`;
 function stats(){const ps=FP();const st={SCHED:0,PENDING:0,OVERDUE:0,LATER:0,NOBASE:0};for(const p of ps)for(const k of["REC","PC"])st[planState(p,k).st]++;
  const fb=FB().filter(booked_);const up=fb.filter(b=>isOpenSt(b)&&lastDay(b)>=today);
  return{crew:ps.length,...st,planned:up.filter(b=>b.status==="PLANNED").length,confirmed:up.filter(b=>b.status==="CONFIRMED").length,upcoming:up.length,completed:fb.filter(b=>b.status==="COMPLETED").length}}
@@ -530,11 +543,7 @@ function dueItems(){const out=[];const lim=nowN+dRange-1;
   const mk=(k,st,both)=>({p,k,st,both,m:(st.st==="OVERDUE"||ymNum(st.nd.grace)<nowN)?-1:ymNum(st.nd.due)});
   const inR=st=>st.nd&&(st.st==="OVERDUE"||(st.st==="SCHED"&&ymNum(st.nd.grace)<nowN)||(ymNum(st.nd.due)<=lim&&ymNum(st.nd.grace)>=nowN));
   const rIn=inR(r),cIn=inR(c);
-  const cov=r.nd&&c.nd&&ymNum(c.nd.due)>=ymNum(r.nd.due)-1&&ymNum(c.nd.due)<=ymNum(r.nd.grace);
-  if(cov){if(rIn)out.push(mk("REC",r,true));continue}
-  const same=rIn&&cIn&&((r.st==="SCHED"&&c.st==="SCHED"&&c.b===r.b)||(r.st!=="SCHED"&&c.st!=="SCHED"&&ymNum(c.nd.grace)>=ymNum(r.nd.due)-1));
-  if(same)out.push(mk("REC",r.st==="SCHED"?r:{...r,st:(r.st==="OVERDUE"||c.st==="OVERDUE")?"OVERDUE":r.st,nd:{due:ymNum(c.nd.due)<ymNum(r.nd.due)?c.nd.due:r.nd.due,grace:r.nd.grace}},true));
-  else{if(rIn)out.push(mk("REC",r));if(cIn)out.push(mk("PC",c))}}
+  if(rIn)out.push(mk("REC",r));if(cIn)out.push(mk("PC",c))}
  return out}
 function dueList(){
  const all=dueItems();dLast=all;const q=dQ.toLowerCase();for(const k of [...dSel])if(!all.some(x=>x.p.id+"|"+x.k===k&&x.st.st!=="SCHED"))dSel.delete(k);
@@ -544,7 +553,7 @@ function dueList(){
  const groups=[];for(const x of list){const key=x.m<0?"over":String(x.m);let g=groups.find(g=>g.key===key);if(!g){g={key,title:x.m<0?"Overdue – past grace month (book first)":`Due ${ymTxt(ym(0,x.m))}`,items:[]};groups.push(g)}g.items.push(x)}
  const row=x=>{const st=x.st;const tr=x.k==="REC"?"Recurrent":"VFR / IFR / PC";
   const stat=st.st==="SCHED"?`<span class="sbadge ${STL[st.st==="SCHED"?st.b.status:""]?.[0]}">${st.b.status==="CONFIRMED"?"✔ Confirmed":"○ Planned"}</span>`:`<span class="sbadge X">${st.st==="OVERDUE"?"Overdue":"Not scheduled"}</span>`;
-  const key=x.p.id+"|"+x.k;return`<tr${st.st==="SCHED"?` class="click" data-open="${esc(st.b.id)}"`:""}><td>${st.st==="SCHED"?"":`<input type="checkbox" class="dsel" data-dsel="${esc(key)}" ${dSel.has(key)?"checked":""} aria-label="Select ${esc(x.p.name)}"> `}<button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><small>${esc(x.p.role||"")} · EPN ${esc(x.p.epn||"—")} · base ${esc(x.p.base||"—")}</small></td><td>${tr}</td><td class="mono">${st.nd?`${ymTxt(st.nd.due)}<small>grace ${ymTxt(st.nd.grace)}</small>`:"—"}</td><td class="mono">${st.st==="SCHED"?esc(span(st.b)):"—"}</td><td>${stat}</td><td class="r">${st.st==="SCHED"?"":`<button class="sm" data-done1="${esc(key)}" title="Already trained – enter the dates">Done ✓</button> <button class="primary sm" data-bookfor="${esc(x.p.id)}" data-bk="${x.k}">Book</button>`}</td></tr>`};
+  const key=x.p.id+"|"+x.k;return`<tr${st.st==="SCHED"?` class="click" data-open="${esc(st.b.id)}"`:""}><td>${st.st==="SCHED"?"":`<input type="checkbox" class="dsel" data-dsel="${esc(key)}" ${dSel.has(key)?"checked":""} aria-label="Select ${esc(x.p.name)}"> `}<button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><small>${esc(x.p.role||"")} · EPN ${esc(x.p.epn||"—")} · base ${baseTxt(x.p)}</small></td><td>${tr}</td><td class="mono">${st.nd?`${ymTxt(st.nd.due)}<small>${ymNum(st.nd.grace)===ymNum(st.nd.due)?'<span class="red">no grace – must be done this month</span>':"grace "+ymTxt(st.nd.grace)}</small>`:"—"}</td><td class="mono">${st.st==="SCHED"?esc(span(st.b)):"—"}</td><td>${stat}</td><td class="r">${st.st==="SCHED"?"":`<button class="sm" data-done1="${esc(key)}" title="Already trained – enter the dates">Done ✓</button> <button class="primary sm" data-bookfor="${esc(x.p.id)}" data-bk="${x.k}">Book</button>`}</td></tr>`};
  $("#view").innerHTML=`<div class="tb"><h2 style="margin:0 12px 0 0;font-size:22px">${fleet} · due in the next</h2>
  <div class="grp2">${[[3,"3 months"],[6,"6 months"]].map(([n,l])=>`<button data-dr="${n}" aria-pressed="${dRange===n}">${l}</button>`).join("")}</div>
  <input id="dq" placeholder="Find a pilot…" value="${esc(dQ)}" aria-label="Find a pilot" style="width:200px"><span class="sp"></span>${dSel.size?`<button class="primary" data-donesel="1">Mark ${dSel.size} selected as completed</button><button data-clrsel="1">Clear</button>`:`<span class="note">Tick pilots who already trained, or use Done ✓</span>`}</div>
@@ -830,7 +839,7 @@ function crew(){
  <div class="chips">${[["all","All"],["todo","To plan"],["over","Overdue"]].map(([k,l])=>`<button data-cf="${k}" aria-pressed="${crewFilter===k}">${l} <span class="cnt">${base.filter(CF[k]).length}</span></button>`).join("")}<button data-cf="removed" aria-pressed="false">Removed <span class="cnt">${gone.length}</span></button></div>
  <button data-addp="1">＋ Add pilot</button></div>
  <div class="tbl scroll"><table class="simple"><thead><tr><th>Pilot</th><th>Base</th><th>Recurrent</th><th>PC</th></tr></thead><tbody>
- ${rows.map(p=>`<tr class="click" data-pilot="${esc(p.id)}"><td><b>${esc(p.name)}</b><small>${esc(p.role)} · EPN ${esc(p.epn)}</small></td><td>${esc(p.base||"—")}</td><td>${cell(p,"REC")}</td><td>${cell(p,"PC")}</td></tr>`).join("")||'<tr><td colspan="4">No pilots match.</td></tr>'}
+ ${rows.map(p=>`<tr class="click" data-pilot="${esc(p.id)}"><td><b>${esc(p.name)}</b><small>${esc(p.role)} · EPN ${esc(p.epn)}</small></td><td>${baseTxt(p)}</td><td>${cell(p,"REC")}</td><td>${cell(p,"PC")}</td></tr>`).join("")||'<tr><td colspan="4">No pilots match.</td></tr>'}
  </tbody></table></div>`;
 }
 $("#view").addEventListener("change",async e=>{
@@ -867,9 +876,9 @@ function goBack(){const b=backTo;view=b.view;history.replaceState(null,"","#"+b.
 function profile(){
  const p=pById(profileId)||FP()[0];if(!p){$("#view").innerHTML='<p>No pilots yet.</p>';return}profileId=p.id;
  const bs=B.filter(b=>b.pilot===p.id).sort((a,b)=>first(a)<first(b)?1:-1);
- const line=(f,k)=>{const s=planState(p,k,f);const c=currency(p,f)[k];const w=k==="PC"?pcWithRec(p,f):null;if(w)return`<tr><td>${f} PC</td><td>${c?(c.assumed?`assumed done ${MON[+c.last.slice(5,7)-1]} ${c.last.slice(0,4)}`:`last done ${esc(short(c.last))} ${c.last.slice(0,4)}`):'<span class="note">no record</span>'}</td><td>${w.b?`Included in the recurrent ${esc(span(w.b))}`:`Comes with the recurrent (${ymTxt(w.recDue)})`} · next PC due ${ymTxt(w.due)} · grace ${ymTxt(w.grace)}</td><td></td></tr>`;return`<tr><td>${f} ${k==="REC"?"Recurrent":"PC"}</td><td>${c?`${c.assumed?`assumed done ${MON[+c.last.slice(5,7)-1]} ${c.last.slice(0,4)}`:`last done ${esc(short(c.last))} ${c.last.slice(0,4)}`}`:'<span class="note">no record</span>'}</td><td>${s.st==="SCHED"?`${stPill(s.b.status)} ${esc(span(s.b))}`:s.nd?`${s.st==="OVERDUE"?'<span class="red">Overdue</span> – ':s.st==="PENDING"?'<span class="amb">To plan</span> – ':""}due ${ymTxt(s.nd.due)} · grace ${ymTxt(s.nd.grace)}`:"set base month"}</td><td class="r">${s.st==="SCHED"?"":`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="${k}">Book</button>`}</td></tr>`};
+ const line=(f,k)=>{const s=planState(p,k,f);const c=currency(p,f)[k];const w=k==="PC"?pcWithRec(p,f):null;if(w)return`<tr><td>${f} PC</td><td>${c&&c.last?(c.assumed?`assumed done ${MON[+c.last.slice(5,7)-1]} ${c.last.slice(0,4)}`:`last done ${esc(short(c.last))} ${c.last.slice(0,4)}`):'<span class="note">no record</span>'}</td><td>${w.b?`Included in the recurrent ${esc(span(w.b))}`:`Comes with the recurrent (${ymTxt(w.recDue)})`} · next PC due ${ymTxt(w.due)} · grace ${ymTxt(w.grace)}</td><td></td></tr>`;return`<tr><td>${f} ${k==="REC"?"Recurrent":"PC"}</td><td>${c&&c.last?`${c.assumed?`assumed done ${MON[+c.last.slice(5,7)-1]} ${c.last.slice(0,4)}`:`last done ${esc(short(c.last))} ${c.last.slice(0,4)}`}`:'<span class="note">no record</span>'}</td><td>${s.st==="SCHED"?`${stPill(s.b.status)} ${esc(span(s.b))}`:s.nd?`${s.st==="OVERDUE"?'<span class="red">Overdue</span> – ':s.st==="PENDING"?'<span class="amb">To plan</span> – ':""}due ${ymTxt(s.nd.due)} · ${ymNum(s.nd.grace)===ymNum(s.nd.due)?'<span class="red">no grace</span>':"grace "+ymTxt(s.nd.grace)}`:"set base month"}</td><td class="r">${s.st==="SCHED"?"":`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="${k}">Book</button>`}</td></tr>`};
  $("#view").innerHTML=`<div class="bar"><button data-goback="1">← Back to ${esc(VNAME[backTo.view]||"Crew")}</button></div>
- ${p.inactive?`<div class="sec" style="border-color:#f0525a!important;display:flex;gap:12px;align-items:center;justify-content:space-between"><span><b>Removed</b> · ${esc(p.leftReason||"")} ${p.leftOn?esc(nice(p.leftOn)):""} – not shown in Due list or Crew</span><button class="primary sm" data-restore="${esc(p.id)}">Restore</button></div>`:""}<div class="sec"><h2 style="margin:0;font-size:32px">${esc(p.name)}</h2><p class="note" style="margin:2px 0 12px">${esc(p.role)} · EPN ${esc(p.epn)} · base month <b>${esc(p.base||"—")}</b> · ${esc(fleetsOf(p).join(" / "))}${p.email?" · "+esc(p.email):""}</p>
+ ${p.inactive?`<div class="sec" style="border-color:#f0525a!important;display:flex;gap:12px;align-items:center;justify-content:space-between"><span><b>Removed</b> · ${esc(p.leftReason||"")} ${p.leftOn?esc(nice(p.leftOn)):""} – not shown in Due list or Crew</span><button class="primary sm" data-restore="${esc(p.id)}">Restore</button></div>`:""}<div class="sec"><h2 style="margin:0;font-size:32px">${esc(p.name)}</h2><p class="note" style="margin:2px 0 12px">${esc(p.role)} · EPN ${esc(p.epn)} · base month <b>${baseTxt(p)}</b> · ${esc(fleetsOf(p).join(" / "))}${p.email?" · "+esc(p.email):""}</p>
  <table class="simple"><tbody>${fleetsOf(p).flatMap(f=>[line(f,"REC"),line(f,"PC")]).join("")}</tbody></table></div>
  <div class="sec"><h3>Rotation</h3><div class="f"><label>First day of any ON rotation<input type="date" data-pf="rot" value="${esc(p.rot||"")}"></label><label>ON days<input type="number" data-pf="rotOn" value="${esc(p.rotOn||"")}" placeholder="${G.on}"></label><label>OFF days<input type="number" data-pf="rotOff" value="${esc(p.rotOff||"")}" placeholder="${G.off}"></label></div>
  <p>${p.rot?`<b>${esc(nextOn(p))}</b> · ${onD(p)} ON / ${offD(p)} OFF`:'<span class="note">Not set – enter it so booking can show ON/OFF weeks.</span>'}</p></div>
