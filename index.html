@@ -294,6 +294,19 @@ table.due td:nth-child(1){width:32%}table.due td:nth-child(2){width:14%}table.du
 tr.cutrow td{padding:6px 10px;background:repeating-linear-gradient(135deg,transparent 0 8px,#ffffff06 8px 16px)}
 .dsel{width:18px;height:18px;min-height:0!important;padding:0!important;vertical-align:-4px;margin:0 8px 0 0;accent-color:var(--acc)}
 </style>
+<style>
+/* sticky headings */
+:root{--hh:53px}
+@media(min-width:760px){#view .scroll,#view .tbl{overflow:visible!important}}
+#view table:not(.board) thead th{position:sticky;top:var(--hh);z-index:6;background:var(--panel2)!important;box-shadow:0 1px 0 var(--line)}
+#view .tl table.board thead th{position:sticky}
+.xw{overflow:clip!important}
+.xw .xwh{position:sticky;top:var(--hh);z-index:6}
+.xw .xl tr.grp td{position:sticky;top:calc(var(--hh) + 44px);z-index:5}
+.duesec .dh2{position:sticky;top:var(--hh);z-index:7;background:var(--panel);margin:-12px -14px 6px;padding:10px 14px;border-radius:12px 12px 0 0;box-shadow:0 1px 0 var(--line)}
+.duesec{overflow:clip}
+#view .duesec table.due thead th{top:calc(var(--hh) + 42px);z-index:6}
+</style>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
 
@@ -992,6 +1005,8 @@ function rosterImport(wb){const raw=parseRoster(wb);const yrs=[...new Set(raw.fl
   $("#ryes").onclick=async()=>{$("#ryes").disabled=true;const all=[...pl.add,...pl.upd];let i=0;for(const b of all){await saveBooking(b);if(++i%25===0)$("#rprog").textContent=`Saving ${i}/${all.length}…`}$("#dlg").close();toast(`Roster ${year}: ${pl.add.length} added · ${pl.upd.length} marked completed`)}};
  draw();if(!$("#dlg").open)$("#dlg").showModal()}
 
+
+const setHH=()=>{const h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--hh",h.offsetHeight+"px")};window.addEventListener("resize",setHH);setTimeout(setHH,0);
 /* ---------- linked Excel files (Edge / Chrome, no IT needed) ---------- */
 let linkBoot=false,LINKS=[],linkState={};const canLink=!!window.showOpenFilePicker;
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open("thc-links",1);r.onupgradeneeded=()=>r.result.createObjectStore("h");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
