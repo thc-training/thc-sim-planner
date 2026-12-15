@@ -523,6 +523,8 @@ function dueItems(){const out=[];const lim=nowN+dRange-1;
   const mk=(k,st,both)=>({p,k,st,both,m:(st.st==="OVERDUE"||ymNum(st.nd.grace)<nowN)?-1:ymNum(st.nd.due)});
   const inR=st=>st.nd&&(st.st==="OVERDUE"||(st.st==="SCHED"&&ymNum(st.nd.grace)<nowN)||(ymNum(st.nd.due)<=lim&&ymNum(st.nd.grace)>=nowN));
   const rIn=inR(r),cIn=inR(c);
+  const cov=r.nd&&c.nd&&ymNum(c.nd.due)>=ymNum(r.nd.due)-1&&ymNum(c.nd.due)<=ymNum(r.nd.grace);
+  if(cov){if(rIn)out.push(mk("REC",r,true));continue}
   const same=rIn&&cIn&&((r.st==="SCHED"&&c.st==="SCHED"&&c.b===r.b)||(r.st!=="SCHED"&&c.st!=="SCHED"&&ymNum(c.nd.grace)>=ymNum(r.nd.due)-1));
   if(same)out.push(mk("REC",r.st==="SCHED"?r:{...r,st:(r.st==="OVERDUE"||c.st==="OVERDUE")?"OVERDUE":r.st,nd:{due:ymNum(c.nd.due)<ymNum(r.nd.due)?c.nd.due:r.nd.due,grace:r.nd.grace}},true));
   else{if(rIn)out.push(mk("REC",r));if(cIn)out.push(mk("PC",c))}}
