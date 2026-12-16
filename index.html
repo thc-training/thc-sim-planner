@@ -48,7 +48,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
 </style>
 <div class="shell">
 <aside class="side" id="side">
- <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12h18M12 3v18"/><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="3"/></svg></div><div><b>SIM PLANNER</b><small>TRAINING SCHEDULER</small></div></div>
+ <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12h18M12 3v18"/><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="3"/></svg></div><div><b>Sim Planner</b><small>Training scheduler</small></div></div>
  <div class="slabel">Fleet</div><div id="fleets" aria-label="Fleet"></div>
  <div class="slabel">Menu</div><nav id="nav" aria-label="Main"></nav>
  <div class="sfoot"><div id="syncinfo"></div><button id="themebtn" class="ghost" aria-label="Switch light or dark theme"></button></div>
@@ -512,6 +512,17 @@ html[data-theme=deck] #linkbar{background:#2a1d06;border-color:#f5a52466;color:#
 html[data-theme=deck] .sync.ok i{background:#34d399;box-shadow:0 0 8px #34d399}
 html[data-theme=deck] .bk{border-color:#3dd6f5!important;color:#5fe0fa!important}
 </style>
+<style>
+/* Corporate polish (light) */
+html[data-theme=light] .brand .mark{background:#2563eb;color:#fff;border:0;box-shadow:none}
+html[data-theme=light] .brand b{font:700 16px Inter;letter-spacing:-.01em}
+html[data-theme=light] .brand small{font:500 12px Inter;color:#94a3b8}
+html[data-theme=light] .side{border-right:1px solid #0b1220}
+html[data-theme=light] .hc,html[data-theme=light] .kc,html[data-theme=light] .sec,html[data-theme=light] .xw,html[data-theme=light] .card{border-radius:10px}
+html[data-theme=light] .hc::after{display:none}
+html[data-theme=light] button.primary{box-shadow:none}
+html[data-theme=deck] .brand b,html[data-theme=deck] .brand small{text-transform:uppercase}
+</style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
@@ -679,7 +690,7 @@ const ICO={"home":"<rect x='3' y='3' width='7' height='9' rx='1.5'/><rect x='14'
 const ico=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||""}</svg>`;
 function sideInfo(){const el=$("#syncinfo");if(!el)return;const n=Object.keys(linkState||{}).length;const ok=Object.values(linkState||{}).filter(v=>v.status==="ok");
  el.innerHTML=n?`<div class="sync ${ok.length===n?"ok":"warn"}"><i></i><span>${ok.length===n?"Excel linked":"Excel needs reconnect"}<small>${ok.length?"checked "+ok[0].at.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"click Allow in the bar"}</small></span></div>`:`<div class="sync"><i></i><span>Excel not linked<small>Setup → Linked Excel</small></span></div>`;
- $("#themebtn").innerHTML=document.documentElement.dataset.theme==="light"?"☾ Deck mode":"☀ Light mode"}
+ $("#themebtn").innerHTML=document.documentElement.dataset.theme==="light"?"☾ Dark mode":"☀ Light mode"}
 function render(){
  kpis();
  $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k||(view==="pilot"&&k===(backTo.view||"crew"))}">${ico(k)}<span>${l}</span></button>`).join("");
@@ -782,7 +793,7 @@ async function quickBookNV(pid,k,w){const p=pById(pid);const lab=k==="NVE"?"NVIS
 /* ---------- dashboard with charts ---------- */
 const CC={get sched(){return isDeck()?"#34d399":"#16a34a"},get need(){return isDeck()?"#f5a524":"#d97706"},get over(){return isDeck()?"#fb5a6e":"#dc2626"},get done(){return isDeck()?"#3dd6f5":"#2563eb"},track:"var(--off)",ink:"var(--ink)",mute:"var(--mute)"};
 const avatar=(name,sz)=>{const ini=String(name||"?").split(/\s+/).filter(Boolean);const t=((ini[0]||"?")[0]+(ini.length>1?ini[ini.length-1][0]:"")).toUpperCase();return`<span class="av${sz?" "+sz:""}" aria-hidden="true">${esc(t)}</span>`};
-const isDeck=()=>document.documentElement.dataset.theme!=="light";
+const isDeck=()=>document.documentElement.dataset.theme==="deck";
 function tipAttr(t){return` data-tip="${esc(t)}"`}
 document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");const el=$("#tipbox");if(!el)return;if(!t){el.hidden=true;return}el.innerHTML=t.dataset.tip;el.hidden=false;const x=Math.min(window.innerWidth-el.offsetWidth-12,e.clientX+14),y=Math.max(8,e.clientY-el.offsetHeight-10);el.style.left=x+"px";el.style.top=y+"px"});
 function stackBars(cats,series,h,W){h=h||220;W=W||640;const P={l:30,r:6,t:14,b:26},iw=W-P.l-P.r,ih=h-P.t-P.b;const tot=cats.map((_,i)=>series.reduce((a,s)=>a+s.v[i],0));const mx=Math.max(4,...tot);const step=Math.ceil(mx/4);const top=step*4;
@@ -827,7 +838,7 @@ function homeDash(){
    <button class="primary" data-tabgo="due" style="width:100%;margin-top:12px">Open due list</button></section>
   <section class="sec"><div class="ch"><div><h3>Slot use · next 8 weeks</h3><p class="note">REC + PC slots booked vs available</p></div></div>${hbars(util.map(u=>({...u})),umax)}<p class="note" style="margin-top:6px">Line = slots available that week</p></section>
   <section class="sec"><div class="ch"><div><h3>Completed in ${yr}</h3><p class="note">REC + PC per month</p></div></div>${stackBars(MON.map(m=>m.slice(0,1)+m.slice(1).toLowerCase()),[{n:"Completed",c:CC.done,v:doneM}],230,380)}</section>
-  <section class="sec"><div class="ch"><div><h3>Crew by base month</h3><p class="note">Current base month (after any change)</p></div></div>${stackBars(MON.map(m=>m.slice(0,1)+m.slice(1).toLowerCase()),[{n:"Pilots",c:isDeck()?"#7dd3fc":"#6366f1",v:baseC}],230,380)}</section>
+  <section class="sec"><div class="ch"><div><h3>Crew by base month</h3><p class="note">Current base month (after any change)</p></div></div>${stackBars(MON.map(m=>m.slice(0,1)+m.slice(1).toLowerCase()),[{n:"Pilots",c:isDeck()?"#7dd3fc":"#60a5fa",v:baseC}],230,380)}</section>
   ${nv?`<section class="sec"><div class="ch"><div><h3>NVIS status</h3><p class="note">${nv.cur+nv.ep+nv.pend} NVIS crew · AW139</p></div></div>
    <div class="nvbar">${[["Current",nv.cur,CC.sched],["Emergency due",nv.ep,CC.need],["Initial pending",nv.pend,isDeck()?"#4b6584":"#94a3b8"]].filter(x=>x[1]).map(([n,v,c])=>`<i style="flex:${v};background:${c}"${tipAttr(`${n}: <b>${v}</b>`)}></i>`).join("")}</div>
    <div class="dleg row3"><div><i style="background:${CC.sched}"></i>Current<b>${nv.cur}</b></div><div><i style="background:${CC.need}"></i>Emergency due<b>${nv.ep}</b></div><div><i style="background:${isDeck()?"#4b6584":"#94a3b8"}"></i>Initial pending<b>${nv.pend}</b></div></div></section>`:""}
@@ -1351,8 +1362,8 @@ function rosterImport(wb){const raw=parseRoster(wb);const yrs=[...new Set(raw.fl
  draw();if(!$("#dlg").open)$("#dlg").showModal()}
 
 
-try{let t=localStorage.getItem("theme2")||"deck";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="deck"}
-document.addEventListener("click",e=>{if(e.target.closest("#themebtn")){const t=document.documentElement.dataset.theme==="light"?"deck":"light";document.documentElement.dataset.theme=t;try{localStorage.setItem("theme2",t)}catch(err){}sideInfo();if(view==="home")render()}if(e.target.closest("#menubtn"))document.body.classList.toggle("navopen")});
+try{let t=localStorage.getItem("theme3")||"light";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}
+document.addEventListener("click",e=>{if(e.target.closest("#themebtn")){const t=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=t;try{localStorage.setItem("theme3",t)}catch(err){}sideInfo();if(view==="home")render()}if(e.target.closest("#menubtn"))document.body.classList.toggle("navopen")});
 const setHH=()=>{const h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--hh",h.offsetHeight+"px")};window.addEventListener("resize",setHH);setTimeout(setHH,0);
 /* ---------- linked Excel files (Edge / Chrome, no IT needed) ---------- */
 let linkBoot=false,LINKS=[],linkState={};const canLink=!!window.showOpenFilePicker;
