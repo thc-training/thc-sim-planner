@@ -46,16 +46,21 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
 .note{font-size:13px;color:var(--mute)}
 #status{font-size:13px;color:var(--amb);min-height:18px}
 </style>
-<header><div class="hbar">
- <div class="logo" aria-label="THC Sim Planner"><span class="sw">⟋</span>THC<small>Sim Planner</small></div>
- <nav id="nav"></nav>
- <div class="hright"><div id="fleets" aria-label="Fleet"></div><div class="kpis" id="kpis"></div></div>
-</div></header>
+<div class="shell">
+<aside class="side" id="side">
+ <div class="brand"><div class="mark" aria-hidden="true">THC</div><div><b>Sim Planner</b><small>Training scheduling</small></div></div>
+ <div class="slabel">Fleet</div><div id="fleets" aria-label="Fleet"></div>
+ <div class="slabel">Menu</div><nav id="nav" aria-label="Main"></nav>
+ <div class="sfoot"><div id="syncinfo"></div><button id="themebtn" class="ghost" aria-label="Switch light or dark theme"></button></div>
+</aside>
+<div class="mainwrap">
+<header class="topbar"><button class="ghost menubtn" id="menubtn" aria-label="Menu">☰</button><div class="ptitle"><h1 id="ptitle"></h1><p id="psub"></p></div><div class="kpis" id="kpis"></div></header>
 <main>
 <div id="linkbar" hidden></div>
 <div id="status">Loading your planner…</div>
 <section id="view"></section>
 </main>
+</div></div>
 
 <style>
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 16px}
@@ -308,6 +313,108 @@ tr.cutrow td{padding:6px 10px;background:repeating-linear-gradient(135deg,transp
 .duesec{overflow:clip}
 #view .duesec table.due thead th{top:calc(var(--hh) + 42px);z-index:6}
 </style>
+<style>
+/* ===== professional theme ===== */
+html[data-theme=light]{color-scheme:light;--bg:#f4f6fa;--panel:#ffffff;--panel2:#f8fafc;--line:#e3e8ef;--ink:#0f172a;--mute:#64748b;--acc:#2563eb;--accink:#1d4ed8;--off:#eef2f7;--on:#fff4e5;--grn:#16a34a;--amb:#d97706;--red:#dc2626;--hdr:#ffffff;--side:#0f172a;--sideink:#cbd5e1;--shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06)}
+html[data-theme=dark]{color-scheme:dark;--bg:#0b0e22;--panel:#141935;--panel2:#1a2042;--line:#262d55;--ink:#e8ebf7;--mute:#8a92b8;--acc:#5b7cfa;--accink:#9db1ff;--off:#1f2547;--on:#3a2a12;--hdr:#141935;--side:#0a0d1f;--sideink:#aab1d6;--shadow:none}
+body{background:var(--bg)!important;color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--side);color:var(--sideink);display:flex;flex-direction:column;padding:18px 14px;gap:6px;z-index:30;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:2px 6px 14px;border-bottom:1px solid #ffffff14;margin-bottom:8px}
+.brand .mark{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,#e2462f,#b91c1c);color:#fff;display:grid;place-items:center;font:800 12px Inter;letter-spacing:.04em}
+.brand b{display:block;color:#fff;font:700 15px Inter}.brand small{color:#94a3b8;font-size:12px}
+.slabel{font:600 10.5px Inter;letter-spacing:.12em;text-transform:uppercase;color:#64748b;padding:10px 8px 4px}
+#fleets{display:grid!important;grid-template-columns:repeat(3,1fr);gap:4px;margin:0!important;background:#ffffff0d;border-radius:9px;padding:3px}
+#fleets button{background:transparent!important;border:0!important;color:#cbd5e1!important;min-height:30px!important;border-radius:7px!important;font:600 12.5px Inter!important;padding:0!important}
+#fleets button[aria-pressed=true]{background:#ffffff!important;color:#0f172a!important;box-shadow:0 1px 2px #0003}
+nav#nav{display:flex!important;flex-direction:column;gap:2px;margin:0!important;align-self:auto!important}
+nav#nav button{display:flex;align-items:center;gap:10px;min-height:40px!important;padding:0 10px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#cbd5e1!important;font:500 14px Inter!important;text-align:left;width:100%}
+nav#nav button:hover{background:#ffffff10!important;color:#fff!important}
+nav#nav button[aria-current=true]{background:#2563eb!important;color:#fff!important;border-bottom:0!important}
+.sfoot{margin-top:auto;display:grid;gap:8px;padding-top:12px;border-top:1px solid #ffffff14}
+.sync{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:#cbd5e1;padding:4px 6px}.sync i{width:8px;height:8px;border-radius:50%;background:#64748b;margin-top:6px;flex:none}.sync.ok i{background:#22c55e}.sync.warn i{background:#f59e0b}.sync small{display:block;color:#64748b}
+#themebtn{background:#ffffff0d!important;border:1px solid #ffffff1a!important;color:#cbd5e1!important;min-height:34px;border-radius:8px;font:500 12.5px Inter}
+.mainwrap{min-width:0;display:flex;flex-direction:column}
+header.topbar{position:sticky;top:0;z-index:20;background:var(--hdr)!important;border-bottom:1px solid var(--line)!important;padding:14px 28px!important;display:flex;align-items:center;gap:14px;min-height:68px;box-shadow:var(--shadow)}
+.ptitle h1{margin:0;font:700 20px/1.2 Inter!important;color:var(--ink);letter-spacing:-.01em}.ptitle p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.menubtn{display:none}
+main{max-width:1440px!important;width:100%;margin:0 auto!important;padding:22px 28px 60px!important}
+#status:empty{display:none}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{position:fixed;left:0;top:0;width:260px;transform:translateX(-105%);transition:transform .2s;box-shadow:0 0 40px #0006}body.navopen .side{transform:none}.menubtn{display:inline-flex}header.topbar{padding:10px 14px!important}main{padding:16px 14px 50px!important}}
+/* surfaces */
+.sec,.xw,.tbl,.kc,.card{background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:var(--shadow)}
+.sec{padding:18px 20px}
+.tbl{overflow:hidden}
+h3{font:600 16px Inter!important;color:var(--ink)}
+/* buttons & inputs */
+button{font-family:Inter,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:36px;padding:6px 14px;font-weight:500;cursor:pointer}
+button:hover{border-color:#94a3b8}
+button.primary{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important;font-weight:600}
+button.primary:hover{filter:brightness(1.06)}
+button.danger{background:transparent;border-color:#fca5a5;color:var(--red)}
+button.ghost{background:transparent}
+input,select,textarea{font-family:Inter,sans-serif;border:1px solid var(--line)!important;background:var(--panel)!important;color:var(--ink);border-radius:8px!important;min-height:38px;padding:6px 12px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:1px}
+.grp2{border:1px solid var(--line)!important;background:var(--panel)!important;border-radius:9px!important;padding:2px}.grp2 button{border-radius:7px!important;min-height:32px!important;font-weight:500}.grp2 button[aria-pressed=true]{background:var(--acc)!important;color:#fff!important}
+.chips button{border-radius:99px!important;min-height:34px;font-weight:500}.chips button[aria-pressed=true]{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+.cnt{background:var(--off)!important;color:var(--mute)!important;font-weight:600}
+.lnk{color:var(--accink)!important;font-weight:600;background:none;border:0;padding:0;min-height:0;text-align:left}
+/* KPI cards */
+.kstrip{gap:14px!important;margin-bottom:18px!important}
+.kc{padding:16px 18px!important;text-align:left;position:relative}
+.kc b{font:700 28px/1.1 Inter!important;color:var(--ink)!important;letter-spacing:-.02em}
+.kc i{font:600 11px Inter!important;letter-spacing:.06em!important;color:var(--mute)!important;text-transform:uppercase;margin-top:6px!important}
+.kc small{color:var(--mute)!important}
+.kc.warn{border-top:3px solid var(--amb)!important}.kc.bad{border-top:3px solid var(--red)!important}.kc.sel{outline:2px solid var(--acc)!important;outline-offset:-1px}
+.kc .meter{background:var(--off)!important}
+/* tables */
+table{border-collapse:separate;border-spacing:0;width:100%}
+th{font:600 11px Inter!important;letter-spacing:.06em!important;text-transform:uppercase;color:var(--mute)!important;background:var(--panel2)!important;padding:10px 12px!important;text-align:left;border-bottom:1px solid var(--line)!important}
+td{padding:12px!important;border-bottom:1px solid var(--line)!important;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0!important}
+tbody tr:hover td{background:color-mix(in srgb,var(--acc) 4%,transparent)}
+td small,table.simple td small{color:var(--mute)!important;font-size:12px}
+.mono{font-family:Inter,sans-serif!important;font-variant-numeric:tabular-nums}
+/* due list sections */
+.duesec{padding:0!important;overflow:clip}
+.duesec .dh2{margin:0!important;padding:14px 20px!important;background:var(--panel)!important;border-bottom:1px solid var(--line);border-radius:12px 12px 0 0}
+.duesec .dh2 h3{font-size:15px!important}
+.duesec.over{border-left:4px solid var(--red)!important}
+/* badges */
+.sbadge{font:600 12px Inter!important;padding:3px 10px!important;border-radius:99px!important}
+html[data-theme=light] .sbadge.C{background:#dcfce7!important;color:#166534!important;border:1px solid #bbf7d0!important}
+html[data-theme=light] .sbadge.P{background:#fef3c7!important;color:#92400e!important;border:1px solid #fde68a!important}
+html[data-theme=light] .sbadge.X{background:#fee2e2!important;color:#991b1b!important;border:1px solid #fecaca!important}
+.pill{border-radius:99px!important;font:600 12px Inter!important;padding:2px 10px!important}
+html[data-theme=light] .pill.P{background:#fef3c7!important;color:#92400e!important}html[data-theme=light] .pill.C{background:#dcfce7!important;color:#166534!important}html[data-theme=light] .pill.D{background:#dbeafe!important;color:#1e40af!important}html[data-theme=light] .pill.X{background:#fee2e2!important;color:#991b1b!important}html[data-theme=light] .pill.N{background:#f1f5f9!important;color:#475569!important}
+html[data-theme=light] .nvtag{background:#ede9fe!important;color:#6d28d9!important;border-color:#ddd6fe!important}
+html[data-theme=light] .amb{color:#b45309!important}
+html[data-theme=light] .tag.toff{background:#f1f5f9;color:#334155;border-color:#cbd5e1}html[data-theme=light] .tag.ton{background:#fff4e5;color:#9a3412}
+/* courses */
+.xw{overflow:clip!important}
+.xwh{background:var(--panel)!important;border-bottom:1px solid var(--line);padding:14px 20px!important;color:var(--ink)!important}
+.xwh b{color:var(--ink)!important;font:700 16px Inter!important}.xwh span{color:var(--mute)}
+.seq{background:var(--panel2);padding:10px 20px!important;border-bottom:1px solid var(--line)}
+.xl tr.grp td{background:var(--panel2)!important;color:var(--mute)!important;font:600 11px Inter!important;letter-spacing:.08em!important}
+.bk{border:1px dashed var(--acc)!important;color:var(--acc)!important;background:transparent!important}
+/* dialogs */
+dialog{border-radius:14px!important;box-shadow:0 20px 60px rgba(15,23,42,.25)!important;padding:0!important}
+dialog .dh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}dialog .dh h2{font:600 17px Inter!important;margin:0}
+dialog .db{padding:18px 20px}
+dialog::backdrop{background:rgba(15,23,42,.45)}
+.stbig button{border-radius:10px!important}
+html[data-theme=light] #linkbar{background:#fffbeb;border-color:#fcd34d;color:#78350f}
+.tb{gap:10px!important;margin-bottom:16px!important}
+.tb h2{font:600 14px Inter!important;color:var(--mute)}
+input[type=checkbox],input[type=radio]{min-height:0!important;width:16px!important;height:16px!important;padding:0!important;margin:0 8px 0 0;vertical-align:-3px;accent-color:var(--acc)}
+.lnk{text-decoration:none!important}.lnk:hover{text-decoration:underline!important}
+.xw .xl tr.grp td{top:calc(var(--hh) + 51px)!important}
+#view .duesec table.due thead th{top:calc(var(--hh) + 51px)!important}
+.duesec .dh2{min-height:51px;box-sizing:border-box}
+.xwh{min-height:51px;box-sizing:border-box}
+table.due td:first-child{white-space:normal}
+.bar{gap:10px;margin-bottom:16px}
+</style>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
 
@@ -470,9 +577,17 @@ function kpis(){
  $("#fleets").innerHTML=FLEETS.map(f=>`<button data-fleet="${f}" aria-pressed="${f===fleet}">${f}</button>`).join("");
  $("#kpis").innerHTML="";
 }
+const ICO={"due": "<path d=\"M9 5h6M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1z\"/><path d=\"M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2\"/><path d=\"m9 14 2 2 4-4\"/>", "slots": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2\"/>", "crew": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2\"/>", "settings": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>"};
+const ico=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||""}</svg>`;
+function sideInfo(){const el=$("#syncinfo");if(!el)return;const n=Object.keys(linkState||{}).length;const ok=Object.values(linkState||{}).filter(v=>v.status==="ok");
+ el.innerHTML=n?`<div class="sync ${ok.length===n?"ok":"warn"}"><i></i><span>${ok.length===n?"Excel linked":"Excel needs reconnect"}<small>${ok.length?"checked "+ok[0].at.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"click Allow in the bar"}</small></span></div>`:`<div class="sync"><i></i><span>Excel not linked<small>Setup → Linked Excel</small></span></div>`;
+ $("#themebtn").innerHTML=document.documentElement.dataset.theme==="dark"?"☀ Light mode":"☾ Dark mode"}
 function render(){
  kpis();
- $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k||(view==="pilot"&&k===(backTo.view||"crew"))}">${l}</button>`).join("");
+ $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k||(view==="pilot"&&k===(backTo.view||"crew"))}">${ico(k)}<span>${l}</span></button>`).join("");
+ const PT={due:["Due list",`Training due in the next ${dRange} months · ${fleet}`],slots:["Courses",`Weekly course slots · ${fleet}`],crew:["Crew",`${FP().length} active pilots · ${fleet}`],settings:["Setup","Data, imports and planning rules"],pilot:["Pilot profile",fleet],sched:["Planning board",fleet],dash:["Plan",fleet],booked:["Booked",fleet]};
+ const pt=PT[view]||PT.due;$("#ptitle").textContent=pt[0];$("#psub").textContent=pt[1];document.title=pt[0]+" · THC Sim Planner";
+ sideInfo();document.body.classList.remove("navopen");
  if(!P.length&&view!=="settings"){$("#view").innerHTML=`<div class="sec"><h3>Welcome – load your data</h3><p>This planner keeps everything in this browser. Go to <b>Settings → Import backup</b> and choose your backup file, then import your slot booking workbook.</p><button class="primary" id="gotoset">Open Settings</button></div>`;return}
  ({due:dueList,sched,dash,slots,booked,crew,pilot:profile,rotation,settings}[view]||dueList)();
 }
@@ -584,7 +699,7 @@ function dueList(){
  const row=x=>{const st=x.st;const tr=NVL[x.k]?`<span class="nvtag">NVIS</span> ${x.k==="NVE"?"Emergency (1 h sim)":st.expiredEP?"Full recurrent (EP missed)":"Recurrent"}`:x.k==="REC"?"Recurrent":"VFR / IFR / PC";
   const stat=st.st==="SCHED"?`<span class="sbadge ${STL[st.st==="SCHED"?st.b.status:""]?.[0]}">${st.b.status==="CONFIRMED"?"✔ Confirmed":"○ Planned"}</span>`:`<span class="sbadge X">${st.st==="OVERDUE"?"Overdue":"Not scheduled"}</span>`;
   const key=x.p.id+"|"+x.k;return`<tr${st.st==="SCHED"?` class="click" data-open="${esc(st.b.id)}"`:""}><td>${st.st==="SCHED"?"":`<input type="checkbox" class="dsel" data-dsel="${esc(key)}" ${dSel.has(key)?"checked":""} aria-label="Select ${esc(x.p.name)}"> `}<button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><small>${esc(x.p.role||"")} · EPN ${esc(x.p.epn||"—")} · base ${baseTxt(x.p)}</small></td><td>${tr}</td><td class="mono">${st.nd?`${ymTxt(st.nd.due)}<small>${st.nd.exp?`<span class="red">expires ${esc(nice(st.nd.exp))} · no grace</span>`:ymNum(st.nd.grace)===ymNum(st.nd.due)?'<span class="red">no grace – must be done this month</span>':"grace "+ymTxt(st.nd.grace)}</small>`:"—"}</td><td class="mono">${st.st==="SCHED"?esc(span(st.b)):"—"}</td><td>${stat}</td><td class="r">${st.st==="SCHED"?"":`<button class="sm" data-done1="${esc(key)}" title="Already trained – enter the dates">Done ✓</button> <button class="primary sm" data-bookfor="${esc(x.p.id)}" data-bk="${x.k}">Book</button>`}</td></tr>`};
- $("#view").innerHTML=`${nvisBanner()}<div class="tb"><h2 style="margin:0 12px 0 0;font-size:22px">${fleet} · due in the next</h2>
+ $("#view").innerHTML=`${nvisBanner()}<div class="tb"><h2 style="margin:0 4px 0 0">Period</h2>
  <div class="grp2">${[[3,"3 months"],[6,"6 months"]].map(([n,l])=>`<button data-dr="${n}" aria-pressed="${dRange===n}">${l}</button>`).join("")}</div>
  <input id="dq" placeholder="Find a pilot…" value="${esc(dQ)}" aria-label="Find a pilot" style="width:200px"><span class="sp"></span>${dSel.size?`<button class="primary" data-donesel="1">Mark ${dSel.size} selected as completed</button><button data-clrsel="1">Clear</button>`:`<span class="note">Tick pilots who already trained, or use Done ✓</span>`}</div>
  <div class="kstrip" style="grid-template-columns:repeat(4,minmax(150px,1fr))">
@@ -1081,6 +1196,8 @@ function rosterImport(wb){const raw=parseRoster(wb);const yrs=[...new Set(raw.fl
  draw();if(!$("#dlg").open)$("#dlg").showModal()}
 
 
+try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"light"}catch(e){document.documentElement.dataset.theme="light"}
+document.addEventListener("click",e=>{if(e.target.closest("#themebtn")){const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("theme",t)}catch(err){}sideInfo()}if(e.target.closest("#menubtn"))document.body.classList.toggle("navopen")});
 const setHH=()=>{const h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--hh",h.offsetHeight+"px")};window.addEventListener("resize",setHH);setTimeout(setHH,0);
 /* ---------- linked Excel files (Edge / Chrome, no IT needed) ---------- */
 let linkBoot=false,LINKS=[],linkState={};const canLink=!!window.showOpenFilePicker;
@@ -1105,7 +1222,7 @@ async function syncLinks(user){if(syncing||!canLink)return;syncing=true;try{LINK
   linkState[h.name]={status:"ok",lastMod:f.lastModified,at:new Date(),r};
   if(r.add+r.upd+r.rem)toast(`Updated from <b>${esc(h.name)}</b>: ${r.add} new · ${r.upd} changed${r.rem?` · ${r.rem} removed`:""}`)}
   catch(e){linkState[h.name]={status:"error",msg:e.message||String(e)}}}}finally{syncing=false;linkUI()}}
-function linkUI(){const need=Object.entries(linkState).filter(([,v])=>v.status==="needs").map(([k])=>k);const bar=$("#linkbar");
+function linkUI(){sideInfo();const need=Object.entries(linkState).filter(([,v])=>v.status==="needs").map(([k])=>k);const bar=$("#linkbar");
  if(bar){bar.hidden=!need.length;bar.innerHTML=need.length?`<span>📎 Reconnect your Excel (${need.map(esc).join(", ")}) to get the latest bookings</span><button id="relink">Allow</button>`:""}
  const box=$("#linkbox");if(box)box.innerHTML=linkHTML()}
 function linkHTML(){if(!canLink)return'<p class="note">To link a file so the app updates by itself, open this app in <b>Microsoft Edge</b> or <b>Google Chrome</b> on your laptop.</p>';
