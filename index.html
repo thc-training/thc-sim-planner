@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>THC Sim Planner</title>
+<title>Sim Planner</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f1233">
 <link rel="icon" href="icons/icon-192.png">
@@ -48,7 +48,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
 </style>
 <div class="shell">
 <aside class="side" id="side">
- <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12h18M12 3v18"/><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="3"/></svg></div><div><b>THC PLANNER</b><small>TRAINING SCHEDULER</small></div></div>
+ <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12h18M12 3v18"/><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="3"/></svg></div><div><b>SIM PLANNER</b><small>TRAINING SCHEDULER</small></div></div>
  <div class="slabel">Fleet</div><div id="fleets" aria-label="Fleet"></div>
  <div class="slabel">Menu</div><nav id="nav" aria-label="Main"></nav>
  <div class="sfoot"><div id="syncinfo"></div><button id="themebtn" class="ghost" aria-label="Switch light or dark theme"></button></div>
@@ -684,7 +684,7 @@ function render(){
  kpis();
  $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k||(view==="pilot"&&k===(backTo.view||"crew"))}">${ico(k)}<span>${l}</span></button>`).join("");
  const PT={home:["Dashboard",`Training overview · ${fleet} · ${pd(today).toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"})}`],due:["Due list",`Training due in the next ${dRange} months · ${fleet}`],slots:["Courses",`Weekly course slots · ${fleet}`],crew:["Crew",`${FP().length} active pilots · ${fleet}`],settings:["Setup","Data, imports and planning rules"],pilot:["Pilot profile",fleet],sched:["Planning board",fleet],dash:["Plan",fleet],booked:["Booked",fleet]};
- const pt=PT[view]||PT.due;$("#ptitle").textContent=pt[0];$("#psub").textContent=pt[1];document.title=pt[0]+" · THC Sim Planner";
+ const pt=PT[view]||PT.due;$("#ptitle").textContent=pt[0];$("#psub").textContent=pt[1];document.title=pt[0]+" · Sim Planner";
  sideInfo();document.body.classList.remove("navopen");
  if(!P.length&&view!=="settings"){$("#view").innerHTML=`<div class="sec"><h3>Welcome – load your data</h3><p>This planner keeps everything in this browser. Go to <b>Settings → Import backup</b> and choose your backup file, then import your slot booking workbook.</p><button class="primary" id="gotoset">Open Settings</button></div>`;return}
  ({home:homeDash,due:dueList,sched,dash,slots,booked,crew,pilot:profile,rotation,settings}[view]||homeDash)();
