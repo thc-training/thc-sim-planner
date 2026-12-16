@@ -48,7 +48,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
 </style>
 <div class="shell">
 <aside class="side" id="side">
- <div class="brand"><div class="mark" aria-hidden="true">THC</div><div><b>Sim Planner</b><small>Training scheduling</small></div></div>
+ <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12h18M12 3v18"/><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="3"/></svg></div><div><b>THC PLANNER</b><small>TRAINING SCHEDULER</small></div></div>
  <div class="slabel">Fleet</div><div id="fleets" aria-label="Fleet"></div>
  <div class="slabel">Menu</div><nav id="nav" aria-label="Main"></nav>
  <div class="sfoot"><div id="syncinfo"></div><button id="themebtn" class="ghost" aria-label="Switch light or dark theme"></button></div>
@@ -441,6 +441,77 @@ svg.chart rect:hover{filter:brightness(1.1)}
 .pcell{display:flex;align-items:center;gap:10px}.pcell .dsel{margin:0!important;flex:none;width:16px!important;max-width:16px}
 .phead{display:flex;gap:16px;align-items:center;margin-bottom:6px}
 </style>
+<style>
+/* ===== DECK theme (SimDeck colour pattern) ===== */
+html[data-theme=deck]{color-scheme:dark;--bg:#061019;--panel:#0c1c2b;--panel2:#0f2436;--line:#1b3550;--ink:#e6f1fb;--mute:#7f99b3;--acc:#3dd6f5;--accink:#5fe0fa;--off:#16304a;--on:#3a2a12;--grn:#34d399;--amb:#f5a524;--red:#fb5a6e;--hdr:#081522;--side:#050d15;--sideink:#9fb6cc;--shadow:0 0 0 1px #0000}
+html[data-theme=deck] body{background:radial-gradient(1200px 600px at 70% -10%,#0d2a40 0%,transparent 60%),#061019!important}
+html[data-theme=deck] .side{background:linear-gradient(180deg,#071522,#050d15)!important;border-right:1px solid #13283d}
+html[data-theme=deck] .brand{border-bottom-color:#13283d}
+html[data-theme=deck] .brand .mark{background:transparent;border:1.5px solid #3dd6f5;color:#3dd6f5;box-shadow:0 0 14px #3dd6f533 inset,0 0 10px #3dd6f522}
+html[data-theme=deck] .brand b{font:800 15px Michroma,Inter,sans-serif;letter-spacing:.14em;color:#e6f1fb}
+html[data-theme=deck] .brand small{font:600 9.5px "JetBrains Mono",monospace;letter-spacing:.18em;color:#5f7d99}
+html[data-theme=deck] .slabel{font-family:"JetBrains Mono",monospace;color:#4f6c88;letter-spacing:.2em}
+html[data-theme=deck] #fleets{background:#0b1b2a!important;border:1px solid #17324a}
+html[data-theme=deck] #fleets button[aria-pressed=true]{background:#0f3a4d!important;color:#5fe0fa!important;box-shadow:inset 0 0 0 1px #3dd6f5,0 0 10px #3dd6f533}
+html[data-theme=deck] nav#nav button{color:#9fb6cc!important}
+html[data-theme=deck] nav#nav button[aria-current=true]{background:#0f3a4d!important;color:#5fe0fa!important;box-shadow:inset 0 0 0 1px #3dd6f566,0 0 12px #3dd6f522}
+html[data-theme=deck] .sfoot{border-top-color:#13283d}
+html[data-theme=deck] #themebtn{background:#0b1b2a!important;border-color:#17324a!important}
+html[data-theme=deck] header.topbar{background:#081522ee!important;border-bottom-color:#13283d!important;backdrop-filter:blur(6px)}
+html[data-theme=deck] .ptitle h1{font:700 19px Inter!important;letter-spacing:.02em}
+html[data-theme=deck] .ptitle p{font:500 12px "JetBrains Mono",monospace;letter-spacing:.06em;color:#6f8aa5}
+/* tiles & panels */
+html[data-theme=deck] .sec,html[data-theme=deck] .xw,html[data-theme=deck] .tbl,html[data-theme=deck] .kc,html[data-theme=deck] .card,html[data-theme=deck] .hc{background:linear-gradient(180deg,#0e2131,#0b1a28)!important;border:1px solid #1b3550!important;border-radius:12px!important;box-shadow:inset 0 1px 0 #ffffff08}
+html[data-theme=deck] .hc::after{background:#3dd6f50d}
+html[data-theme=deck] h3{font:600 12px "JetBrains Mono",monospace!important;letter-spacing:.16em;text-transform:uppercase;color:#a9c3da!important}
+html[data-theme=deck] .note{color:#6f8aa5}
+/* KPI numbers coloured by meaning */
+html[data-theme=deck] .hc b,html[data-theme=deck] .kc b{color:#3dd6f5!important;font-family:"JetBrains Mono",Inter,monospace!important;font-weight:700!important}
+html[data-theme=deck] .hc span:not(.hi){font:600 11px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#a9c3da}
+html[data-theme=deck] .hc:nth-child(2) b,html[data-theme=deck] .kc.warn b{color:#f5a524!important}
+html[data-theme=deck] .hc:nth-child(3) b{color:#34d399!important}
+html[data-theme=deck] .kc.bad b{color:#fb5a6e!important}
+html[data-theme=deck] .kc i{font-family:"JetBrains Mono",monospace!important;letter-spacing:.16em!important;color:#a9c3da!important}
+html[data-theme=deck] .kc.warn{border-top:1px solid #1b3550!important}html[data-theme=deck] .kc.bad{border-top:1px solid #1b3550!important}
+html[data-theme=deck] .kc .meter i{background:#3dd6f5!important;box-shadow:0 0 8px #3dd6f5}
+html[data-theme=deck] .hi{border:1px solid currentColor;background:transparent!important}
+html[data-theme=deck] .hi.b{color:#3dd6f5}html[data-theme=deck] .hi.a{color:#f5a524}html[data-theme=deck] .hi.g{color:#34d399}html[data-theme=deck] .hi.p{color:#a78bfa}
+/* buttons */
+html[data-theme=deck] button{background:#0c1f30;border-color:#1f3d5a;color:#d7e6f4}
+html[data-theme=deck] button:hover{border-color:#3dd6f5}
+html[data-theme=deck] button.primary{background:linear-gradient(180deg,#5fe7ff,#29c4e8)!important;border-color:#3dd6f5!important;color:#04202b!important;box-shadow:0 0 16px #3dd6f540;font-weight:700}
+html[data-theme=deck] button.danger{border-color:#fb5a6e66;color:#ff8a98}
+html[data-theme=deck] .grp2{background:#0b1b2a!important;border-color:#1b3550!important}
+html[data-theme=deck] .grp2 button[aria-pressed=true],html[data-theme=deck] .chips button[aria-pressed=true]{background:#0f3a4d!important;color:#5fe0fa!important;border-color:#3dd6f5!important;box-shadow:0 0 10px #3dd6f533}
+html[data-theme=deck] input,html[data-theme=deck] select,html[data-theme=deck] textarea{background:#0a1826!important;border-color:#1f3d5a!important;color:#e6f1fb}
+/* tables */
+html[data-theme=deck] th{background:#0f2436!important;color:#6f8aa5!important;font-family:"JetBrains Mono",monospace!important;letter-spacing:.14em!important}
+html[data-theme=deck] td{border-bottom-color:#16304a!important}
+html[data-theme=deck] tbody tr:hover td{background:#3dd6f50a}
+html[data-theme=deck] .duesec .dh2{background:#0e2131!important}
+html[data-theme=deck] .xwh{background:#0e2131!important}html[data-theme=deck] .xwh b{font-family:"JetBrains Mono",monospace!important;color:#5fe0fa!important;letter-spacing:.06em}
+html[data-theme=deck] .seq,html[data-theme=deck] .xl tr.grp td{background:#0b1b2a!important}
+/* badges: outlined, glowing */
+html[data-theme=deck] .sbadge,html[data-theme=deck] .pill{background:transparent!important;font:700 11px "JetBrains Mono",monospace!important;letter-spacing:.08em;text-transform:uppercase}
+html[data-theme=deck] .sbadge.C,html[data-theme=deck] .pill.C{color:#34d399!important;border:1px solid #34d39999!important;box-shadow:0 0 8px #34d39926}
+html[data-theme=deck] .sbadge.P,html[data-theme=deck] .pill.P{color:#f5a524!important;border:1px solid #f5a52499!important}
+html[data-theme=deck] .sbadge.X,html[data-theme=deck] .pill.X{color:#fb5a6e!important;border:1px solid #fb5a6e99!important}
+html[data-theme=deck] .pill.D{color:#3dd6f5!important;border:1px solid #3dd6f599!important}
+html[data-theme=deck] .pill.N{color:#7f99b3!important;border:1px solid #2a4560!important}
+html[data-theme=deck] .nvtag{background:transparent!important;color:#c4b5fd!important;border-color:#a78bfa88!important}
+html[data-theme=deck] .av{background:#0f3a4d;color:#5fe0fa;box-shadow:inset 0 0 0 1px #3dd6f566}
+html[data-theme=deck] .amb{color:#f5a524!important}html[data-theme=deck] .red{color:#fb5a6e!important}
+html[data-theme=deck] .lnk{color:#5fe0fa!important}
+html[data-theme=deck] .uprow{background:#0b1b2a}
+html[data-theme=deck] svg.chart .grid{stroke:#16304a}
+html[data-theme=deck] .ht{background:#16304a}html[data-theme=deck] .ht em{background:#e6f1fb}
+html[data-theme=deck] dialog{background:#0c1c2b!important;border:1px solid #1f3d5a!important}
+html[data-theme=deck] dialog .dh{border-bottom-color:#1b3550}
+html[data-theme=deck] .stbig button.on{box-shadow:0 0 14px currentColor}
+html[data-theme=deck] #linkbar{background:#2a1d06;border-color:#f5a52466;color:#fcd9a0}
+html[data-theme=deck] .sync.ok i{background:#34d399;box-shadow:0 0 8px #34d399}
+html[data-theme=deck] .bk{border-color:#3dd6f5!important;color:#5fe0fa!important}
+</style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
@@ -608,7 +679,7 @@ const ICO={"home":"<rect x='3' y='3' width='7' height='9' rx='1.5'/><rect x='14'
 const ico=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||""}</svg>`;
 function sideInfo(){const el=$("#syncinfo");if(!el)return;const n=Object.keys(linkState||{}).length;const ok=Object.values(linkState||{}).filter(v=>v.status==="ok");
  el.innerHTML=n?`<div class="sync ${ok.length===n?"ok":"warn"}"><i></i><span>${ok.length===n?"Excel linked":"Excel needs reconnect"}<small>${ok.length?"checked "+ok[0].at.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"click Allow in the bar"}</small></span></div>`:`<div class="sync"><i></i><span>Excel not linked<small>Setup → Linked Excel</small></span></div>`;
- $("#themebtn").innerHTML=document.documentElement.dataset.theme==="dark"?"☀ Light mode":"☾ Dark mode"}
+ $("#themebtn").innerHTML=document.documentElement.dataset.theme==="light"?"☾ Deck mode":"☀ Light mode"}
 function render(){
  kpis();
  $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k||(view==="pilot"&&k===(backTo.view||"crew"))}">${ico(k)}<span>${l}</span></button>`).join("");
@@ -709,8 +780,9 @@ function nvisCell(p){const v=nvisInfo(p);if(!v)return'<span class="note">—</sp
 async function quickBookNV(pid,k,w){const p=pById(pid);const lab=k==="NVE"?"NVIS EP":"NVIS REC";const b={id:newId(),fleet:"AW139",week:w,kind:"OTHER",label:lab,pilot:pid,pilotName:"",status:"PLANNED",source:"app",days:[{t:k==="NVE"?"NVIS REC EP (1 h, SIM)":"NVIS REC – GS 1 h · NP 2 h · EP 1 h",d:add(w,3)}]};await saveBooking(b);toast(`Booked <b>${esc(p.name)}</b> · ${NVL[k]} · week of ${nice(w)}`,()=>delBooking(b.id))}
 
 /* ---------- dashboard with charts ---------- */
-const CC={sched:"#16a34a",need:"#d97706",over:"#dc2626",done:"#2563eb",track:"var(--off)",ink:"var(--ink)",mute:"var(--mute)"};
+const CC={get sched(){return isDeck()?"#34d399":"#16a34a"},get need(){return isDeck()?"#f5a524":"#d97706"},get over(){return isDeck()?"#fb5a6e":"#dc2626"},get done(){return isDeck()?"#3dd6f5":"#2563eb"},track:"var(--off)",ink:"var(--ink)",mute:"var(--mute)"};
 const avatar=(name,sz)=>{const ini=String(name||"?").split(/\s+/).filter(Boolean);const t=((ini[0]||"?")[0]+(ini.length>1?ini[ini.length-1][0]:"")).toUpperCase();return`<span class="av${sz?" "+sz:""}" aria-hidden="true">${esc(t)}</span>`};
+const isDeck=()=>document.documentElement.dataset.theme!=="light";
 function tipAttr(t){return` data-tip="${esc(t)}"`}
 document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");const el=$("#tipbox");if(!el)return;if(!t){el.hidden=true;return}el.innerHTML=t.dataset.tip;el.hidden=false;const x=Math.min(window.innerWidth-el.offsetWidth-12,e.clientX+14),y=Math.max(8,e.clientY-el.offsetHeight-10);el.style.left=x+"px";el.style.top=y+"px"});
 function stackBars(cats,series,h,W){h=h||220;W=W||640;const P={l:30,r:6,t:14,b:26},iw=W-P.l-P.r,ih=h-P.t-P.b;const tot=cats.map((_,i)=>series.reduce((a,s)=>a+s.v[i],0));const mx=Math.max(4,...tot);const step=Math.ceil(mx/4);const top=step*4;
@@ -731,7 +803,7 @@ function homeDash(){
  const nS=all.filter(x=>x.st.st==="SCHED").length,nO=all.filter(x=>x.st.st==="OVERDUE").length,nN=all.length-nS-nO;
  const pct=all.length?Math.round(nS/all.length*100):0;
  const ws=weeks().filter(w=>w>=weekOf(today)).slice(0,8);
- const util=ws.map(w=>{const cap=capOf(w,"REC")+capOf(w,"PC");const bk=FB().filter(b=>b.week===w&&(b.kind==="REC"||b.kind==="PC")&&booked_(b)).length;return{n:`${short(w)}`,v:bk,cap,lab:`${bk}/${cap}`,tip:`Week of ${nice(w)}: ${bk} booked of ${cap} slots`,c:bk>=cap?"#2563eb":"#60a5fa"}});
+ const util=ws.map(w=>{const cap=capOf(w,"REC")+capOf(w,"PC");const bk=FB().filter(b=>b.week===w&&(b.kind==="REC"||b.kind==="PC")&&booked_(b)).length;return{n:`${short(w)}`,v:bk,cap,lab:`${bk}/${cap}`,tip:`Week of ${nice(w)}: ${bk} booked of ${cap} slots`,c:bk>=cap?(isDeck()?"#f5a524":"#2563eb"):(isDeck()?"#3dd6f5":"#60a5fa")}});
  const umax=Math.max(1,...util.map(u=>Math.max(u.v,u.cap)));
  const yr=today.slice(0,4);const doneM=Array.from({length:12},(_,i)=>FB().filter(b=>booked_(b)&&b.status==="COMPLETED"&&(b.kind==="REC"||b.kind==="PC")&&(b.doneTo||lastDay(b)).slice(0,7)===`${yr}-${String(i+1).padStart(2,"0")}`).length);
  const baseC=MON.map((m,i)=>FP().filter(p=>{const c=currency(p);return(c.base!==undefined?c.base:MON.indexOf(p.base))===i}).length);
@@ -755,10 +827,10 @@ function homeDash(){
    <button class="primary" data-tabgo="due" style="width:100%;margin-top:12px">Open due list</button></section>
   <section class="sec"><div class="ch"><div><h3>Slot use · next 8 weeks</h3><p class="note">REC + PC slots booked vs available</p></div></div>${hbars(util.map(u=>({...u})),umax)}<p class="note" style="margin-top:6px">Line = slots available that week</p></section>
   <section class="sec"><div class="ch"><div><h3>Completed in ${yr}</h3><p class="note">REC + PC per month</p></div></div>${stackBars(MON.map(m=>m.slice(0,1)+m.slice(1).toLowerCase()),[{n:"Completed",c:CC.done,v:doneM}],230,380)}</section>
-  <section class="sec"><div class="ch"><div><h3>Crew by base month</h3><p class="note">Current base month (after any change)</p></div></div>${stackBars(MON.map(m=>m.slice(0,1)+m.slice(1).toLowerCase()),[{n:"Pilots",c:"#6366f1",v:baseC}],230,380)}</section>
+  <section class="sec"><div class="ch"><div><h3>Crew by base month</h3><p class="note">Current base month (after any change)</p></div></div>${stackBars(MON.map(m=>m.slice(0,1)+m.slice(1).toLowerCase()),[{n:"Pilots",c:isDeck()?"#7dd3fc":"#6366f1",v:baseC}],230,380)}</section>
   ${nv?`<section class="sec"><div class="ch"><div><h3>NVIS status</h3><p class="note">${nv.cur+nv.ep+nv.pend} NVIS crew · AW139</p></div></div>
-   <div class="nvbar">${[["Current",nv.cur,"#16a34a"],["Emergency due",nv.ep,"#d97706"],["Initial pending",nv.pend,"#94a3b8"]].filter(x=>x[1]).map(([n,v,c])=>`<i style="flex:${v};background:${c}"${tipAttr(`${n}: <b>${v}</b>`)}></i>`).join("")}</div>
-   <div class="dleg row3"><div><i style="background:#16a34a"></i>Current<b>${nv.cur}</b></div><div><i style="background:#d97706"></i>Emergency due<b>${nv.ep}</b></div><div><i style="background:#94a3b8"></i>Initial pending<b>${nv.pend}</b></div></div></section>`:""}
+   <div class="nvbar">${[["Current",nv.cur,CC.sched],["Emergency due",nv.ep,CC.need],["Initial pending",nv.pend,isDeck()?"#4b6584":"#94a3b8"]].filter(x=>x[1]).map(([n,v,c])=>`<i style="flex:${v};background:${c}"${tipAttr(`${n}: <b>${v}</b>`)}></i>`).join("")}</div>
+   <div class="dleg row3"><div><i style="background:${CC.sched}"></i>Current<b>${nv.cur}</b></div><div><i style="background:${CC.need}"></i>Emergency due<b>${nv.ep}</b></div><div><i style="background:${isDeck()?"#4b6584":"#94a3b8"}"></i>Initial pending<b>${nv.pend}</b></div></div></section>`:""}
   <section class="sec cw2"><div class="ch"><div><h3>Coming up</h3><p class="note">Next booked training</p></div><button data-tabgo="slots">Open courses</button></div>
    ${soon.length?`<div class="up">${soon.map(b=>`<button class="uprow" data-open="${esc(b.id)}">${avatar(nameOf(b))}<span class="un"><b>${esc(nameOf(b))}</b><small>${esc(kindName(b))}</small></span><span class="ud"><b>${esc(short(first(b)))}</b><small>${esc(wd(first(b)))}</small></span>${stPill(b.status)}</button>`).join("")}</div>`:'<p class="note">Nothing booked yet.</p>'}</section>
  </div>`;
@@ -1279,8 +1351,8 @@ function rosterImport(wb){const raw=parseRoster(wb);const yrs=[...new Set(raw.fl
  draw();if(!$("#dlg").open)$("#dlg").showModal()}
 
 
-try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"light"}catch(e){document.documentElement.dataset.theme="light"}
-document.addEventListener("click",e=>{if(e.target.closest("#themebtn")){const t=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("theme",t)}catch(err){}sideInfo()}if(e.target.closest("#menubtn"))document.body.classList.toggle("navopen")});
+try{let t=localStorage.getItem("theme2")||"deck";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="deck"}
+document.addEventListener("click",e=>{if(e.target.closest("#themebtn")){const t=document.documentElement.dataset.theme==="light"?"deck":"light";document.documentElement.dataset.theme=t;try{localStorage.setItem("theme2",t)}catch(err){}sideInfo();if(view==="home")render()}if(e.target.closest("#menubtn"))document.body.classList.toggle("navopen")});
 const setHH=()=>{const h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--hh",h.offsetHeight+"px")};window.addEventListener("resize",setHH);setTimeout(setHH,0);
 /* ---------- linked Excel files (Edge / Chrome, no IT needed) ---------- */
 let linkBoot=false,LINKS=[],linkState={};const canLink=!!window.showOpenFilePicker;
