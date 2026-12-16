@@ -415,6 +415,33 @@ input[type=checkbox],input[type=radio]{min-height:0!important;width:16px!importa
 table.due td:first-child{white-space:normal}
 .bar{gap:10px;margin-bottom:16px}
 </style>
+<style>
+#tipbox{position:fixed;z-index:80;pointer-events:none;background:#0f172a;color:#fff;font:12.5px/1.4 Inter;padding:7px 10px;border-radius:8px;box-shadow:0 6px 24px #0004;max-width:260px}#tipbox[hidden]{display:none}
+.hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:18px}@media(max-width:1000px){.hero{grid-template-columns:repeat(2,1fr)}}
+.hc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hc::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.hc b{display:block;font:700 30px/1.05 Inter;letter-spacing:-.02em}.hc span{font-weight:600;font-size:13.5px}.hc small{display:block;color:var(--mute);font-size:12px}.hc em{font-style:normal}
+.hi{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none}.hi svg{width:22px;height:22px}
+.hi.b{background:#dbeafe;color:#1d4ed8}.hi.a{background:#fef3c7;color:#b45309}.hi.g{background:#dcfce7;color:#15803d}.hi.p{background:#ede9fe;color:#6d28d9}
+html[data-theme=dark] .hi.b{background:#1e3a8a55;color:#93c5fd}html[data-theme=dark] .hi.a{background:#78350f55;color:#fcd34d}html[data-theme=dark] .hi.g{background:#14532d55;color:#86efac}html[data-theme=dark] .hi.p{background:#4c1d9555;color:#c4b5fd}
+.dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}.dg .cw2{grid-column:span 2}@media(max-width:1100px){.dg{grid-template-columns:1fr}.dg .cw2{grid-column:auto}}
+.ch{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}.ch h3{margin:0}.ch .note{margin:2px 0 0}
+svg.chart{width:100%;height:auto;display:block}svg.chart .grid{stroke:var(--line);stroke-width:1}svg.chart .ax{fill:var(--mute);font:11px Inter}svg.chart .vl{fill:var(--ink);font:600 11px Inter}
+svg.chart rect:hover{filter:brightness(1.1)}
+.lg2{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute)}.lg2 span{display:inline-flex;align-items:center;gap:6px}.lg2 i{width:10px;height:10px;border-radius:3px}
+.dwrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}svg.donut{width:150px;height:150px}svg.donut .dnum{font:700 28px Inter;fill:var(--ink)}svg.donut .dsub{font:12px Inter;fill:var(--mute)}
+.dleg{display:grid;gap:8px;flex:1;min-width:150px}.dleg div{display:flex;align-items:center;gap:8px;font-size:13px}.dleg i{width:10px;height:10px;border-radius:3px;flex:none}.dleg b{margin-left:auto;font-weight:700}
+.dleg.row3{grid-template-columns:repeat(3,1fr);margin-top:12px}.dleg.row3 div{flex-direction:column;align-items:flex-start;gap:2px}.dleg.row3 b{margin:0;font-size:20px}
+.hbars{display:grid;gap:9px}.hb{display:grid;grid-template-columns:64px 1fr 44px;gap:10px;align-items:center;font-size:12.5px}.hl{color:var(--mute)}.hv{text-align:right;font-weight:600}
+.ht{position:relative;height:14px;background:var(--off);border-radius:4px}.ht i{display:block;height:100%;border-radius:4px}.ht em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
+.nvbar{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden;margin-top:6px}.nvbar i{display:block}
+.up{display:grid;gap:6px}.uprow{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:54px}.uprow:hover{background:color-mix(in srgb,var(--acc) 5%,var(--panel))}
+.un small,.ud small{display:block;color:var(--mute);font-size:12px}.ud{text-align:right}
+.av{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;font:700 12px Inter;background:color-mix(in srgb,var(--acc) 14%,var(--panel));color:var(--accink);flex:none;letter-spacing:.02em}.av.lg{width:64px;height:64px;font-size:22px}
+.pcell{display:flex;align-items:center;gap:10px}.pcell .dsel{margin:0!important;flex:none;width:16px!important;max-width:16px}
+.phead{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+</style>
+<div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
 
@@ -454,7 +481,7 @@ const FDEF={AW139:{capRec:4,capPc:4,from:"2026-01-01",to:"2027-12-30",note:"Grou
  H145:{capRec:4,capPc:4,from:"2026-01-02",to:"2027-12-31",note:"Ground training Friday · Saturday is course day 2",recSeq:[["TRAVEL DATE",-1],["RECURRENT TRAINING - GROUND",0],["COURSE",1],["RECURRENT TRAINING - VFR",2],["RECURRENT TRAINING - IFR",3],["LOFT",4],["TRAVEL DATE",5]],pcSeq:[["TRAVEL DATE",1],["VFR/IFR",2],["PC",3],["TRAVEL DATE",4]]},
  H160:{capRec:4,capPc:4,from:"2026-01-01",to:"2027-12-30",note:"Ground training Thursday · Saturday off (assumed – change in Settings)",...AWSEQ}};
 const GDEF={on:42,off:42,rule:"either"};
-let G={...GDEF},FS={},P=[],B=[],db=null,view=location.hash.slice(1)||"due",month=null,crewFilter="all",crewQ="",pendingRender=false,profileId=null;
+let G={...GDEF},FS={},P=[],B=[],db=null,view=location.hash.slice(1)||"home",month=null,crewFilter="all",crewQ="",pendingRender=false,profileId=null;
 let fleet="AW139";try{const f=localStorage.getItem("fleet");if(FLEETS.includes(f))fleet=f}catch(e){}
 const FL=()=>({...FDEF[fleet],...(FS[fleet]||{})});
 const fleetsOf=p=>p&&Array.isArray(p.fleets)&&p.fleets.length?p.fleets:["AW139"];
@@ -532,7 +559,7 @@ async function savePilot(p){if(!db)return;const {id,...data}=p;try{await db.doc(
 const newId=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- shell ---------- */
-const TABS=[["due","Due list"],["slots","Courses"],["crew","Crew"],["settings","Setup"]];
+const TABS=[["home","Dashboard"],["due","Due list"],["slots","Courses"],["crew","Crew"],["settings","Setup"]];
 const nowN=(()=>{const t=pd(today);return t.getFullYear()*12+t.getMonth()})();
 const ymOf=s=>{const d=pd(s);return{y:d.getFullYear(),m:d.getMonth()}};
 const KN={REC:"Recurrent",PC:"VFR / IFR / PC"};
@@ -577,7 +604,7 @@ function kpis(){
  $("#fleets").innerHTML=FLEETS.map(f=>`<button data-fleet="${f}" aria-pressed="${f===fleet}">${f}</button>`).join("");
  $("#kpis").innerHTML="";
 }
-const ICO={"due": "<path d=\"M9 5h6M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1z\"/><path d=\"M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2\"/><path d=\"m9 14 2 2 4-4\"/>", "slots": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2\"/>", "crew": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2\"/>", "settings": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>"};
+const ICO={"home":"<rect x='3' y='3' width='7' height='9' rx='1.5'/><rect x='14' y='3' width='7' height='5' rx='1.5'/><rect x='14' y='12' width='7' height='9' rx='1.5'/><rect x='3' y='16' width='7' height='5' rx='1.5'/>","due": "<path d=\"M9 5h6M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1z\"/><path d=\"M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2\"/><path d=\"m9 14 2 2 4-4\"/>", "slots": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2\"/>", "crew": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2\"/>", "settings": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>"};
 const ico=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||""}</svg>`;
 function sideInfo(){const el=$("#syncinfo");if(!el)return;const n=Object.keys(linkState||{}).length;const ok=Object.values(linkState||{}).filter(v=>v.status==="ok");
  el.innerHTML=n?`<div class="sync ${ok.length===n?"ok":"warn"}"><i></i><span>${ok.length===n?"Excel linked":"Excel needs reconnect"}<small>${ok.length?"checked "+ok[0].at.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"click Allow in the bar"}</small></span></div>`:`<div class="sync"><i></i><span>Excel not linked<small>Setup → Linked Excel</small></span></div>`;
@@ -585,16 +612,16 @@ function sideInfo(){const el=$("#syncinfo");if(!el)return;const n=Object.keys(li
 function render(){
  kpis();
  $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k||(view==="pilot"&&k===(backTo.view||"crew"))}">${ico(k)}<span>${l}</span></button>`).join("");
- const PT={due:["Due list",`Training due in the next ${dRange} months · ${fleet}`],slots:["Courses",`Weekly course slots · ${fleet}`],crew:["Crew",`${FP().length} active pilots · ${fleet}`],settings:["Setup","Data, imports and planning rules"],pilot:["Pilot profile",fleet],sched:["Planning board",fleet],dash:["Plan",fleet],booked:["Booked",fleet]};
+ const PT={home:["Dashboard",`Training overview · ${fleet} · ${pd(today).toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"})}`],due:["Due list",`Training due in the next ${dRange} months · ${fleet}`],slots:["Courses",`Weekly course slots · ${fleet}`],crew:["Crew",`${FP().length} active pilots · ${fleet}`],settings:["Setup","Data, imports and planning rules"],pilot:["Pilot profile",fleet],sched:["Planning board",fleet],dash:["Plan",fleet],booked:["Booked",fleet]};
  const pt=PT[view]||PT.due;$("#ptitle").textContent=pt[0];$("#psub").textContent=pt[1];document.title=pt[0]+" · THC Sim Planner";
  sideInfo();document.body.classList.remove("navopen");
  if(!P.length&&view!=="settings"){$("#view").innerHTML=`<div class="sec"><h3>Welcome – load your data</h3><p>This planner keeps everything in this browser. Go to <b>Settings → Import backup</b> and choose your backup file, then import your slot booking workbook.</p><button class="primary" id="gotoset">Open Settings</button></div>`;return}
- ({due:dueList,sched,dash,slots,booked,crew,pilot:profile,rotation,settings}[view]||dueList)();
+ ({home:homeDash,due:dueList,sched,dash,slots,booked,crew,pilot:profile,rotation,settings}[view]||homeDash)();
 }
 $("#fleets").addEventListener("click",e=>{const b=e.target.closest("[data-fleet]");if(!b)return;fleet=b.dataset.fleet;try{localStorage.setItem("fleet",fleet)}catch(err){}month=null;render()});
 $("#nav").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;slotsScrolled=false;go(t.dataset.tab)});
 function go(v){view=v;history.replaceState(null,"","#"+v);render();window.scrollTo(0,0)}
-window.addEventListener("hashchange",()=>{view=location.hash.slice(1)||"due";render()});
+window.addEventListener("hashchange",()=>{view=location.hash.slice(1)||"home";render()});
 window.addEventListener("popstate",()=>{if(view==="pilot"&&location.hash!=="#pilot")goBack()});
 
 /* base-month rule: REC in base month ±1, PC in base month +6 ±1 */
@@ -680,6 +707,62 @@ function nvisCell(p){const v=nvisInfo(p);if(!v)return'<span class="note">—</sp
  if(v.NVR){const s=v.NVR;parts.push(s.st==="SCHED"?`<span class="dot2 ${STL[s.b.status][0]}"></span>REC ${STL[s.b.status][1]} ${esc(short(first(s.b)))}`:s.expiredEP?'<span class="red">EP missed – full recurrent required</span>':s.st==="PENDING"||s.st==="OVERDUE"?`<span class="${s.st==="OVERDUE"?"red":"amb"}">Book by ${ymTxt(s.nd.grace)}</span>`:`<span>Valid until ${esc(nice(v.rec.exp))}</span><small>next due ${ymTxt(s.nd.due)} · grace ${ymTxt(s.nd.grace)}</small>`)}
  return parts.join("<br>")||'<span class="note">—</span>'}
 async function quickBookNV(pid,k,w){const p=pById(pid);const lab=k==="NVE"?"NVIS EP":"NVIS REC";const b={id:newId(),fleet:"AW139",week:w,kind:"OTHER",label:lab,pilot:pid,pilotName:"",status:"PLANNED",source:"app",days:[{t:k==="NVE"?"NVIS REC EP (1 h, SIM)":"NVIS REC – GS 1 h · NP 2 h · EP 1 h",d:add(w,3)}]};await saveBooking(b);toast(`Booked <b>${esc(p.name)}</b> · ${NVL[k]} · week of ${nice(w)}`,()=>delBooking(b.id))}
+
+/* ---------- dashboard with charts ---------- */
+const CC={sched:"#16a34a",need:"#d97706",over:"#dc2626",done:"#2563eb",track:"var(--off)",ink:"var(--ink)",mute:"var(--mute)"};
+const avatar=(name,sz)=>{const ini=String(name||"?").split(/\s+/).filter(Boolean);const t=((ini[0]||"?")[0]+(ini.length>1?ini[ini.length-1][0]:"")).toUpperCase();return`<span class="av${sz?" "+sz:""}" aria-hidden="true">${esc(t)}</span>`};
+function tipAttr(t){return` data-tip="${esc(t)}"`}
+document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");const el=$("#tipbox");if(!el)return;if(!t){el.hidden=true;return}el.innerHTML=t.dataset.tip;el.hidden=false;const x=Math.min(window.innerWidth-el.offsetWidth-12,e.clientX+14),y=Math.max(8,e.clientY-el.offsetHeight-10);el.style.left=x+"px";el.style.top=y+"px"});
+function stackBars(cats,series,h,W){h=h||220;W=W||640;const P={l:30,r:6,t:14,b:26},iw=W-P.l-P.r,ih=h-P.t-P.b;const tot=cats.map((_,i)=>series.reduce((a,s)=>a+s.v[i],0));const mx=Math.max(4,...tot);const step=Math.ceil(mx/4);const top=step*4;
+ const bw=Math.min(46,iw/cats.length*0.62);let g="";for(let k=0;k<=4;k++){const y=P.t+ih-ih*k/4;g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y}" y2="${y}" class="grid"/><text x="${P.l-8}" y="${y+4}" class="ax" text-anchor="end">${step*k}</text>`}
+ cats.forEach((c,i)=>{const cx=P.l+iw*(i+.5)/cats.length;let y=P.t+ih;const segs=series.filter(s=>s.v[i]>0);segs.forEach((s,j)=>{const hh=ih*s.v[i]/top;const gap=j<segs.length-1?2:0;const last=j===segs.length-1;y-=hh;g+=`<rect x="${cx-bw/2}" y="${y}" width="${bw}" height="${Math.max(0,hh-gap)}" rx="${last?4:0}" fill="${s.c}"${tipAttr(`<b>${c}</b><br>${s.n}: ${s.v[i]}`)}/>`;if(last&&hh>=4)g+=`<rect x="${cx-bw/2}" y="${y+4}" width="${bw}" height="${Math.max(0,hh-4-gap)}" fill="${s.c}" pointer-events="none"/>`});
+  g+=`<text x="${cx}" y="${P.t+ih-ih*tot[i]/top-6}" class="vl" text-anchor="middle">${tot[i]||""}</text><text x="${cx}" y="${h-8}" class="ax" text-anchor="middle">${c}</text>`});
+ return`<svg viewBox="0 0 ${W} ${h}" class="chart" role="img" aria-label="${esc(series.map(s=>s.n).join(", "))} by month">${g}</svg>`}
+function donut(parts,center,sub){const R0=62,T=16,C=2*Math.PI*R0;const tot=parts.reduce((a,p)=>a+p.v,0)||1;let off=0,g="";
+ for(const p of parts){if(!p.v)continue;const len=C*p.v/tot;g+=`<circle r="${R0}" cx="80" cy="80" fill="none" stroke="${p.c}" stroke-width="${T}" stroke-dasharray="${Math.max(0,len-3)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"${tipAttr(`${p.n}: <b>${p.v}</b> (${Math.round(p.v/tot*100)}%)`)}/>`;off+=len}
+ return`<svg viewBox="0 0 160 160" class="donut" role="img" aria-label="${esc(parts.map(p=>p.n+" "+p.v).join(", "))}"><circle r="${R0}" cx="80" cy="80" fill="none" stroke="var(--off)" stroke-width="${T}"/>${g}<text x="80" y="80" text-anchor="middle" class="dnum">${center}</text><text x="80" y="100" text-anchor="middle" class="dsub">${sub}</text></svg>`}
+function hbars(rows,max){max=max||Math.max(1,...rows.map(r=>r.v));return`<div class="hbars">${rows.map(r=>`<div class="hb"${tipAttr(`<b>${esc(r.n)}</b><br>${esc(r.tip||r.v)}`)}><span class="hl">${esc(r.n)}</span><span class="ht"><i style="width:${(r.v/max*100).toFixed(1)}%;background:${r.c||"var(--acc)"}"></i>${r.cap?`<em style="left:${(r.cap/max*100).toFixed(1)}%"></em>`:""}</span><span class="hv">${esc(r.lab??r.v)}</span></div>`).join("")}</div>`}
+const legend=items=>`<div class="lg2">${items.map(i=>`<span><i style="background:${i.c}"></i>${esc(i.n)}</span>`).join("")}</div>`;
+function homeDash(){
+ const d0=dRange;dRange=6;const all=dueItems();dRange=d0;
+ const mon=[];for(let i=-1;i<6;i++)mon.push(nowN+i);
+ const cnt=(f)=>mon.map(n=>all.filter(x=>(x.m<0?nowN-1:x.m)===n&&f(x)).length);
+ const sched=cnt(x=>x.st.st==="SCHED"),over=cnt(x=>x.st.st==="OVERDUE"),need=cnt(x=>x.st.st!=="SCHED"&&x.st.st!=="OVERDUE");
+ const nS=all.filter(x=>x.st.st==="SCHED").length,nO=all.filter(x=>x.st.st==="OVERDUE").length,nN=all.length-nS-nO;
+ const pct=all.length?Math.round(nS/all.length*100):0;
+ const ws=weeks().filter(w=>w>=weekOf(today)).slice(0,8);
+ const util=ws.map(w=>{const cap=capOf(w,"REC")+capOf(w,"PC");const bk=FB().filter(b=>b.week===w&&(b.kind==="REC"||b.kind==="PC")&&booked_(b)).length;return{n:`${short(w)}`,v:bk,cap,lab:`${bk}/${cap}`,tip:`Week of ${nice(w)}: ${bk} booked of ${cap} slots`,c:bk>=cap?"#2563eb":"#60a5fa"}});
+ const umax=Math.max(1,...util.map(u=>Math.max(u.v,u.cap)));
+ const yr=today.slice(0,4);const doneM=Array.from({length:12},(_,i)=>FB().filter(b=>booked_(b)&&b.status==="COMPLETED"&&(b.kind==="REC"||b.kind==="PC")&&(b.doneTo||lastDay(b)).slice(0,7)===`${yr}-${String(i+1).padStart(2,"0")}`).length);
+ const baseC=MON.map((m,i)=>FP().filter(p=>{const c=currency(p);return(c.base!==undefined?c.base:MON.indexOf(p.base))===i}).length);
+ const crew=FP().length,nUp=FB().filter(b=>booked_(b)&&isOpenSt(b)&&lastDay(b)>=today).length,nDoneYr=doneM.reduce((a,b)=>a+b,0);
+ let nv=null;if(fleet==="AW139"&&nvisLoaded()){const L=FP().map(nvisInfo).filter(Boolean);nv={pend:L.filter(v=>v.pending).length,ep:L.filter(v=>!v.pending&&v.NVE).length,over:L.filter(v=>!v.pending&&((v.NVE&&v.NVE.st==="OVERDUE")||(v.NVR&&v.NVR.st==="OVERDUE"))).length};nv.cur=L.length-nv.pend-nv.ep}
+ const soon=FB().filter(b=>booked_(b)&&isOpenSt(b)&&lastDay(b)>=today).sort((a,b)=>first(a)<first(b)?-1:1).slice(0,8);
+ const mlab=mon.map(n=>{const a=ym(0,n);return MON[a.m].slice(0,1)+MON[a.m].slice(1).toLowerCase()+(a.m===0?" "+String(a.y).slice(2):"")});mlab[0]="Earlier";
+ $("#view").innerHTML=`${nvisBanner()}
+ <div class="hero">
+  <div class="hc"><span class="hi b">${ico("crew")}</span><div><b>${crew}</b><span>Active pilots</span><small>${fleet}</small></div></div>
+  <div class="hc"><span class="hi a"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>${nN+nO}</b><span>To schedule</span><small>${nO?`<em class="red">${nO} overdue</em>`:"next 6 months"}</small></div></div>
+  <div class="hc"><span class="hi g"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></span><div><b>${nUp}</b><span>Upcoming bookings</span><small>planned + confirmed</small></div></div>
+  <div class="hc"><span class="hi p"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><div><b>${nDoneYr}</b><span>Completed in ${yr}</span><small>REC + PC</small></div></div>
+ </div>
+ <div class="dg">
+  <section class="sec cw2"><div class="ch"><div><h3>Due by month</h3><p class="note">REC, PC${fleet==="AW139"?" and NVIS":""} due · next 6 months</p></div>${legend([{n:"Scheduled",c:CC.sched},{n:"To schedule",c:CC.need},{n:"Overdue",c:CC.over}])}</div>
+   ${stackBars(mlab,[{n:"Scheduled",c:CC.sched,v:sched},{n:"To schedule",c:CC.need,v:need},{n:"Overdue",c:CC.over,v:over}])}</section>
+  <section class="sec"><div class="ch"><div><h3>Coverage</h3><p class="note">Due trainings already scheduled</p></div></div>
+   <div class="dwrap">${donut([{n:"Scheduled",c:CC.sched,v:nS},{n:"To schedule",c:CC.need,v:nN},{n:"Overdue",c:CC.over,v:nO}],pct+"%","scheduled")}
+   <div class="dleg"><div><i style="background:${CC.sched}"></i>Scheduled<b>${nS}</b></div><div><i style="background:${CC.need}"></i>To schedule<b>${nN}</b></div><div><i style="background:${CC.over}"></i>Overdue<b>${nO}</b></div></div></div>
+   <button class="primary" data-tabgo="due" style="width:100%;margin-top:12px">Open due list</button></section>
+  <section class="sec"><div class="ch"><div><h3>Slot use · next 8 weeks</h3><p class="note">REC + PC slots booked vs available</p></div></div>${hbars(util.map(u=>({...u})),umax)}<p class="note" style="margin-top:6px">Line = slots available that week</p></section>
+  <section class="sec"><div class="ch"><div><h3>Completed in ${yr}</h3><p class="note">REC + PC per month</p></div></div>${stackBars(MON.map(m=>m.slice(0,1)+m.slice(1).toLowerCase()),[{n:"Completed",c:CC.done,v:doneM}],230,380)}</section>
+  <section class="sec"><div class="ch"><div><h3>Crew by base month</h3><p class="note">Current base month (after any change)</p></div></div>${stackBars(MON.map(m=>m.slice(0,1)+m.slice(1).toLowerCase()),[{n:"Pilots",c:"#6366f1",v:baseC}],230,380)}</section>
+  ${nv?`<section class="sec"><div class="ch"><div><h3>NVIS status</h3><p class="note">${nv.cur+nv.ep+nv.pend} NVIS crew · AW139</p></div></div>
+   <div class="nvbar">${[["Current",nv.cur,"#16a34a"],["Emergency due",nv.ep,"#d97706"],["Initial pending",nv.pend,"#94a3b8"]].filter(x=>x[1]).map(([n,v,c])=>`<i style="flex:${v};background:${c}"${tipAttr(`${n}: <b>${v}</b>`)}></i>`).join("")}</div>
+   <div class="dleg row3"><div><i style="background:#16a34a"></i>Current<b>${nv.cur}</b></div><div><i style="background:#d97706"></i>Emergency due<b>${nv.ep}</b></div><div><i style="background:#94a3b8"></i>Initial pending<b>${nv.pend}</b></div></div></section>`:""}
+  <section class="sec cw2"><div class="ch"><div><h3>Coming up</h3><p class="note">Next booked training</p></div><button data-tabgo="slots">Open courses</button></div>
+   ${soon.length?`<div class="up">${soon.map(b=>`<button class="uprow" data-open="${esc(b.id)}">${avatar(nameOf(b))}<span class="un"><b>${esc(nameOf(b))}</b><small>${esc(kindName(b))}</small></span><span class="ud"><b>${esc(short(first(b)))}</b><small>${esc(wd(first(b)))}</small></span>${stPill(b.status)}</button>`).join("")}</div>`:'<p class="note">Nothing booked yet.</p>'}</section>
+ </div>`;
+}
 /* ---------- due list (main screen) ---------- */
 let dRange=3,dFil="all",dQ="";const dSel=new Set();let dLast=[];
 function dueItems(){const out=[];const lim=nowN+dRange-1;
@@ -698,7 +781,7 @@ function dueList(){
  const groups=[];for(const x of list){const key=x.m<0?"over":String(x.m);let g=groups.find(g=>g.key===key);if(!g){g={key,title:x.m<0?"Overdue – past grace month (book first)":`Due ${ymTxt(ym(0,x.m))}`,items:[]};groups.push(g)}g.items.push(x)}
  const row=x=>{const st=x.st;const tr=NVL[x.k]?`<span class="nvtag">NVIS</span> ${x.k==="NVE"?"Emergency (1 h sim)":st.expiredEP?"Full recurrent (EP missed)":"Recurrent"}`:x.k==="REC"?"Recurrent":"VFR / IFR / PC";
   const stat=st.st==="SCHED"?`<span class="sbadge ${STL[st.st==="SCHED"?st.b.status:""]?.[0]}">${st.b.status==="CONFIRMED"?"✔ Confirmed":"○ Planned"}</span>`:`<span class="sbadge X">${st.st==="OVERDUE"?"Overdue":"Not scheduled"}</span>`;
-  const key=x.p.id+"|"+x.k;return`<tr${st.st==="SCHED"?` class="click" data-open="${esc(st.b.id)}"`:""}><td>${st.st==="SCHED"?"":`<input type="checkbox" class="dsel" data-dsel="${esc(key)}" ${dSel.has(key)?"checked":""} aria-label="Select ${esc(x.p.name)}"> `}<button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><small>${esc(x.p.role||"")} · EPN ${esc(x.p.epn||"—")} · base ${baseTxt(x.p)}</small></td><td>${tr}</td><td class="mono">${st.nd?`${ymTxt(st.nd.due)}<small>${st.nd.exp?`<span class="red">expires ${esc(nice(st.nd.exp))} · no grace</span>`:ymNum(st.nd.grace)===ymNum(st.nd.due)?'<span class="red">no grace – must be done this month</span>':"grace "+ymTxt(st.nd.grace)}</small>`:"—"}</td><td class="mono">${st.st==="SCHED"?esc(span(st.b)):"—"}</td><td>${stat}</td><td class="r">${st.st==="SCHED"?"":`<button class="sm" data-done1="${esc(key)}" title="Already trained – enter the dates">Done ✓</button> <button class="primary sm" data-bookfor="${esc(x.p.id)}" data-bk="${x.k}">Book</button>`}</td></tr>`};
+  const key=x.p.id+"|"+x.k;return`<tr${st.st==="SCHED"?` class="click" data-open="${esc(st.b.id)}"`:""}><td><div class="pcell">${st.st==="SCHED"?"":`<input type="checkbox" class="dsel" data-dsel="${esc(key)}" ${dSel.has(key)?"checked":""} aria-label="Select ${esc(x.p.name)}">`}${avatar(x.p.name)}<div><button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><small>${esc(x.p.role||"")} · EPN ${esc(x.p.epn||"—")} · base ${baseTxt(x.p)}</small></div></div></td><td>${tr}</td><td class="mono">${st.nd?`${ymTxt(st.nd.due)}<small>${st.nd.exp?`<span class="red">expires ${esc(nice(st.nd.exp))} · no grace</span>`:ymNum(st.nd.grace)===ymNum(st.nd.due)?'<span class="red">no grace – must be done this month</span>':"grace "+ymTxt(st.nd.grace)}</small>`:"—"}</td><td class="mono">${st.st==="SCHED"?esc(span(st.b)):"—"}</td><td>${stat}</td><td class="r">${st.st==="SCHED"?"":`<button class="sm" data-done1="${esc(key)}" title="Already trained – enter the dates">Done ✓</button> <button class="primary sm" data-bookfor="${esc(x.p.id)}" data-bk="${x.k}">Book</button>`}</td></tr>`};
  $("#view").innerHTML=`${nvisBanner()}<div class="tb"><h2 style="margin:0 4px 0 0">Period</h2>
  <div class="grp2">${[[3,"3 months"],[6,"6 months"]].map(([n,l])=>`<button data-dr="${n}" aria-pressed="${dRange===n}">${l}</button>`).join("")}</div>
  <input id="dq" placeholder="Find a pilot…" value="${esc(dQ)}" aria-label="Find a pilot" style="width:200px"><span class="sp"></span>${dSel.size?`<button class="primary" data-donesel="1">Mark ${dSel.size} selected as completed</button><button data-clrsel="1">Clear</button>`:`<span class="note">Tick pilots who already trained, or use Done ✓</span>`}</div>
@@ -991,7 +1074,7 @@ function crew(){
  <div class="chips">${[["all","All"],["todo","To plan"],["over","Overdue"],...(fleet==="AW139"?[["nvis","NVIS crew"]]:[])].map(([k,l])=>`<button data-cf="${k}" aria-pressed="${crewFilter===k}">${l} <span class="cnt">${base.filter(CF[k]).length}</span></button>`).join("")}<button data-cf="removed" aria-pressed="false">Removed <span class="cnt">${gone.length}</span></button></div>
  <button data-addp="1">＋ Add pilot</button></div>
  <div class="tbl scroll"><table class="simple"><thead><tr><th>Pilot</th><th>Base</th><th>Recurrent</th><th>PC</th>${fleet==="AW139"?"<th>NVIS</th>":""}</tr></thead><tbody>
- ${rows.map(p=>`<tr class="click" data-pilot="${esc(p.id)}"><td><b>${esc(p.name)}</b><small>${esc(p.role)} · EPN ${esc(p.epn)}</small></td><td>${baseTxt(p)}</td><td>${cell(p,"REC")}</td><td>${cell(p,"PC")}</td>${fleet==="AW139"?`<td>${nvisCell(p)}</td>`:""}</tr>`).join("")||'<tr><td colspan="4">No pilots match.</td></tr>'}
+ ${rows.map(p=>`<tr class="click" data-pilot="${esc(p.id)}"><td><div class="pcell">${avatar(p.name)}<div><b>${esc(p.name)}</b><small>${esc(p.role)} · EPN ${esc(p.epn)}</small></div></div></td><td>${baseTxt(p)}</td><td>${cell(p,"REC")}</td><td>${cell(p,"PC")}</td>${fleet==="AW139"?`<td>${nvisCell(p)}</td>`:""}</tr>`).join("")||'<tr><td colspan="4">No pilots match.</td></tr>'}
  </tbody></table></div>`;
 }
 $("#view").addEventListener("change",async e=>{
@@ -1030,7 +1113,7 @@ function profile(){
  const bs=B.filter(b=>b.pilot===p.id).sort((a,b)=>first(a)<first(b)?1:-1);
  const line=(f,k)=>{const s=planState(p,k,f);const c=currency(p,f)[k];const w=k==="PC"?pcWithRec(p,f):null;if(w)return`<tr><td>${f} PC</td><td>${c&&c.last?(c.assumed?`assumed done ${MON[+c.last.slice(5,7)-1]} ${c.last.slice(0,4)}`:`last done ${esc(short(c.last))} ${c.last.slice(0,4)}`):'<span class="note">no record</span>'}</td><td>${w.b?`Included in the recurrent ${esc(span(w.b))}`:`Comes with the recurrent (${ymTxt(w.recDue)})`} · next PC due ${ymTxt(w.due)} · grace ${ymTxt(w.grace)}</td><td></td></tr>`;return`<tr><td>${f} ${k==="REC"?"Recurrent":"PC"}</td><td>${c&&c.last?`${c.assumed?`assumed done ${MON[+c.last.slice(5,7)-1]} ${c.last.slice(0,4)}`:`last done ${esc(short(c.last))} ${c.last.slice(0,4)}`}`:'<span class="note">no record</span>'}</td><td>${s.st==="SCHED"?`${stPill(s.b.status)} ${esc(span(s.b))}`:s.nd?`${s.st==="OVERDUE"?'<span class="red">Overdue</span> – ':s.st==="PENDING"?'<span class="amb">To plan</span> – ':""}due ${ymTxt(s.nd.due)} · ${ymNum(s.nd.grace)===ymNum(s.nd.due)?'<span class="red">no grace</span>':"grace "+ymTxt(s.nd.grace)}`:"set base month"}</td><td class="r">${s.st==="SCHED"?"":`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="${k}">Book</button>`}</td></tr>`};
  $("#view").innerHTML=`<div class="bar"><button data-goback="1">← Back to ${esc(VNAME[backTo.view]||"Crew")}</button></div>
- ${p.inactive?`<div class="sec" style="border-color:#f0525a!important;display:flex;gap:12px;align-items:center;justify-content:space-between"><span><b>Removed</b> · ${esc(p.leftReason||"")} ${p.leftOn?esc(nice(p.leftOn)):""} – not shown in Due list or Crew</span><button class="primary sm" data-restore="${esc(p.id)}">Restore</button></div>`:""}<div class="sec"><h2 style="margin:0;font-size:32px">${esc(p.name)}</h2><p class="note" style="margin:2px 0 12px">${esc(p.role)} · EPN ${esc(p.epn)} · base month <b>${baseTxt(p)}</b> · ${esc(fleetsOf(p).join(" / "))}${p.email?" · "+esc(p.email):""}</p>
+ ${p.inactive?`<div class="sec" style="border-color:#f0525a!important;display:flex;gap:12px;align-items:center;justify-content:space-between"><span><b>Removed</b> · ${esc(p.leftReason||"")} ${p.leftOn?esc(nice(p.leftOn)):""} – not shown in Due list or Crew</span><button class="primary sm" data-restore="${esc(p.id)}">Restore</button></div>`:""}<div class="sec"><div class="phead">${avatar(p.name,"lg")}<div><h2 style="margin:0;font-size:26px">${esc(p.name)}</h2><p class="note" style="margin:2px 0 12px">${esc(p.role)} · EPN ${esc(p.epn)} · base month <b>${baseTxt(p)}</b> · ${esc(fleetsOf(p).join(" / "))}${p.email?" · "+esc(p.email):""}</p></div></div>
  <table class="simple"><tbody>${fleetsOf(p).flatMap(f=>[line(f,"REC"),line(f,"PC")]).join("")}${(()=>{const v=nvisInfo(p);if(!v)return"";return`<tr><td>AW139 NVIS</td><td>${v.rec?`last done ${esc(short(v.rec.done||""))} ${esc((v.rec.done||"").slice(0,4))}`:'<span class="note">no record</span>'}</td><td>${nvisCell(p)}${v.note?`<small>${esc(v.note)}</small>`:""}</td><td class="r">${v.NVE&&v.NVE.st!=="SCHED"?`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="NVE">Book EP</button>`:v.NVR&&v.NVR.st!=="SCHED"&&v.NVR.st!=="LATER"?`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="NVR">Book NVIS</button>`:""}</td></tr>`})()}</tbody></table></div>
  <div class="sec"><h3>Rotation</h3><div class="f"><label>First day of any ON rotation<input type="date" data-pf="rot" value="${esc(p.rot||"")}"></label><label>ON days<input type="number" data-pf="rotOn" value="${esc(p.rotOn||"")}" placeholder="${G.on}"></label><label>OFF days<input type="number" data-pf="rotOff" value="${esc(p.rotOff||"")}" placeholder="${G.off}"></label></div>
  <p>${p.rot?`<b>${esc(nextOn(p))}</b> · ${onD(p)} ON / ${offD(p)} OFF`:'<span class="note">Not set – enter it so booking can show ON/OFF weeks.</span>'}</p></div>
