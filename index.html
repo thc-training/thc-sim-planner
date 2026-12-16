@@ -523,6 +523,28 @@ html[data-theme=light] .hc::after{display:none}
 html[data-theme=light] button.primary{box-shadow:none}
 html[data-theme=deck] .brand b,html[data-theme=deck] .brand small{text-transform:uppercase}
 </style>
+<style>
+/* Dark green corporate */
+html[data-theme=light]{--side:#0c2b20;--sideink:#c8dcd2;--acc:#0f6b4a;--accink:#0b5a3e}
+html[data-theme=light] .side{border-right:1px solid #081f17}
+html[data-theme=light] .brand{border-bottom-color:#ffffff1a}
+html[data-theme=light] .brand .mark{background:#1f8a5f}
+html[data-theme=light] .brand small,html[data-theme=light] .slabel{color:#8fb3a2}
+html[data-theme=light] nav#nav button{color:#c8dcd2!important}
+html[data-theme=light] nav#nav button:hover{background:#ffffff12!important}
+html[data-theme=light] nav#nav button[aria-current=true]{background:#1f8a5f!important;color:#fff!important}
+html[data-theme=light] #fleets{background:#ffffff12!important}
+html[data-theme=light] #fleets button{color:#c8dcd2!important}
+html[data-theme=light] #fleets button[aria-pressed=true]{background:#fff!important;color:#0c2b20!important}
+html[data-theme=light] #themebtn{background:#ffffff0d!important;border-color:#ffffff26!important;color:#c8dcd2!important}
+html[data-theme=light] button.primary{background:#0f6b4a!important;border-color:#0f6b4a!important;color:#fff!important}
+html[data-theme=light] button.primary:hover{background:#0b5a3e!important}
+html[data-theme=light] .grp2 button[aria-pressed=true],html[data-theme=light] .chips button[aria-pressed=true]{background:#e3f1ea!important;color:#0b5a3e!important;border-color:#0f6b4a!important}
+html[data-theme=light] .lnk,html[data-theme=light] a{color:#0f6b4a}
+html[data-theme=light] .hc .hi.b{background:#e3f1ea!important;color:#0f6b4a!important}
+html[data-theme=light] .kc .meter i{background:#0f6b4a!important}
+html[data-theme=light] input:focus,html[data-theme=light] select:focus{outline-color:#0f6b4a;border-color:#0f6b4a!important}
+</style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
@@ -814,7 +836,7 @@ function homeDash(){
  const nS=all.filter(x=>x.st.st==="SCHED").length,nO=all.filter(x=>x.st.st==="OVERDUE").length,nN=all.length-nS-nO;
  const pct=all.length?Math.round(nS/all.length*100):0;
  const ws=weeks().filter(w=>w>=weekOf(today)).slice(0,8);
- const util=ws.map(w=>{const cap=capOf(w,"REC")+capOf(w,"PC");const bk=FB().filter(b=>b.week===w&&(b.kind==="REC"||b.kind==="PC")&&booked_(b)).length;return{n:`${short(w)}`,v:bk,cap,lab:`${bk}/${cap}`,tip:`Week of ${nice(w)}: ${bk} booked of ${cap} slots`,c:bk>=cap?(isDeck()?"#f5a524":"#2563eb"):(isDeck()?"#3dd6f5":"#60a5fa")}});
+ const util=ws.map(w=>{const cap=capOf(w,"REC")+capOf(w,"PC");const bk=FB().filter(b=>b.week===w&&(b.kind==="REC"||b.kind==="PC")&&booked_(b)).length;return{n:`${short(w)}`,v:bk,cap,lab:`${bk}/${cap}`,tip:`Week of ${nice(w)}: ${bk} booked of ${cap} slots`,c:bk>=cap?(isDeck()?"#f5a524":"#0f5c3f"):(isDeck()?"#3dd6f5":"#5aa982")}});
  const umax=Math.max(1,...util.map(u=>Math.max(u.v,u.cap)));
  const yr=today.slice(0,4);const doneM=Array.from({length:12},(_,i)=>FB().filter(b=>booked_(b)&&b.status==="COMPLETED"&&(b.kind==="REC"||b.kind==="PC")&&(b.doneTo||lastDay(b)).slice(0,7)===`${yr}-${String(i+1).padStart(2,"0")}`).length);
  const baseC=MON.map((m,i)=>FP().filter(p=>{const c=currency(p);return(c.base!==undefined?c.base:MON.indexOf(p.base))===i}).length);
@@ -838,7 +860,7 @@ function homeDash(){
    <button class="primary" data-tabgo="due" style="width:100%;margin-top:12px">Open due list</button></section>
   <section class="sec"><div class="ch"><div><h3>Slot use · next 8 weeks</h3><p class="note">REC + PC slots booked vs available</p></div></div>${hbars(util.map(u=>({...u})),umax)}<p class="note" style="margin-top:6px">Line = slots available that week</p></section>
   <section class="sec"><div class="ch"><div><h3>Completed in ${yr}</h3><p class="note">REC + PC per month</p></div></div>${stackBars(MON.map(m=>m.slice(0,1)+m.slice(1).toLowerCase()),[{n:"Completed",c:CC.done,v:doneM}],230,380)}</section>
-  <section class="sec"><div class="ch"><div><h3>Crew by base month</h3><p class="note">Current base month (after any change)</p></div></div>${stackBars(MON.map(m=>m.slice(0,1)+m.slice(1).toLowerCase()),[{n:"Pilots",c:isDeck()?"#7dd3fc":"#60a5fa",v:baseC}],230,380)}</section>
+  <section class="sec"><div class="ch"><div><h3>Crew by base month</h3><p class="note">Current base month (after any change)</p></div></div>${stackBars(MON.map(m=>m.slice(0,1)+m.slice(1).toLowerCase()),[{n:"Pilots",c:isDeck()?"#7dd3fc":"#5aa982",v:baseC}],230,380)}</section>
   ${nv?`<section class="sec"><div class="ch"><div><h3>NVIS status</h3><p class="note">${nv.cur+nv.ep+nv.pend} NVIS crew · AW139</p></div></div>
    <div class="nvbar">${[["Current",nv.cur,CC.sched],["Emergency due",nv.ep,CC.need],["Initial pending",nv.pend,isDeck()?"#4b6584":"#94a3b8"]].filter(x=>x[1]).map(([n,v,c])=>`<i style="flex:${v};background:${c}"${tipAttr(`${n}: <b>${v}</b>`)}></i>`).join("")}</div>
    <div class="dleg row3"><div><i style="background:${CC.sched}"></i>Current<b>${nv.cur}</b></div><div><i style="background:${CC.need}"></i>Emergency due<b>${nv.ep}</b></div><div><i style="background:${isDeck()?"#4b6584":"#94a3b8"}"></i>Initial pending<b>${nv.pend}</b></div></div></section>`:""}
