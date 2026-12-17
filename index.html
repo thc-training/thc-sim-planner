@@ -750,12 +750,13 @@ function clKey(h){const n=clN(h);if(!n)return null;
  if(/session|sorties|no of sim/.test(n))return"sess";
  if(/remark|comment|note/.test(n))return"rem";
  return null}
-function clDate(v){if(v==null||v==="")return"";if(v instanceof Date&&!isNaN(v)){const d=new Date(v.getTime()+12*3600e3);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function clDate(v){const r=clDate0(v);return r&&r>="2015"&&r<"2041"?r:""}
+function clDate0(v){if(v==null||v==="")return"";if(v instanceof Date&&!isNaN(v)){const d=new Date(v.getTime()+12*3600e3);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
  if(typeof v==="number"&&v>30000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10)}
  const s=String(v).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return`${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
  m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);if(m){const y=m[3].length===2?"20"+m[3]:m[3];return`${y}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`}
  m=s.match(/^(\d{1,2})[\s\-]([A-Za-z]{3})[a-z]*[\s\-,]+(\d{2,4})$/);if(m){const i="janfebmaraprmayjunjulaugsepoctnovdec".indexOf(m[2].toLowerCase());if(i>=0){const y=m[3].length===2?"20"+m[3]:m[3];return`${y}-${String(i/3+1).padStart(2,"0")}-${m[1].padStart(2,"0")}`}}
- const d=new Date(s);return isNaN(d)?"":clDate(d)}
+ const d=new Date(s);return isNaN(d)?"":clDate0(d)}
 const clNum=(v,dur)=>{if(v==null||v==="")return 0;if(v instanceof Date&&!isNaN(v))return Math.round((v-new Date(1899,11,30))/36e5*100)/100%24||0;if(typeof v==="number")return dur&&v>0&&v<1?Math.round(v*24*100)/100:v;const s=String(v).trim();const m=s.match(/^(\d+):(\d{2})/);if(m)return+m[1]+m[2]/60;const n=parseFloat(s.replace(",","."));return isNaN(n)?0:n};
 function clSpan(a,b){const t=v=>v instanceof Date&&!isNaN(v)?v.getHours()+v.getMinutes()/60:typeof v==="number"?(v%1)*24:(m=>m?+m[1]+ +m[2]/60:null)(String(v??"").match(/(\d{1,2})[:.h](\d{2})/));const x=t(a),y=t(b);if(x==null||y==null)return 0;let d=y-x;if(d<0)d+=24;return Math.round(d*100)/100}
 const clFleet=v=>{const s=String(v??"").trim();if(!s)return"";const u=s.toUpperCase().replace(/\s+/g,"");const m=u.match(/^(AW|H|EC|BK|S|B|BELL)-?(\d{2,3}[A-Z]?\d?)/);return m?m[1]+m[2]:s};
@@ -766,9 +767,9 @@ function clParse(wb){const rows=[],sheets=[];
  for(const sn of wb.SheetNames){if(/dashboard|summary|lookup|list|setting|read ?me|template|report|chart|pivot/i.test(sn))continue;
   const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});let best=null;
   for(let i=0;i<Math.min(20,A.length);i++){const ks=(A[i]||[]).map(clKey);const set=new Set(ks.filter(Boolean));const sc=set.size;const hasH=set.has("pf")||set.has("sim")||set.has("hrs")||(set.has("tstart")&&set.has("tend"))||set.has("sess");if((set.has("start")||set.has("end"))&&((set.has("trainee")||set.has("course"))&&sc>=3||hasH&&sc>=2)&&(!best||sc>best.sc))best={i,ks,sc}}
-  if(!best)continue;const ix={};best.ks.forEach((k,j)=>{if(k&&ix[k]===undefined)ix[k]=j});
+  if(!best){sheets.push({name:sn,rows:0,why:"no heading row with a date column found"});continue}const ix={};best.ks.forEach((k,j)=>{if(k&&ix[k]===undefined)ix[k]=j});
   if(ix.type!==undefined){const vals=A.slice(best.i+1,best.i+30).map(r=>String((r||[])[ix.type]||"")).join(" ");if(/AW\s?1|H1\d\d|EC1|B4\d\d|BELL/i.test(vals)){if(ix.fleet===undefined)ix.fleet=ix.type}else if(ix.course===undefined)ix.course=ix.type}
-  const g=(r,k)=>ix[k]===undefined?null:r[ix[k]];const hasHrsOnly=ix.course===undefined;const sheetClient=sn.trim();let prev=null,n=0;
+  const g=(r,k)=>ix[k]===undefined?null:r[ix[k]];const hasHrsOnly=ix.course===undefined;const sheetClient=sn.replace(/\b(register|tracker|tracking|log|sheet|sessions?|training|bookings?|records?)\b/gi,"").replace(/[\s\-_]+$|^[\s\-_]+/g,"").trim()||sn.trim();let prev=null,n=0;
   for(let i=best.i+1;i<A.length;i++){const r=A[i]||[];if(!r.some(x=>x!==null&&String(x).trim()!==""))continue;
    const tr=String(g(r,"trainee")??"").trim(),co=String(g(r,"course")??"").trim();if(/^(sub)?total/i.test(tr)||/^(sub)?total/i.test(co)||/^(sub)?total/i.test(String(r[0]??"")))continue;
    let s=clDate(g(r,"start")),e=clDate(g(r,"end"));
@@ -778,7 +779,7 @@ function clParse(wb){const rows=[],sheets=[];
    if(!x.start&&!x.end)continue;if(!x.trainee&&!x.course&&!x.pf&&!x.sess)continue;if(!x.course)x.course=hasHrsOnly?"Simulator sessions":"";
    if(!x.client)x.client=sheetClient;x.client=x.client.toUpperCase()===x.client?x.client:x.client;
    x.status=clStatus(x.rawSt,x.start||x.end,x.end||x.start);x.assumed=!x.rawSt;rows.push(x);prev=x;n++}
-  sheets.push({name:sn,rows:n,cols:Object.keys(ix)})}
+  sheets.push({name:sn,rows:n,cols:Object.keys(ix),hdr:best.i+1})}
  return{rows,sheets}}
 const clWeek=d=>{const t=pd(d);t.setDate(t.getDate()-t.getDay());return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`};
 function clCourses(){if(!CL)return[];const M=new Map();
@@ -800,7 +801,7 @@ function clients(){
   <div style="display:flex;gap:8px;flex-wrap:wrap">${canLink?'<button class="primary" data-cllink="1">📎 Link client Excel</button>':""}<label class="btnlike"><input type="file" id="clfile" accept=".xlsx,.xlsm,.xls" hidden><span class="${canLink?"":"primary "}btnfake">Import once</span></label><button data-cltpl="1">Download example layout</button></div>
   ${clState.msg?`<p class="note red" style="margin-top:10px">${esc(clState.msg)}</p>`:""}
   <p class="note" style="margin-top:12px">The app finds the columns by their headings: trainee/name, course, fleet, start date, end date, PF hours (ground hours are ignored), sessions, status, instructor, remarks, course ref. One sheet per client works, or a <b>Client</b> column.</p></div>`;return}
- const all=clCourses();const yrs=[...new Set(all.map(c=>c.start.slice(0,4)))].sort().reverse();if(!clF.yr||!yrs.includes(clF.yr))clF.yr=yrs.includes(today.slice(0,4))?today.slice(0,4):yrs[0];
+ const all=clCourses();const yrs=[...new Set(all.map(c=>c.start.slice(0,4)))].sort().reverse();if(!clF.yr||!yrs.includes(clF.yr))clF.yr=yrs.includes(today.slice(0,4))?today.slice(0,4):yrs[0];if(clF.client!=="ALL"&&!all.some(c=>c.client===clF.client&&c.start.slice(0,4)===clF.yr)){const cy=all.filter(c=>c.client===clF.client).map(c=>c.start.slice(0,4)).sort().pop();if(cy)clF.yr=cy}
  const clientsL=[...new Set(all.map(c=>c.client))].sort();const fleets=[...new Set(all.map(c=>c.fleet).filter(Boolean))].sort();
  const q=clF.q.toLowerCase();
  const inF=c=>(clF.client==="ALL"||c.client===clF.client)&&(clF.fleet==="ALL"||c.fleet===clF.fleet);
@@ -817,7 +818,7 @@ function clients(){
   <select id="clfl" aria-label="Fleet"><option value="ALL">All fleets</option>${fleets.map(f=>`<option ${clF.fleet===f?"selected":""}>${esc(f)}</option>`).join("")}</select>
   <select id="clyr" aria-label="Year">${yrs.map(y=>`<option ${clF.yr===y?"selected":""}>${y}</option>`).join("")}</select>
   <span style="flex:1"></span><button data-clsum="1">📄 Client report</button><button data-clxl="1">⬇ Excel</button></div>
- <p class="note" style="margin:-4px 0 12px">${ls} · <a href="#" data-clsync="1">Refresh</a>${canLink?` · <a href="#" data-cllink="1">${clLink?"Change file":"Link file"}</a>`:""}</p>
+ <details class="note" style="margin:-4px 0 12px"><summary>${ls} · <a href="#" data-clsync="1">Refresh</a>${canLink?` · <a href="#" data-cllink="1">${clLink?"Change file":"Link file"}</a>`:""} · sheets read ▾</summary><div style="margin-top:6px">${(CL.sheets||[]).map(x=>`<div><b>${esc(x.name)}</b>: ${x.rows?`${x.rows} rows (headings on row ${x.hdr}: ${esc(x.cols.join(", "))})`:x.why?esc(x.why):`headings found on row ${x.hdr} (${esc((x.cols||[]).join(", "))}) but no rows with a valid date`}</div>`).join("")}</div></details>
  <div class="hero">
   <div class="hc"><span class="hi g">${ico("clients")}</span><div><b>${done.length}</b><span>Courses completed</span><small>${clF.yr}${clF.client!=="ALL"?" · "+esc(clF.client):""}</small></div></div>
   <div class="hc"><span class="hi b"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>${clH(pfDone)}</b><span>PF hours completed</span><small>simulator only · ${clF.yr}</small></div></div>
