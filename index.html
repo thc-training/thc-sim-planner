@@ -732,6 +732,8 @@ function clKey(h){const n=clN(h);if(!n)return null;
  if(/\bpf\b/.test(n))return"pf";
  if(/(sim|ffs|fstd).*(hr|hour)|(hr|hour).*(sim|ffs)/.test(n))return"sim";
  if(/^(total )?(hrs|hours|duration|flight hours|flt hrs)$/.test(n))return"hrs";
+ if(/\btime\b|\bstd\b|\bsta\b/.test(n)&&!/duration|total/.test(n)){if(/start|from|\bin\b|begin|\bstd\b/.test(n))return"tstart";if(/end|to|\bout\b|finish|\bsta\b/.test(n))return"tend";return null}
+ if(/duration|block|session (hrs|hours|length)/.test(n))return"hrs";
  if(/course (id|no|number|ref)|booking (ref|no)|\bref\b|reference|invoice|\bpo\b/.test(n))return"ref";
  if(/client|customer|operator|company|organi[sz]ation/.test(n))return"client";
  if(/trainee|candidate|student|pilot name|crew name|full name|^name$|^pilot$|^crew$|^names?$/.test(n))return"trainee";
@@ -754,7 +756,8 @@ function clDate(v){if(v==null||v==="")return"";if(v instanceof Date&&!isNaN(v)){
  m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);if(m){const y=m[3].length===2?"20"+m[3]:m[3];return`${y}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`}
  m=s.match(/^(\d{1,2})[\s\-]([A-Za-z]{3})[a-z]*[\s\-,]+(\d{2,4})$/);if(m){const i="janfebmaraprmayjunjulaugsepoctnovdec".indexOf(m[2].toLowerCase());if(i>=0){const y=m[3].length===2?"20"+m[3]:m[3];return`${y}-${String(i/3+1).padStart(2,"0")}-${m[1].padStart(2,"0")}`}}
  const d=new Date(s);return isNaN(d)?"":clDate(d)}
-const clNum=v=>{if(v==null||v==="")return 0;if(typeof v==="number")return v;const s=String(v).trim();const m=s.match(/^(\d+):(\d{2})/);if(m)return+m[1]+m[2]/60;const n=parseFloat(s.replace(",","."));return isNaN(n)?0:n};
+const clNum=(v,dur)=>{if(v==null||v==="")return 0;if(v instanceof Date&&!isNaN(v))return Math.round((v-new Date(1899,11,30))/36e5*100)/100%24||0;if(typeof v==="number")return dur&&v>0&&v<1?Math.round(v*24*100)/100:v;const s=String(v).trim();const m=s.match(/^(\d+):(\d{2})/);if(m)return+m[1]+m[2]/60;const n=parseFloat(s.replace(",","."));return isNaN(n)?0:n};
+function clSpan(a,b){const t=v=>v instanceof Date&&!isNaN(v)?v.getHours()+v.getMinutes()/60:typeof v==="number"?(v%1)*24:(m=>m?+m[1]+ +m[2]/60:null)(String(v??"").match(/(\d{1,2})[:.h](\d{2})/));const x=t(a),y=t(b);if(x==null||y==null)return 0;let d=y-x;if(d<0)d+=24;return Math.round(d*100)/100}
 const clFleet=v=>{const s=String(v??"").trim();if(!s)return"";const u=s.toUpperCase().replace(/\s+/g,"");const m=u.match(/^(AW|H|EC|BK|S|B|BELL)-?(\d{2,3}[A-Z]?\d?)/);return m?m[1]+m[2]:s};
 function clStatus(v,s,e){const n=clN(v);if(/cancel/.test(n))return"CANCELLED";if(/complet|done|finish|closed/.test(n))return"COMPLETED";if(/progress|ongoing|running/.test(n))return"IN PROGRESS";if(/postpon|resched/.test(n))return"POSTPONED";
  if(n&&/book|confirm|plan|sched|reserv|pending/.test(n)){if((e||s)&&(e||s)<today)return"COMPLETED";return s&&s<=today?"IN PROGRESS":"BOOKED"}
@@ -762,17 +765,17 @@ function clStatus(v,s,e){const n=clN(v);if(/cancel/.test(n))return"CANCELLED";if
 function clParse(wb){const rows=[],sheets=[];
  for(const sn of wb.SheetNames){if(/dashboard|summary|lookup|list|setting|read ?me|template|report|chart|pivot/i.test(sn))continue;
   const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});let best=null;
-  for(let i=0;i<Math.min(20,A.length);i++){const ks=(A[i]||[]).map(clKey);const set=new Set(ks.filter(Boolean));const sc=set.size;if((set.has("trainee")||set.has("course"))&&(set.has("start")||set.has("end"))&&sc>=3&&(!best||sc>best.sc))best={i,ks,sc}}
+  for(let i=0;i<Math.min(20,A.length);i++){const ks=(A[i]||[]).map(clKey);const set=new Set(ks.filter(Boolean));const sc=set.size;const hasH=set.has("pf")||set.has("sim")||set.has("hrs")||(set.has("tstart")&&set.has("tend"))||set.has("sess");if((set.has("start")||set.has("end"))&&((set.has("trainee")||set.has("course"))&&sc>=3||hasH&&sc>=2)&&(!best||sc>best.sc))best={i,ks,sc}}
   if(!best)continue;const ix={};best.ks.forEach((k,j)=>{if(k&&ix[k]===undefined)ix[k]=j});
   if(ix.type!==undefined){const vals=A.slice(best.i+1,best.i+30).map(r=>String((r||[])[ix.type]||"")).join(" ");if(/AW\s?1|H1\d\d|EC1|B4\d\d|BELL/i.test(vals)){if(ix.fleet===undefined)ix.fleet=ix.type}else if(ix.course===undefined)ix.course=ix.type}
-  const g=(r,k)=>ix[k]===undefined?null:r[ix[k]];const sheetClient=sn.trim();let prev=null,n=0;
+  const g=(r,k)=>ix[k]===undefined?null:r[ix[k]];const hasHrsOnly=ix.course===undefined;const sheetClient=sn.trim();let prev=null,n=0;
   for(let i=best.i+1;i<A.length;i++){const r=A[i]||[];if(!r.some(x=>x!==null&&String(x).trim()!==""))continue;
    const tr=String(g(r,"trainee")??"").trim(),co=String(g(r,"course")??"").trim();if(/^(sub)?total/i.test(tr)||/^(sub)?total/i.test(co)||/^(sub)?total/i.test(String(r[0]??"")))continue;
    let s=clDate(g(r,"start")),e=clDate(g(r,"end"));
    const x={sheet:sn,client:String(g(r,"client")??"").trim(),trainee:tr,course:co,fleet:clFleet(g(r,"fleet")),device:String(g(r,"device")??"").trim(),ref:String(g(r,"ref")??"").trim(),role:String(g(r,"role")??"").trim(),instr:String(g(r,"instr")??"").trim(),rem:String(g(r,"rem")??"").trim(),sess:clNum(g(r,"sess")),rawSt:String(g(r,"status")??"").trim(),
-    pf:ix.pf!==undefined?clNum(g(r,"pf")):ix.sim!==undefined?clNum(g(r,"sim")):clNum(g(r,"hrs")),gnd:clNum(g(r,"gnd")),start:s,end:e};
+    pf:ix.pf!==undefined?clNum(g(r,"pf"),1):ix.sim!==undefined?clNum(g(r,"sim"),1):ix.hrs!==undefined?clNum(g(r,"hrs"),1):clSpan(g(r,"tstart"),g(r,"tend")),gnd:clNum(g(r,"gnd")),start:s,end:e};
    if(prev&&!x.start&&x.trainee){for(const k of["start","end","course","fleet","device","ref","client","instr","rawSt"])if(!x[k])x[k]=prev[k]}
-   if(!x.trainee&&!x.course)continue;if(!x.start&&!x.end)continue;
+   if(!x.start&&!x.end)continue;if(!x.trainee&&!x.course&&!x.pf&&!x.sess)continue;if(!x.course)x.course=hasHrsOnly?"Simulator sessions":"";
    if(!x.client)x.client=sheetClient;x.client=x.client.toUpperCase()===x.client?x.client:x.client;
    x.status=clStatus(x.rawSt,x.start||x.end,x.end||x.start);x.assumed=!x.rawSt;rows.push(x);prev=x;n++}
   sheets.push({name:sn,rows:n,cols:Object.keys(ix)})}
