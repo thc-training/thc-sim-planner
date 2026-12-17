@@ -728,7 +728,8 @@ const clSave=()=>{try{localStorage.setItem(CL_KEY,JSON.stringify(CL))}catch(e){}
 const clHead=()=>{try{return localStorage.getItem("clRepHead")||"THC Training Academy"}catch(e){return"THC Training Academy"}};
 const clN=s=>String(s??"").toLowerCase().replace(/[\s_.\-\/()#:]+/g," ").trim();
 function clKey(h){const n=clN(h);if(!n)return null;
- if(/\bground\b|\bgs\b|classroom|theory|\bpnf\b|\bpm hrs?\b|briefing/.test(n))return"gnd";
+ if(/\bpm\b|\bpnf\b|pilot monitoring|non flying/.test(n))return"pm";
+ if(/\bground\b|\bgs\b|classroom|theory|briefing/.test(n))return"gnd";
  if(/\bpf\b/.test(n))return"pf";
  if(/(sim|ffs|fstd).*(hr|hour)|(hr|hour).*(sim|ffs)/.test(n))return"sim";
  if(/^(total )?(hrs|hours|duration|flight hours|flt hrs)$/.test(n))return"hrs";
@@ -774,7 +775,7 @@ function clParse(wb){const rows=[],sheets=[];
    const tr=String(g(r,"trainee")??"").trim(),co=String(g(r,"course")??"").trim();if(/^(sub)?total/i.test(tr)||/^(sub)?total/i.test(co)||/^(sub)?total/i.test(String(r[0]??"")))continue;
    let s=clDate(g(r,"start")),e=clDate(g(r,"end"));
    const x={sheet:sn,client:String(g(r,"client")??"").trim(),trainee:tr,course:co,fleet:clFleet(g(r,"fleet")),device:String(g(r,"device")??"").trim(),ref:String(g(r,"ref")??"").trim(),role:String(g(r,"role")??"").trim(),instr:String(g(r,"instr")??"").trim(),rem:String(g(r,"rem")??"").trim(),sess:clNum(g(r,"sess")),rawSt:String(g(r,"status")??"").trim(),
-    pf:ix.pf!==undefined?clNum(g(r,"pf"),1):ix.sim!==undefined?clNum(g(r,"sim"),1):ix.hrs!==undefined?clNum(g(r,"hrs"),1):clSpan(g(r,"tstart"),g(r,"tend")),gnd:clNum(g(r,"gnd")),start:s,end:e};
+    pf:ix.pf!==undefined?clNum(g(r,"pf"),1):ix.sim!==undefined?clNum(g(r,"sim"),1):ix.hrs!==undefined?clNum(g(r,"hrs"),1):clSpan(g(r,"tstart"),g(r,"tend")),gnd:clNum(g(r,"gnd"),1),pm:clNum(g(r,"pm"),1),start:s,end:e};
    if(prev&&!x.start&&x.trainee){for(const k of["start","end","course","fleet","device","ref","client","instr","rawSt"])if(!x[k])x[k]=prev[k]}
    if(!x.start&&!x.end)continue;if(!x.trainee&&!x.course&&!x.pf&&!x.sess)continue;if(!x.course)x.course=hasHrsOnly?"Simulator sessions":"";
    if(!x.client)x.client=sheetClient;x.client=x.client.toUpperCase()===x.client?x.client:x.client;
@@ -786,7 +787,7 @@ function clCourses(){if(!CL)return[];const M=new Map();
  for(const r of CL.rows){const k=r.ref?`${r.client}|${r.ref}`:`${r.client}|${r.course}|${r.fleet}|${clWeek(r.start||r.end)}`;if(!M.has(k))M.set(k,{key:k,client:r.client,course:r.course||"Training",fleet:r.fleet,device:r.device,ref:r.ref,rows:[]});const c=M.get(k);c.rows.push(r);if(!c.fleet&&r.fleet)c.fleet=r.fleet;if(!c.device&&r.device)c.device=r.device;if((!c.course||c.course==="Training")&&r.course)c.course=r.course}
  const out=[...M.values()];for(const c of out){const ds=c.rows.flatMap(r=>[r.start,r.end]).filter(Boolean).sort();c.start=ds[0];c.end=ds[ds.length-1];const st=new Set(c.rows.map(r=>r.status));
   c.status=st.size===1?[...st][0]:[...st].every(x=>x==="CANCELLED"||x==="COMPLETED")?"COMPLETED":st.has("IN PROGRESS")||st.has("COMPLETED")?"IN PROGRESS":"BOOKED";
-  const act=c.rows.filter(r=>r.status!=="CANCELLED");c.pf=act.reduce((a,r)=>a+r.pf,0);c.sess=act.reduce((a,r)=>a+r.sess,0);c.trainees=[...new Set(act.map(r=>r.trainee).filter(Boolean))];c.instr=[...new Set(c.rows.map(r=>r.instr).filter(Boolean))].join(", ")}
+  const act=c.rows.filter(r=>r.status!=="CANCELLED");c.pf=act.reduce((a,r)=>a+r.pf,0);c.gnd=act.reduce((a,r)=>a+(r.gnd||0),0);c.pm=act.reduce((a,r)=>a+(r.pm||0),0);c.sess=act.reduce((a,r)=>a+r.sess,0);c.trainees=[...new Set(act.map(r=>r.trainee).filter(Boolean))];c.instr=[...new Set(c.rows.map(r=>r.instr).filter(Boolean))].join(", ")}
  return out.sort((a,b)=>a.start<b.start?1:-1)}
 const clH=n=>{const v=Math.round(n*10)/10;return v%1?v.toFixed(1):String(v)};
 const clD=d=>d?pd(d).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"—";
@@ -834,7 +835,7 @@ function clients(){
   <div class="chips">${[["ALL","All"],["BOOKED","Booked"],["IN PROGRESS","In progress"],["COMPLETED","Completed"],["CANCELLED","Cancelled"]].map(([k,l])=>`<button data-cls="${k}" aria-pressed="${clF.st===k}">${l} <span class="cnt">${k==="ALL"?yrC.length:yrC.filter(c=>c.status===k).length}</span></button>`).join("")}</div></div>
  <div class="tbl scroll"><table class="simple cltab"><thead><tr><th>Dates</th><th>Client</th><th>Course</th><th>Fleet</th><th class="r">Trainees</th><th class="r">PF hrs</th><th>Status</th><th></th></tr></thead><tbody>
  ${list.map(c=>{const o=clOpen.has(c.key);return`<tr class="click" data-clrow="${esc(c.key)}"><td><b>${esc(clRange(c))}</b>${c.ref?`<small>Ref ${esc(c.ref)}</small>`:""}</td><td><span class="cldot" style="background:${col(c.client)}"></span>${esc(c.client)}</td><td>${esc(c.course)}${c.device?`<small>${esc(c.device)}</small>`:""}</td><td>${esc(c.fleet||"—")}</td><td class="r">${c.trainees.length}</td><td class="r"><b>${clH(c.pf)}</b></td><td>${clPill(c.status)}</td><td class="r"><button class="sm" data-clrep="${esc(c.key)}">📄 Report</button></td></tr>
-  ${o?`<tr class="clsub"><td colspan="8"><table class="simple"><thead><tr><th>Trainee</th><th>Role</th><th>Dates</th><th class="r">Sessions</th><th class="r">PF hrs</th><th>Instructor</th><th>Status</th><th>Remarks</th></tr></thead><tbody>${c.rows.map(r=>`<tr><td><div class="pcell">${avatar(r.trainee||"?")}<b>${esc(r.trainee||"—")}</b></div></td><td>${esc(r.role)}</td><td>${esc(r.start===r.end||!r.end?clD(r.start):clD(r.start)+" – "+clD(r.end))}</td><td class="r">${r.sess||""}</td><td class="r">${clH(r.pf)}</td><td>${esc(r.instr)}</td><td>${clPill(r.status)}</td><td>${esc(r.rem)}</td></tr>`).join("")}</tbody></table></td></tr>`:""}`}).join("")||'<tr><td colspan="8">No courses match.</td></tr>'}
+  ${o?`<tr class="clsub"><td colspan="8"><table class="simple"><thead><tr><th>Trainee</th><th>Role</th><th>Dates</th><th class="r">Sessions</th><th class="r">Ground</th><th class="r">PF hrs</th><th class="r">PM hrs</th><th>Instructor</th><th>Status</th><th>Remarks</th></tr></thead><tbody>${c.rows.map(r=>`<tr><td><div class="pcell">${avatar(r.trainee||"?")}<b>${esc(r.trainee||"—")}</b></div></td><td>${esc(r.role)}</td><td>${esc(r.start===r.end||!r.end?clD(r.start):clD(r.start)+" – "+clD(r.end))}</td><td class="r">${r.sess||""}</td><td class="r">${r.gnd?clH(r.gnd):""}</td><td class="r">${clH(r.pf)}</td><td class="r">${r.pm?clH(r.pm):""}</td><td>${esc(r.instr)}</td><td>${clPill(r.status)}</td><td>${esc(r.rem)}</td></tr>`).join("")}</tbody></table></td></tr>`:""}`}).join("")||'<tr><td colspan="8">No courses match.</td></tr>'}
  </tbody></table></div>`;
 }
 /* ---- reports ---- */
@@ -851,12 +852,12 @@ function clDoc(title,body){const w=window.open("","_blank");if(!w){toast("Allow 
  @media print{body{background:#fff;padding:0}.pg{box-shadow:none;margin:0;padding:0;max-width:none}.tb{display:none}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
  </style></head><body><div class="tb"><button onclick="print()">Print / Save as PDF</button></div>${body}</body></html>`);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},400)}
 const clHd=()=>`<div class="hd"><div><b>${esc(clHead())}</b></div><span>Generated ${clD(today)}</span></div>`;
-function clCoursePage(c){const act=c.rows;return`<div class="pg">${clHd()}<h1>Course Completion Report</h1>
+function clCoursePage(c){const act=c.rows;const G=act.some(r=>r.gnd),M=act.some(r=>r.pm);return`<div class="pg">${clHd()}<h1>Course Completion Report</h1>
  <div class="meta"><div><i>Client</i><b>${esc(c.client)}</b></div><div><i>Course ref</i>${esc(c.ref||"—")}</div><div><i>Course</i>${esc(c.course)}</div><div><i>Fleet / device</i>${esc([c.fleet,c.device].filter(Boolean).join(" · ")||"—")}</div><div><i>Dates</i>${esc(clRange(c))}</div><div><i>Status</i>${esc(c.status.charAt(0)+c.status.slice(1).toLowerCase())}</div><div><i>Instructor(s)</i>${esc(c.instr||"—")}</div><div><i>Trainees</i>${c.trainees.length}</div></div>
- <table><thead><tr><th>#</th><th>Trainee</th><th>Role</th><th>Dates</th><th class="r">Sessions</th><th class="r">PF hrs</th><th>Status</th><th>Remarks</th></tr></thead><tbody>
- ${act.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.trainee)}</td><td>${esc(r.role)}</td><td>${esc(r.start===r.end||!r.end?clD(r.start):clD(r.start)+" – "+clD(r.end))}</td><td class="r">${r.sess||""}</td><td class="r">${clH(r.pf)}</td><td>${esc(r.status.charAt(0)+r.status.slice(1).toLowerCase())}</td><td>${esc(r.rem)}</td></tr>`).join("")}</tbody>
- <tfoot><tr><td colspan="4">Total (excluding cancelled)</td><td class="r">${c.sess||""}</td><td class="r">${clH(c.pf)}</td><td colspan="2"></td></tr></tfoot></table>
- <p class="note">Hours shown are simulator PF (pilot flying) hours only. Ground training is not included.</p></div>`}
+ <table><thead><tr><th>#</th><th>Trainee</th><th>Role</th><th>Dates</th><th class="r">Sessions</th>${G?'<th class="r">Ground hrs</th>':""}<th class="r">PF hrs</th>${M?'<th class="r">PM hrs</th>':""}<th>Status</th><th>Remarks</th></tr></thead><tbody>
+ ${act.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.trainee)}</td><td>${esc(r.role)}</td><td>${esc(r.start===r.end||!r.end?clD(r.start):clD(r.start)+" – "+clD(r.end))}</td><td class="r">${r.sess||""}</td>${G?`<td class="r">${clH(r.gnd||0)}</td>`:""}<td class="r">${clH(r.pf)}</td>${M?`<td class="r">${clH(r.pm||0)}</td>`:""}<td>${esc(r.status.charAt(0)+r.status.slice(1).toLowerCase())}</td><td>${esc(r.rem)}</td></tr>`).join("")}</tbody>
+ <tfoot><tr><td colspan="4">Total (excluding cancelled)</td><td class="r">${c.sess||""}</td>${G?`<td class="r">${clH(c.gnd)}</td>`:""}<td class="r">${clH(c.pf)}</td>${M?`<td class="r">${clH(c.pm)}</td>`:""}<td colspan="2"></td></tr></tfoot></table>
+ <p class="note">${G||M?"Ground, PF (pilot flying) and PM (pilot monitoring) hours per trainee.":"Hours shown are simulator PF (pilot flying) hours."}</p></div>`}
 function clCourseReport(key){const c=clCourses().find(x=>x.key===key);if(c)clDoc(`Completion report – ${c.client} – ${c.course} – ${c.start}`,clCoursePage(c))}
 function clSumDlg(){const cs=[...new Set(clCourses().map(c=>c.client))].sort();const y=clF.yr||today.slice(0,4);
  $("#dlgT").textContent="Client training report";$("#dlgB").innerHTML=`<form id="clsf" class="f">
@@ -869,24 +870,24 @@ function clSumDlg(){const cs=[...new Set(clCourses().map(c=>c.client))].sort();c
  $("#dlg").showModal();$("#clsf").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const go=e.submitter&&e.submitter.value;try{localStorage.setItem("clRepHead",f.get("head")||"")}catch(err){}
   const sel=clSel(f.get("client"),f.get("from"),f.get("to"),f.get("st"));$("#dlg").close();if(go==="xl")clExcel(sel,f.get("client"),f.get("from"),f.get("to"));else clSummary(sel,f.get("client"),f.get("from"),f.get("to"),!!f.get("pages"))}}
 const clSel=(cl,from,to,st)=>clCourses().filter(c=>(cl==="ALL"||c.client===cl)&&c.end>=from&&c.start<=to&&(st==="ALL"||c.status==="COMPLETED")).sort((a,b)=>a.start<b.start?-1:1);
-function clSummary(sel,cl,from,to,pages){const tot=sel.reduce((a,c)=>a+c.pf,0);const clients=[...new Set(sel.map(c=>c.client))];
+function clSummary(sel,cl,from,to,pages){const tot=sel.reduce((a,c)=>a+c.pf,0);const G=sel.some(c=>c.gnd),M=sel.some(c=>c.pm);const tG=sel.reduce((a,c)=>a+c.gnd,0),tM=sel.reduce((a,c)=>a+c.pm,0);const clients=[...new Set(sel.map(c=>c.client))];
  const byM={};for(const c of sel){const m=c.end.slice(0,7);byM[m]=(byM[m]||0)+c.pf}
  const body=`<div class="pg">${clHd()}<h1>Client Training Summary</h1>
  <div class="meta"><div><i>Client</i><b>${esc(cl==="ALL"?"All clients":cl)}</b></div><div><i>Period</i>${clD(from)} – ${clD(to)}</div></div>
- <div class="kp"><div><b>${sel.length}</b><span>Courses</span></div><div><b>${new Set(sel.flatMap(c=>c.trainees.map(t=>c.client+"|"+t))).size}</b><span>Trainees</span></div><div><b>${clH(tot)}</b><span>PF hours</span></div>${cl==="ALL"?`<div><b>${clients.length}</b><span>Clients</span></div>`:""}</div>
- <table><thead><tr><th>Dates</th>${cl==="ALL"?"<th>Client</th>":""}<th>Course</th><th>Ref</th><th>Fleet</th><th class="r">Trainees</th><th class="r">PF hrs</th><th>Status</th></tr></thead><tbody>
- ${sel.map(c=>`<tr><td>${esc(clRange(c))}</td>${cl==="ALL"?`<td>${esc(c.client)}</td>`:""}<td>${esc(c.course)}</td><td>${esc(c.ref)}</td><td>${esc(c.fleet)}</td><td class="r">${c.trainees.length}</td><td class="r">${clH(c.pf)}</td><td>${esc(c.status.charAt(0)+c.status.slice(1).toLowerCase())}</td></tr>`).join("")||`<tr><td colspan="8">No courses in this period.</td></tr>`}</tbody>
- <tfoot><tr><td colspan="${cl==="ALL"?5:4}">Total</td><td class="r">${new Set(sel.flatMap(c=>c.trainees.map(t=>c.client+"|"+t))).size}</td><td class="r">${clH(tot)}</td><td></td></tr></tfoot></table>
+ <div class="kp"><div><b>${sel.length}</b><span>Courses</span></div><div><b>${new Set(sel.flatMap(c=>c.trainees.map(t=>c.client+"|"+t))).size}</b><span>Trainees</span></div>${G?`<div><b>${clH(tG)}</b><span>Ground hours</span></div>`:""}<div><b>${clH(tot)}</b><span>PF hours</span></div>${M?`<div><b>${clH(tM)}</b><span>PM hours</span></div>`:""}${cl==="ALL"?`<div><b>${clients.length}</b><span>Clients</span></div>`:""}</div>
+ <table><thead><tr><th>Dates</th>${cl==="ALL"?"<th>Client</th>":""}<th>Course</th><th>Ref</th><th>Fleet</th><th class="r">Trainees</th>${G?'<th class="r">Ground hrs</th>':""}<th class="r">PF hrs</th>${M?'<th class="r">PM hrs</th>':""}<th>Status</th></tr></thead><tbody>
+ ${sel.map(c=>`<tr><td>${esc(clRange(c))}</td>${cl==="ALL"?`<td>${esc(c.client)}</td>`:""}<td>${esc(c.course)}</td><td>${esc(c.ref)}</td><td>${esc(c.fleet)}</td><td class="r">${c.trainees.length}</td>${G?`<td class="r">${clH(c.gnd)}</td>`:""}<td class="r">${clH(c.pf)}</td>${M?`<td class="r">${clH(c.pm)}</td>`:""}<td>${esc(c.status.charAt(0)+c.status.slice(1).toLowerCase())}</td></tr>`).join("")||`<tr><td colspan="8">No courses in this period.</td></tr>`}</tbody>
+ <tfoot><tr><td colspan="${cl==="ALL"?5:4}">Total</td><td class="r">${new Set(sel.flatMap(c=>c.trainees.map(t=>c.client+"|"+t))).size}</td>${G?`<td class="r">${clH(tG)}</td>`:""}<td class="r">${clH(tot)}</td>${M?`<td class="r">${clH(tM)}</td>`:""}<td></td></tr></tfoot></table>
  ${Object.keys(byM).length>1?`<table style="width:50%"><thead><tr><th>Month</th><th class="r">PF hrs</th></tr></thead><tbody>${Object.keys(byM).sort().map(m=>`<tr><td>${MON[+m.slice(5)-1].slice(0,1)+MON[+m.slice(5)-1].slice(1).toLowerCase()} ${m.slice(0,4)}</td><td class="r">${clH(byM[m])}</td></tr>`).join("")}</tbody></table>`:""}
- <p class="note">Simulator PF (pilot flying) hours only; ground training not included. Cancelled trainees are excluded from totals.</p></div>${pages?sel.map(clCoursePage).join(""):""}`;
+ <p class="note">${G||M?"Ground, PF (pilot flying) and PM (pilot monitoring) hours shown separately; monthly totals are PF.":"Simulator PF (pilot flying) hours."} Cancelled trainees are excluded from totals.</p></div>${pages?sel.map(clCoursePage).join(""):""}`;
  clDoc(`Client training summary – ${cl==="ALL"?"All clients":cl} – ${from} to ${to}`,body)}
 async function clExcel(sel,cl,from,to){await loadXLSX();const wb=XLSX.utils.book_new();
- const s1=XLSX.utils.json_to_sheet(sel.map(c=>({Client:c.client,"Course ref":c.ref,Course:c.course,Fleet:c.fleet,Device:c.device,Start:c.start,End:c.end,Trainees:c.trainees.length,"PF hrs":Math.round(c.pf*10)/10,Status:c.status})));
- const s2=XLSX.utils.json_to_sheet(sel.flatMap(c=>c.rows.map(r=>({Client:c.client,"Course ref":c.ref,Course:c.course,Fleet:c.fleet,Trainee:r.trainee,Role:r.role,Start:r.start,End:r.end,Sessions:r.sess||"","PF hrs":Math.round(r.pf*10)/10,Instructor:r.instr,Status:r.status,Remarks:r.rem}))));
- s1["!cols"]=[12,12,26,8,10,11,11,9,8,12].map(w=>({wch:w}));s2["!cols"]=[12,12,26,8,26,8,11,11,9,8,16,12,24].map(w=>({wch:w}));
+ const s1=XLSX.utils.json_to_sheet(sel.map(c=>({Client:c.client,"Course ref":c.ref,Course:c.course,Fleet:c.fleet,Device:c.device,Start:c.start,End:c.end,Trainees:c.trainees.length,"Ground hrs":Math.round(c.gnd*10)/10,"PF hrs":Math.round(c.pf*10)/10,"PM hrs":Math.round(c.pm*10)/10,Status:c.status})));
+ const s2=XLSX.utils.json_to_sheet(sel.flatMap(c=>c.rows.map(r=>({Client:c.client,"Course ref":c.ref,Course:c.course,Fleet:c.fleet,Trainee:r.trainee,Role:r.role,Start:r.start,End:r.end,Sessions:r.sess||"","Ground hrs":Math.round((r.gnd||0)*10)/10,"PF hrs":Math.round(r.pf*10)/10,"PM hrs":Math.round((r.pm||0)*10)/10,Instructor:r.instr,Status:r.status,Remarks:r.rem}))));
+ s1["!cols"]=[12,12,26,8,10,11,11,9,10,8,8,12].map(w=>({wch:w}));s2["!cols"]=[12,12,26,8,26,8,11,11,9,10,8,8,16,12,24].map(w=>({wch:w}));
  XLSX.utils.book_append_sheet(wb,s1,"Courses");XLSX.utils.book_append_sheet(wb,s2,"Trainees");XLSX.writeFile(wb,`Client_training_${(cl==="ALL"?"All":cl).replace(/[^\w]+/g,"_")}_${from}_${to}.xlsx`)}
-async function clTemplate(){await loadXLSX();const wb=XLSX.utils.book_new();const H=["Course Ref","Course","Fleet","Device","Start Date","End Date","Trainee","Role","Sessions","PF Hrs","Ground Hrs","Instructor","Status","Remarks"];
- const ex=c=>[[...H],[`${c}-001`,"Recurrent","H145","FFS",`${today.slice(0,4)}-01-11`,`${today.slice(0,4)}-01-15`,"Example Trainee","PIC",4,8,8,"Instructor name","Completed",""]];
+async function clTemplate(){await loadXLSX();const wb=XLSX.utils.book_new();const H=["Course Ref","Course","Fleet","Device","Start Date","End Date","Trainee","Role","Sessions","Ground Hrs","PF Hrs","PM Hrs","Instructor","Status","Remarks"];
+ const ex=c=>[[...H],[`${c}-001`,"Recurrent","H145","FFS",`${today.slice(0,4)}-01-11`,`${today.slice(0,4)}-01-15`,"Example Trainee","PIC",4,8,8,8,"Instructor name","Completed",""]];
  for(const c of["PSS","SRA"])XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ex(c)),c);XLSX.writeFile(wb,"Client_training_example_layout.xlsx")}
 /* ---- link / import ---- */
 async function clHGet(){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction("h").objectStore("h").get("clientfile");q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
