@@ -56,7 +56,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
 <div class="mainwrap">
 <header class="topbar"><button class="ghost menubtn" id="menubtn" aria-label="Menu">☰</button><div class="ptitle"><h1 id="ptitle"></h1><p id="psub"></p></div><div class="kpis" id="kpis"></div></header>
 <main>
-<div id="linkbar" hidden></div>
+<div id="linkbar" hidden></div><div id="bkbar" hidden></div>
 <div id="status">Loading your planner…</div>
 <section id="view"></section>
 </main>
@@ -171,7 +171,7 @@ th.mh{font-size:18px;color:var(--ink)}
 .tag.toff{background:var(--off);color:var(--ink);border:1px solid var(--mute)}.tag.ton{background:var(--on);color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0d1117;color:#e6edf3;border:1px solid #3dd6f5;border-radius:10px;padding:10px 14px;display:flex;gap:14px;align-items:center;z-index:50;box-shadow:0 8px 30px #0006;max-width:92vw}
 #toast[hidden]{display:none}
-#linkbar{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#fff7e0;border:1px solid var(--amb);border-radius:10px;padding:8px 12px;margin-bottom:12px;color:#3b2a00}#linkbar[hidden]{display:none}#linkbar button{background:var(--amb);border:0;color:#1a1200;font-weight:700}#toast button{min-height:32px;background:#3dd6f5;color:#001018;border:0;font-weight:700}
+#linkbar{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#fff7e0;border:1px solid var(--amb);border-radius:10px;padding:8px 12px;margin-bottom:12px;color:#3b2a00}#linkbar[hidden],#bkbar[hidden]{display:none}#bkbar{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#ecfdf3;border:1px solid #86efac;border-radius:10px;padding:8px 12px;margin-bottom:12px;color:#14532d}#bkbar button{background:#0f6b4a;border:0;color:#fff;font-weight:700}#linkbar button{background:var(--amb);border:0;color:#1a1200;font-weight:700}#toast button{min-height:32px;background:#3dd6f5;color:#001018;border:0;font-weight:700}
 </style>
 <style>
 .cards4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
@@ -571,7 +571,7 @@ html[data-theme=light] input:focus,html[data-theme=light] select:focus{outline-c
    set:async d=>{await ready;(store[c]=store[c]||{})[id]=JSON.parse(JSON.stringify(d));persist();setTimeout(fire,0)},
    delete:async()=>{await ready;if(store[c])delete store[c][id];persist();setTimeout(fire,0)}}}};
  window.THCDB={import:t=>{const o=JSON.parse(t);if(!o||typeof o.pilots!=="object"||typeof o.bookings!=="object")throw new Error("not a backup");
-   store={pilots:o.pilots,bookings:o.bookings,settings:o.settings||{}};persist();fire();return{p:Object.keys(o.pilots).length,b:Object.keys(o.bookings).length}}};
+   store={pilots:o.pilots,bookings:o.bookings,settings:o.settings||{}};persist();if(o.clients&&o.clients.rows){try{localStorage.setItem("clientData2",JSON.stringify(o.clients))}catch(e){}}fire();return{p:Object.keys(o.pilots).length,b:Object.keys(o.bookings).length}}};
  window.claude={use:async n=>n==="db"?(await ready,db):null};}
 </script>
 <script>
@@ -934,6 +934,34 @@ document.addEventListener("change",async e=>{const t=e.target;if(t.id==="clfl"){
 document.addEventListener("input",e=>{if(e.target.id==="clq"){clF.q=e.target.value;clearTimeout(window._clqT);window._clqT=setTimeout(()=>{render();const i=$("#clq");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)clSync(false)});
 setInterval(()=>{if(!document.hidden)clSync(false)},120000);setTimeout(()=>clSync(false),1200);
+
+/* ---------- automatic daily backup (one file, overwritten = only latest kept) ---------- */
+let BKH=null,bkState={};const canBk=!!window.showSaveFilePicker;
+const bkLast=()=>{try{return JSON.parse(localStorage.getItem("bkLast")||"null")}catch(e){return null}};
+async function bkGet(){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction("h").objectStore("h").get("backupfile");q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function bkSet(v){const d=await idb();await new Promise(ok=>{const t=d.transaction("h","readwrite");v?t.objectStore("h").put(v,"backupfile"):t.objectStore("h").delete("backupfile");t.oncomplete=ok;t.onerror=ok})}
+async function bkWrite(h){const data=allData();const w=await h.createWritable();await w.write(JSON.stringify(data,null,1));await w.close();
+ const info={at:new Date().toISOString(),day:today,p:Object.keys(data.pilots).length,b:Object.keys(data.bookings).length,file:h.name};try{localStorage.setItem("bkLast",JSON.stringify(info))}catch(e){}return info}
+async function bkChoose(){let h;try{h=await showSaveFilePicker({suggestedName:"Sim-Planner-backup.json",types:[{description:"Backup",accept:{"application/json":[".json"]}}]})}catch(e){return}
+ BKH=h;await bkSet(h);try{const i=await bkWrite(h);bkState={status:"ok"};toast(`Backup saved to <b>${esc(i.file)}</b> · it will be replaced every day`)}catch(e){bkState={status:"error",msg:e.message}}bkUI()}
+async function bkRun(user){if(!canBk||!P.length)return;BKH=BKH||await bkGet();const h=BKH;if(!h){bkUI();return}
+ const last=bkLast();if(!user&&last&&last.day===today){bkState={status:"ok"};bkUI();return}
+ try{let perm=await h.queryPermission({mode:"readwrite"});if(perm!=="granted"&&user)perm=await h.requestPermission({mode:"readwrite"});
+  if(perm!=="granted"){bkState={status:"needs"};bkUI();return}
+  const i=await bkWrite(h);bkState={status:"ok"};if(user)toast(`Backup updated · ${i.p} pilots · ${i.b} bookings`)}
+ catch(e){bkState={status:"error",msg:e.message||String(e)}}bkUI()}
+async function bkOff(){BKH=null;await bkSet(null);try{localStorage.removeItem("bkLast")}catch(e){}bkState={};bkUI();toast("Automatic backup turned off – the backup file itself was not deleted")}
+function bkHTML(){if(!canBk)return'<p class="note">Automatic backup needs <b>Microsoft Edge</b> or <b>Google Chrome</b> on your laptop. Use Download backup file below instead.</p>';
+ const l=bkLast();const when=l?new Date(l.at).toLocaleString("en-GB",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
+ if(!BKH&&!l)return`<p>Once a day the app saves all your data (crew, bookings, settings, client training) into <b>one backup file</b>. Each new backup <b>replaces</b> the old one, so only the latest is kept.</p>
+  <p style="margin-top:8px"><button class="primary" data-bkchoose="1">💾 Choose where to save the backup</button></p><p class="note">Tip: save it in your OneDrive folder, e.g. Documents → Sim-Planner-backup.json, so it is also safe if the laptop is lost.</p>`;
+ return`<table class="simple"><tbody><tr><td><b>${esc((BKH&&BKH.name)||(l&&l.file)||"")}</b><small>${bkState.status==="needs"?'<span class="amb">waiting for your permission – click Back up now</span>':bkState.status==="error"?`<span class="red">couldn't save: ${esc(bkState.msg)}</span>`:l?`last backup ${when} · ${l.p} pilots · ${l.b} bookings`:"no backup yet"}</small></td>
+  <td class="r"><button class="sm primary" data-bknow="1">Back up now</button> <button class="sm" data-bkchoose="1">Change file</button> <button class="sm" data-bkoff="1">Turn off</button></td></tr></tbody></table>
+  <p class="note" style="margin-top:6px">Runs automatically the first time you open the app each day and overwrites the same file. To restore: Setup → Backup → Import backup, and choose this file.</p>`}
+function bkUI(){const box=$("#bkbox");if(box)box.innerHTML=bkHTML();const bar=$("#bkbar");if(!bar)return;const show=bkState.status==="needs"&&bkLast()?.day!==today;bar.hidden=!show;bar.innerHTML=show?`<span>💾 Today's backup is waiting – allow the app to update <b>${esc(BKH?BKH.name:"your backup file")}</b></span><button data-bknow="1">Back up now</button>`:""}
+document.addEventListener("click",e=>{if(e.target.closest("[data-bkchoose]"))bkChoose();else if(e.target.closest("[data-bknow]"))bkRun(true);else if(e.target.closest("[data-bkoff]"))bkOff()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)bkRun(false)});
+window.__bk={bkSet,bkRun,reset:()=>{BKH=null}};setInterval(()=>{if(!document.hidden)bkRun(false)},3600000);setTimeout(()=>bkRun(false),4000);
 
 function render(){
  kpis();
@@ -1665,7 +1693,7 @@ document.addEventListener("click",e=>{if(e.target.id!=="rmauto")return;const lis
 /* ---------- settings ---------- */
 function settings(){
  const F=FL();
- $("#view").innerHTML=`<div class="sec"><h3>Linked Excel – updates by itself</h3><div id="linkbox">${linkHTML()}</div></div><div class="sec"><h3>Update from Excel (one-off upload)</h3><p class="note">Your slot booking workbook or the THC-TA roster. You see a summary before anything changes; nothing you did in the app is lost.</p>
+ $("#view").innerHTML=`<div class="sec"><h3>Automatic daily backup</h3><div id="bkbox">${bkHTML()}</div></div><div class="sec"><h3>Linked Excel – updates by itself</h3><div id="linkbox">${linkHTML()}</div></div><div class="sec"><h3>Update from Excel (one-off upload)</h3><p class="note">Your slot booking workbook or the THC-TA roster. You see a summary before anything changes; nothing you did in the app is lost.</p>
  <div class="row"><label class="note">Choose workbook <input type="file" id="xlsxfile" accept=".xlsx,.xlsm"></label><span id="xlsxn" class="note"></span></div></div>
  <details class="sec"><summary><b>Backup</b></summary><div><h3>Backup &amp; move data</h3><p class="note">All pilots, bookings, rotations and settings as one JSON text – use it to move your data into the GitHub app (Settings → Import) or keep a backup.</p>
  <div class="row"><button id="jsoncopy" class="primary">Copy all data (JSON)</button>${window.THCDB?`<button id="jsondl">Download backup file</button><label class="note">Import backup <input type="file" id="jsonfile" accept=".json,application/json"></label><button id="jsonpaste">Import from pasted text</button>`:""}<span id="jsonn" class="note"></span></div>
@@ -1682,7 +1710,7 @@ function settings(){
  <p class="note">The weekday of the first week sets the ground day. New REC slots: ${F.recSeq.map(([t,o])=>`${esc(t)} (${o>=0?"+":""}${o})`).join(" · ")}. New PC slots: ${F.pcSeq.map(([t,o])=>`${esc(t)} (+${o})`).join(" · ")} days from the ground day.</p></div>
  </details>`;
 }
-function allData(){const strip=o=>{const {id,...d}=o;return d};const pil={},bk={};P.forEach(p=>pil[p.id]=strip(p));B.forEach(b=>bk[b.id]=strip(b));return{pilots:pil,bookings:bk,settings:{main:G,...FS},exported:new Date().toISOString()}}
+function allData(){const strip=o=>{const {id,...d}=o;return d};const pil={},bk={};P.forEach(p=>pil[p.id]=strip(p));B.forEach(b=>bk[b.id]=strip(b));return{pilots:pil,bookings:bk,settings:{main:G,...FS},clients:typeof CL!=="undefined"?CL:null,exported:new Date().toISOString()}}
 document.addEventListener("click",async e=>{
  if(e.target.id==="jsoncopy"){const t=JSON.stringify(allData());try{await navigator.clipboard.writeText(t);$("#jsonn").textContent=`Copied ${P.length} pilots and ${B.length} bookings.`}catch(err){$("#jsonn").textContent="Copy was blocked – use Download instead."}return}
  if(e.target.id==="jsondl"&&window.THCDB){const blob=new Blob([JSON.stringify(allData(),null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`thc-sim-planner-backup-${today}.json`;document.body.appendChild(a);a.click();a.remove();return}
