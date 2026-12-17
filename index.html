@@ -545,6 +545,13 @@ html[data-theme=light] .hc .hi.b{background:#e3f1ea!important;color:#0f6b4a!impo
 html[data-theme=light] .kc .meter i{background:#0f6b4a!important}
 html[data-theme=light] input:focus,html[data-theme=light] select:focus{outline-color:#0f6b4a;border-color:#0f6b4a!important}
 </style>
+<style>
+.btnlike{display:inline-flex}.btnfake{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;font-weight:500}.btnfake.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.cldot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.cltab td small{display:block;color:var(--mute);font-size:12px}.cltab td.r,.cltab th.r{text-align:right}
+.clsub>td{background:var(--panel2)!important;padding:8px 14px 14px!important}.clsub table{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.bar select{min-height:36px}
+</style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
@@ -663,7 +670,7 @@ async function savePilot(p){if(!db)return;const {id,...data}=p;try{await db.doc(
 const newId=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- shell ---------- */
-const TABS=[["home","Dashboard"],["due","Due list"],["slots","Courses"],["crew","Crew"],["settings","Setup"]];
+const TABS=[["home","Dashboard"],["due","Due list"],["slots","Courses"],["crew","Crew"],["clients","Clients"],["settings","Setup"]];
 const nowN=(()=>{const t=pd(today);return t.getFullYear()*12+t.getMonth()})();
 const ymOf=s=>{const d=pd(s);return{y:d.getFullYear(),m:d.getMonth()}};
 const KN={REC:"Recurrent",PC:"VFR / IFR / PC"};
@@ -708,19 +715,215 @@ function kpis(){
  $("#fleets").innerHTML=FLEETS.map(f=>`<button data-fleet="${f}" aria-pressed="${f===fleet}">${f}</button>`).join("");
  $("#kpis").innerHTML="";
 }
-const ICO={"home":"<rect x='3' y='3' width='7' height='9' rx='1.5'/><rect x='14' y='3' width='7' height='5' rx='1.5'/><rect x='14' y='12' width='7' height='9' rx='1.5'/><rect x='3' y='16' width='7' height='5' rx='1.5'/>","due": "<path d=\"M9 5h6M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1z\"/><path d=\"M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2\"/><path d=\"m9 14 2 2 4-4\"/>", "slots": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2\"/>", "crew": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2\"/>", "settings": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>"};
+const ICO={"clients":"<rect x='3' y='7' width='18' height='13' rx='2'/><path d='M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/><path d='M3 13h18'/>","home":"<rect x='3' y='3' width='7' height='9' rx='1.5'/><rect x='14' y='3' width='7' height='5' rx='1.5'/><rect x='14' y='12' width='7' height='9' rx='1.5'/><rect x='3' y='16' width='7' height='5' rx='1.5'/>","due": "<path d=\"M9 5h6M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1z\"/><path d=\"M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2\"/><path d=\"m9 14 2 2 4-4\"/>", "slots": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2\"/>", "crew": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2\"/>", "settings": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>"};
 const ico=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||""}</svg>`;
 function sideInfo(){const el=$("#syncinfo");if(!el)return;const n=Object.keys(linkState||{}).length;const ok=Object.values(linkState||{}).filter(v=>v.status==="ok");
  el.innerHTML=n?`<div class="sync ${ok.length===n?"ok":"warn"}"><i></i><span>${ok.length===n?"Excel linked":"Excel needs reconnect"}<small>${ok.length?"checked "+ok[0].at.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"click Allow in the bar"}</small></span></div>`:`<div class="sync"><i></i><span>Excel not linked<small>Setup → Linked Excel</small></span></div>`;
  $("#themebtn").innerHTML=document.documentElement.dataset.theme==="light"?"☾ Dark mode":"☀ Light mode"}
+/* ---------- Client training module (reads the client tracker Excel) ---------- */
+const CL_KEY="clientData2";
+let CL=(()=>{try{return JSON.parse(localStorage.getItem(CL_KEY))||null}catch(e){return null}})();
+let clF={client:"ALL",fleet:"ALL",st:"ALL",q:"",yr:null};const clOpen=new Set();let clLink=null,clState={};
+const clSave=()=>{try{localStorage.setItem(CL_KEY,JSON.stringify(CL))}catch(e){}};
+const clHead=()=>{try{return localStorage.getItem("clRepHead")||"THC Training Academy"}catch(e){return"THC Training Academy"}};
+const clN=s=>String(s??"").toLowerCase().replace(/[\s_.\-\/()#:]+/g," ").trim();
+function clKey(h){const n=clN(h);if(!n)return null;
+ if(/\bground\b|\bgs\b|classroom|theory|\bpnf\b|\bpm hrs?\b|briefing/.test(n))return"gnd";
+ if(/\bpf\b/.test(n))return"pf";
+ if(/(sim|ffs|fstd).*(hr|hour)|(hr|hour).*(sim|ffs)/.test(n))return"sim";
+ if(/^(total )?(hrs|hours|duration|flight hours|flt hrs)$/.test(n))return"hrs";
+ if(/course (id|no|number|ref)|booking (ref|no)|\bref\b|reference|invoice|\bpo\b/.test(n))return"ref";
+ if(/client|customer|operator|company|organi[sz]ation/.test(n))return"client";
+ if(/trainee|candidate|student|pilot name|crew name|full name|^name$|^pilot$|^crew$|^names?$/.test(n))return"trainee";
+ if(/^(start|start date|from|date from|course start|course date|date|sim date|training date|dates?)$|start/.test(n))return"start";
+ if(/^(end|end date|to|date to|course end|finish|completion date|completed on)$|\bend\b/.test(n))return"end";
+ if(/session type|type of session|training type|course type|activity/.test(n))return"course";
+ if(/fleet|aircraft|\ba c\b|type rating|helicopter/.test(n))return"fleet";
+ if(/device|simulator|^sim$|\bffs\b|fstd/.test(n))return"device";
+ if(/course|training|program|syllabus|module|check type/.test(n))return"course";
+ if(/^type$/.test(n))return"type";
+ if(/status|state/.test(n))return"status";
+ if(/role|position|\bseat\b|pic sic/.test(n))return"role";
+ if(/instructor|\btri\b|\btre\b|examiner|\bsfi\b/.test(n))return"instr";
+ if(/session|sorties|no of sim/.test(n))return"sess";
+ if(/remark|comment|note/.test(n))return"rem";
+ return null}
+function clDate(v){if(v==null||v==="")return"";if(v instanceof Date&&!isNaN(v)){const d=new Date(v.getTime()+12*3600e3);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+ if(typeof v==="number"&&v>30000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10)}
+ const s=String(v).trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return`${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+ m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);if(m){const y=m[3].length===2?"20"+m[3]:m[3];return`${y}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`}
+ m=s.match(/^(\d{1,2})[\s\-]([A-Za-z]{3})[a-z]*[\s\-,]+(\d{2,4})$/);if(m){const i="janfebmaraprmayjunjulaugsepoctnovdec".indexOf(m[2].toLowerCase());if(i>=0){const y=m[3].length===2?"20"+m[3]:m[3];return`${y}-${String(i/3+1).padStart(2,"0")}-${m[1].padStart(2,"0")}`}}
+ const d=new Date(s);return isNaN(d)?"":clDate(d)}
+const clNum=v=>{if(v==null||v==="")return 0;if(typeof v==="number")return v;const s=String(v).trim();const m=s.match(/^(\d+):(\d{2})/);if(m)return+m[1]+m[2]/60;const n=parseFloat(s.replace(",","."));return isNaN(n)?0:n};
+const clFleet=v=>{const s=String(v??"").trim();if(!s)return"";const u=s.toUpperCase().replace(/\s+/g,"");const m=u.match(/^(AW|H|EC|BK|S|B|BELL)-?(\d{2,3}[A-Z]?\d?)/);return m?m[1]+m[2]:s};
+function clStatus(v,s,e){const n=clN(v);if(/cancel/.test(n))return"CANCELLED";if(/complet|done|finish|closed/.test(n))return"COMPLETED";if(/progress|ongoing|running/.test(n))return"IN PROGRESS";if(/postpon|resched/.test(n))return"POSTPONED";
+ if(n&&/book|confirm|plan|sched|reserv|pending/.test(n)){if((e||s)&&(e||s)<today)return"COMPLETED";return s&&s<=today?"IN PROGRESS":"BOOKED"}
+ if((e||s)&&(e||s)<today)return"COMPLETED";if(s&&s<=today)return"IN PROGRESS";return"BOOKED"}
+function clParse(wb){const rows=[],sheets=[];
+ for(const sn of wb.SheetNames){if(/dashboard|summary|lookup|list|setting|read ?me|template|report|chart|pivot/i.test(sn))continue;
+  const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});let best=null;
+  for(let i=0;i<Math.min(20,A.length);i++){const ks=(A[i]||[]).map(clKey);const set=new Set(ks.filter(Boolean));const sc=set.size;if((set.has("trainee")||set.has("course"))&&(set.has("start")||set.has("end"))&&sc>=3&&(!best||sc>best.sc))best={i,ks,sc}}
+  if(!best)continue;const ix={};best.ks.forEach((k,j)=>{if(k&&ix[k]===undefined)ix[k]=j});
+  if(ix.type!==undefined){const vals=A.slice(best.i+1,best.i+30).map(r=>String((r||[])[ix.type]||"")).join(" ");if(/AW\s?1|H1\d\d|EC1|B4\d\d|BELL/i.test(vals)){if(ix.fleet===undefined)ix.fleet=ix.type}else if(ix.course===undefined)ix.course=ix.type}
+  const g=(r,k)=>ix[k]===undefined?null:r[ix[k]];const sheetClient=sn.trim();let prev=null,n=0;
+  for(let i=best.i+1;i<A.length;i++){const r=A[i]||[];if(!r.some(x=>x!==null&&String(x).trim()!==""))continue;
+   const tr=String(g(r,"trainee")??"").trim(),co=String(g(r,"course")??"").trim();if(/^(sub)?total/i.test(tr)||/^(sub)?total/i.test(co)||/^(sub)?total/i.test(String(r[0]??"")))continue;
+   let s=clDate(g(r,"start")),e=clDate(g(r,"end"));
+   const x={sheet:sn,client:String(g(r,"client")??"").trim(),trainee:tr,course:co,fleet:clFleet(g(r,"fleet")),device:String(g(r,"device")??"").trim(),ref:String(g(r,"ref")??"").trim(),role:String(g(r,"role")??"").trim(),instr:String(g(r,"instr")??"").trim(),rem:String(g(r,"rem")??"").trim(),sess:clNum(g(r,"sess")),rawSt:String(g(r,"status")??"").trim(),
+    pf:ix.pf!==undefined?clNum(g(r,"pf")):ix.sim!==undefined?clNum(g(r,"sim")):clNum(g(r,"hrs")),gnd:clNum(g(r,"gnd")),start:s,end:e};
+   if(prev&&!x.start&&x.trainee){for(const k of["start","end","course","fleet","device","ref","client","instr","rawSt"])if(!x[k])x[k]=prev[k]}
+   if(!x.trainee&&!x.course)continue;if(!x.start&&!x.end)continue;
+   if(!x.client)x.client=sheetClient;x.client=x.client.toUpperCase()===x.client?x.client:x.client;
+   x.status=clStatus(x.rawSt,x.start||x.end,x.end||x.start);x.assumed=!x.rawSt;rows.push(x);prev=x;n++}
+  sheets.push({name:sn,rows:n,cols:Object.keys(ix)})}
+ return{rows,sheets}}
+const clWeek=d=>{const t=pd(d);t.setDate(t.getDate()-t.getDay());return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`};
+function clCourses(){if(!CL)return[];const M=new Map();
+ for(const r of CL.rows){const k=r.ref?`${r.client}|${r.ref}`:`${r.client}|${r.course}|${r.fleet}|${clWeek(r.start||r.end)}`;if(!M.has(k))M.set(k,{key:k,client:r.client,course:r.course||"Training",fleet:r.fleet,device:r.device,ref:r.ref,rows:[]});const c=M.get(k);c.rows.push(r);if(!c.fleet&&r.fleet)c.fleet=r.fleet;if(!c.device&&r.device)c.device=r.device;if((!c.course||c.course==="Training")&&r.course)c.course=r.course}
+ const out=[...M.values()];for(const c of out){const ds=c.rows.flatMap(r=>[r.start,r.end]).filter(Boolean).sort();c.start=ds[0];c.end=ds[ds.length-1];const st=new Set(c.rows.map(r=>r.status));
+  c.status=st.size===1?[...st][0]:[...st].every(x=>x==="CANCELLED"||x==="COMPLETED")?"COMPLETED":st.has("IN PROGRESS")||st.has("COMPLETED")?"IN PROGRESS":"BOOKED";
+  const act=c.rows.filter(r=>r.status!=="CANCELLED");c.pf=act.reduce((a,r)=>a+r.pf,0);c.sess=act.reduce((a,r)=>a+r.sess,0);c.trainees=[...new Set(act.map(r=>r.trainee).filter(Boolean))];c.instr=[...new Set(c.rows.map(r=>r.instr).filter(Boolean))].join(", ")}
+ return out.sort((a,b)=>a.start<b.start?1:-1)}
+const clH=n=>{const v=Math.round(n*10)/10;return v%1?v.toFixed(1):String(v)};
+const clD=d=>d?pd(d).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"—";
+const clRange=c=>c.start===c.end?clD(c.start):`${pd(c.start).toLocaleDateString("en-GB",{day:"2-digit",month:"short"})} – ${clD(c.end)}`;
+const CLST={"COMPLETED":"D","IN PROGRESS":"P","BOOKED":"C","CANCELLED":"X","POSTPONED":"N"};
+const clPill=s=>`<span class="pill ${CLST[s]||"N"}">${s.charAt(0)+s.slice(1).toLowerCase()}</span>`;
+const CLC=["#0f6b4a","#d97706","#2563eb","#7c3aed","#0891b2","#be185d","#65a30d","#64748b"];
+
+function clients(){
+ if(!CL||!CL.rows.length){$("#view").innerHTML=`<div class="sec" style="max-width:780px"><h3>Client training</h3>
+  <p style="margin:6px 0 12px">Link your client training tracker Excel (PSS, SRA and others). The app reads it whenever you open the planner, so you keep updating the Excel as usual – the app never changes your file.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${canLink?'<button class="primary" data-cllink="1">📎 Link client Excel</button>':""}<label class="btnlike"><input type="file" id="clfile" accept=".xlsx,.xlsm,.xls" hidden><span class="${canLink?"":"primary "}btnfake">Import once</span></label><button data-cltpl="1">Download example layout</button></div>
+  ${clState.msg?`<p class="note red" style="margin-top:10px">${esc(clState.msg)}</p>`:""}
+  <p class="note" style="margin-top:12px">The app finds the columns by their headings: trainee/name, course, fleet, start date, end date, PF hours (ground hours are ignored), sessions, status, instructor, remarks, course ref. One sheet per client works, or a <b>Client</b> column.</p></div>`;return}
+ const all=clCourses();const yrs=[...new Set(all.map(c=>c.start.slice(0,4)))].sort().reverse();if(!clF.yr||!yrs.includes(clF.yr))clF.yr=yrs.includes(today.slice(0,4))?today.slice(0,4):yrs[0];
+ const clientsL=[...new Set(all.map(c=>c.client))].sort();const fleets=[...new Set(all.map(c=>c.fleet).filter(Boolean))].sort();
+ const q=clF.q.toLowerCase();
+ const inF=c=>(clF.client==="ALL"||c.client===clF.client)&&(clF.fleet==="ALL"||c.fleet===clF.fleet);
+ const yrC=all.filter(c=>inF(c)&&c.start.slice(0,4)===clF.yr);
+ const list=yrC.filter(c=>(clF.st==="ALL"||c.status===clF.st)&&(!q||`${c.client} ${c.course} ${c.fleet} ${c.ref} ${c.trainees.join(" ")}`.toLowerCase().includes(q)));
+ const done=yrC.filter(c=>c.status==="COMPLETED"),up=all.filter(c=>inF(c)&&(c.status==="BOOKED"||c.status==="IN PROGRESS")&&c.end>=today);
+ const pfDone=done.reduce((a,c)=>a+c.pf,0),trn=new Set(done.flatMap(c=>c.trainees.map(t=>c.client+"|"+t))).size;
+ const cl2=clF.client==="ALL"?clientsL:[clF.client];const col=c=>CLC[clientsL.indexOf(c)%CLC.length];
+ const ser=cl2.map(cn=>({n:cn,c:col(cn),v:Array.from({length:12},(_,i)=>Math.round(done.filter(c=>c.client===cn&&c.end.slice(5,7)===String(i+1).padStart(2,"0")).reduce((a,c)=>a+c.pf,0)))}));
+ const byC=cl2.map(cn=>{const v=done.filter(c=>c.client===cn).reduce((a,c)=>a+c.pf,0);return{n:cn,v,lab:clH(v)+" h",c:col(cn),tip:`${clH(v)} PF hours completed in ${clF.yr}`}}).sort((a,b)=>b.v-a.v);
+ const ls=clState.status==="ok"?`Linked · ${esc(clState.name)} · checked ${clState.at.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}`:clState.status==="needs"?`<a href="#" data-clsync="1">Allow access to ${esc(clState.name)}</a>`:clState.status==="error"?`<span class="red">Couldn't read ${esc(clState.name)}: ${esc(clState.msg)}</span>`:`Imported ${esc(CL.file||"")} · ${new Date(CL.at).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}`;
+ $("#view").innerHTML=`
+ <div class="bar"><div class="chips">${["ALL",...clientsL].map(c=>`<button data-clc="${esc(c)}" aria-pressed="${clF.client===c}">${c==="ALL"?"All clients":esc(c)}</button>`).join("")}</div>
+  <select id="clfl" aria-label="Fleet"><option value="ALL">All fleets</option>${fleets.map(f=>`<option ${clF.fleet===f?"selected":""}>${esc(f)}</option>`).join("")}</select>
+  <select id="clyr" aria-label="Year">${yrs.map(y=>`<option ${clF.yr===y?"selected":""}>${y}</option>`).join("")}</select>
+  <span style="flex:1"></span><button data-clsum="1">📄 Client report</button><button data-clxl="1">⬇ Excel</button></div>
+ <p class="note" style="margin:-4px 0 12px">${ls} · <a href="#" data-clsync="1">Refresh</a>${canLink?` · <a href="#" data-cllink="1">${clLink?"Change file":"Link file"}</a>`:""}</p>
+ <div class="hero">
+  <div class="hc"><span class="hi g">${ico("clients")}</span><div><b>${done.length}</b><span>Courses completed</span><small>${clF.yr}${clF.client!=="ALL"?" · "+esc(clF.client):""}</small></div></div>
+  <div class="hc"><span class="hi b"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>${clH(pfDone)}</b><span>PF hours completed</span><small>simulator only · ${clF.yr}</small></div></div>
+  <div class="hc"><span class="hi a">${ico("slots")}</span><div><b>${up.length}</b><span>Booked / running</span><small>upcoming courses</small></div></div>
+  <div class="hc"><span class="hi p">${ico("crew")}</span><div><b>${trn}</b><span>Trainees trained</span><small>${clF.yr}</small></div></div>
+ </div>
+ <div class="dg">
+  <section class="sec cw2"><div class="ch"><div><h3>PF hours by month</h3><p class="note">Completed courses · ${clF.yr}</p></div>${cl2.length>1?legend(ser.map(s=>({n:s.n,c:s.c}))):""}</div>${stackBars(MON.map(m=>m.slice(0,1)+m.slice(1).toLowerCase()),ser)}</section>
+  <section class="sec"><div class="ch"><div><h3>PF hours by client</h3><p class="note">Completed · ${clF.yr}</p></div></div>${hbars(byC)}
+   <div class="dleg" style="margin-top:14px"><div><i style="background:${CC.done}"></i>Completed<b>${done.length}</b></div><div><i style="background:${CC.sched}"></i>Booked<b>${yrC.filter(c=>c.status==="BOOKED").length}</b></div><div><i style="background:${CC.need}"></i>In progress<b>${yrC.filter(c=>c.status==="IN PROGRESS").length}</b></div></div></section>
+ </div>
+ <div class="bar" style="margin-top:16px"><input id="clq" placeholder="Search trainee, course or ref" value="${esc(clF.q)}" aria-label="Search courses">
+  <div class="chips">${[["ALL","All"],["BOOKED","Booked"],["IN PROGRESS","In progress"],["COMPLETED","Completed"],["CANCELLED","Cancelled"]].map(([k,l])=>`<button data-cls="${k}" aria-pressed="${clF.st===k}">${l} <span class="cnt">${k==="ALL"?yrC.length:yrC.filter(c=>c.status===k).length}</span></button>`).join("")}</div></div>
+ <div class="tbl scroll"><table class="simple cltab"><thead><tr><th>Dates</th><th>Client</th><th>Course</th><th>Fleet</th><th class="r">Trainees</th><th class="r">PF hrs</th><th>Status</th><th></th></tr></thead><tbody>
+ ${list.map(c=>{const o=clOpen.has(c.key);return`<tr class="click" data-clrow="${esc(c.key)}"><td><b>${esc(clRange(c))}</b>${c.ref?`<small>Ref ${esc(c.ref)}</small>`:""}</td><td><span class="cldot" style="background:${col(c.client)}"></span>${esc(c.client)}</td><td>${esc(c.course)}${c.device?`<small>${esc(c.device)}</small>`:""}</td><td>${esc(c.fleet||"—")}</td><td class="r">${c.trainees.length}</td><td class="r"><b>${clH(c.pf)}</b></td><td>${clPill(c.status)}</td><td class="r"><button class="sm" data-clrep="${esc(c.key)}">📄 Report</button></td></tr>
+  ${o?`<tr class="clsub"><td colspan="8"><table class="simple"><thead><tr><th>Trainee</th><th>Role</th><th>Dates</th><th class="r">Sessions</th><th class="r">PF hrs</th><th>Instructor</th><th>Status</th><th>Remarks</th></tr></thead><tbody>${c.rows.map(r=>`<tr><td><div class="pcell">${avatar(r.trainee||"?")}<b>${esc(r.trainee||"—")}</b></div></td><td>${esc(r.role)}</td><td>${esc(r.start===r.end||!r.end?clD(r.start):clD(r.start)+" – "+clD(r.end))}</td><td class="r">${r.sess||""}</td><td class="r">${clH(r.pf)}</td><td>${esc(r.instr)}</td><td>${clPill(r.status)}</td><td>${esc(r.rem)}</td></tr>`).join("")}</tbody></table></td></tr>`:""}`}).join("")||'<tr><td colspan="8">No courses match.</td></tr>'}
+ </tbody></table></div>`;
+}
+/* ---- reports ---- */
+function clDoc(title,body){const w=window.open("","_blank");if(!w){toast("Allow pop-ups for this site to open the report");return}
+ w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+ @page{size:A4;margin:16mm 14mm}*{box-sizing:border-box}body{font:12px/1.45 "Segoe UI",Arial,sans-serif;color:#0f1d17;margin:0;padding:24px;background:#eef2ef}
+ .pg{background:#fff;max-width:800px;margin:0 auto 24px;padding:34px 38px;box-shadow:0 2px 10px #0002;page-break-after:always}.pg:last-child{page-break-after:auto}
+ .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0f6b4a;padding-bottom:10px;margin-bottom:18px}.hd b{font-size:15px;color:#0c2b20}.hd span{color:#5b6b63;font-size:11px}
+ h1{font-size:20px;margin:0 0 14px;color:#0c2b20}.meta{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 24px;margin-bottom:18px}.meta div{display:flex;gap:8px;border-bottom:1px solid #e3e9e5;padding:4px 0}.meta i{font-style:normal;color:#5b6b63;min-width:110px}
+ table{width:100%;border-collapse:collapse;margin:6px 0 14px}th{background:#0f6b4a;color:#fff;text-align:left;font-weight:600;padding:6px 8px;font-size:11px}td{padding:6px 8px;border-bottom:1px solid #e3e9e5}tr:nth-child(even) td{background:#f6f9f7}.r{text-align:right}tfoot td{font-weight:700;border-top:2px solid #0f6b4a;background:#fff!important}
+ .note{color:#5b6b63;font-size:11px}.kp{display:flex;gap:12px;margin:0 0 16px}.kp div{flex:1;border:1px solid #d5e2da;border-radius:8px;padding:10px 12px}.kp b{display:block;font-size:20px;color:#0f6b4a}.kp span{color:#5b6b63;font-size:11px}
+ .sig{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:42px}.sig div{border-top:1px solid #0f1d17;padding-top:6px;font-size:11px;color:#3b4a43}
+ .tb{position:sticky;top:0;text-align:center;margin-bottom:16px}.tb button{font:600 13px "Segoe UI",Arial;background:#0f6b4a;color:#fff;border:0;border-radius:6px;padding:9px 18px;cursor:pointer}
+ @media print{body{background:#fff;padding:0}.pg{box-shadow:none;margin:0;padding:0;max-width:none}.tb{display:none}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+ </style></head><body><div class="tb"><button onclick="print()">Print / Save as PDF</button></div>${body}</body></html>`);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},400)}
+const clHd=()=>`<div class="hd"><div><b>${esc(clHead())}</b><br><span>Training Scheduling</span></div><span>Generated ${clD(today)}</span></div>`;
+function clCoursePage(c){const act=c.rows;return`<div class="pg">${clHd()}<h1>Course Completion Report</h1>
+ <div class="meta"><div><i>Client</i><b>${esc(c.client)}</b></div><div><i>Course ref</i>${esc(c.ref||"—")}</div><div><i>Course</i>${esc(c.course)}</div><div><i>Fleet / device</i>${esc([c.fleet,c.device].filter(Boolean).join(" · ")||"—")}</div><div><i>Dates</i>${esc(clRange(c))}</div><div><i>Status</i>${esc(c.status.charAt(0)+c.status.slice(1).toLowerCase())}</div><div><i>Instructor(s)</i>${esc(c.instr||"—")}</div><div><i>Trainees</i>${c.trainees.length}</div></div>
+ <table><thead><tr><th>#</th><th>Trainee</th><th>Role</th><th>Dates</th><th class="r">Sessions</th><th class="r">PF hrs</th><th>Status</th><th>Remarks</th></tr></thead><tbody>
+ ${act.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.trainee)}</td><td>${esc(r.role)}</td><td>${esc(r.start===r.end||!r.end?clD(r.start):clD(r.start)+" – "+clD(r.end))}</td><td class="r">${r.sess||""}</td><td class="r">${clH(r.pf)}</td><td>${esc(r.status.charAt(0)+r.status.slice(1).toLowerCase())}</td><td>${esc(r.rem)}</td></tr>`).join("")}</tbody>
+ <tfoot><tr><td colspan="4">Total (excluding cancelled)</td><td class="r">${c.sess||""}</td><td class="r">${clH(c.pf)}</td><td colspan="2"></td></tr></tfoot></table>
+ <p class="note">Hours shown are simulator PF (pilot flying) hours only. Ground training is not included.</p>
+ <div class="sig"><div>Prepared by<br><br>Training Scheduling</div><div>Approved by<br><br>Head of Training</div><div>Date</div></div></div>`}
+function clCourseReport(key){const c=clCourses().find(x=>x.key===key);if(c)clDoc(`Completion report – ${c.client} – ${c.course} – ${c.start}`,clCoursePage(c))}
+function clSumDlg(){const cs=[...new Set(clCourses().map(c=>c.client))].sort();const y=clF.yr||today.slice(0,4);
+ $("#dlgT").textContent="Client training report";$("#dlgB").innerHTML=`<form id="clsf" class="f">
+ <label>Client<select name="client"><option value="ALL">All clients</option>${cs.map(c=>`<option ${clF.client===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label>
+ <label>From<input type="date" name="from" value="${y}-01-01"></label><label>To<input type="date" name="to" value="${y===today.slice(0,4)?today:y+"-12-31"}"></label>
+ <label>Courses<select name="st"><option value="COMPLETED">Completed only</option><option value="ALL">All (booked, running, completed)</option></select></label>
+ <label style="grid-column:1/-1"><span><input type="checkbox" name="pages" checked> Add a completion page for each course</span></label>
+ <label style="grid-column:1/-1">Report heading<input name="head" value="${esc(clHead())}"></label>
+ <div style="display:flex;gap:8px"><button class="primary" name="go" value="pdf">📄 PDF report</button><button name="go" value="xl">⬇ Excel</button></div></form>`;
+ $("#dlg").showModal();$("#clsf").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const go=e.submitter&&e.submitter.value;try{localStorage.setItem("clRepHead",f.get("head")||"")}catch(err){}
+  const sel=clSel(f.get("client"),f.get("from"),f.get("to"),f.get("st"));$("#dlg").close();if(go==="xl")clExcel(sel,f.get("client"),f.get("from"),f.get("to"));else clSummary(sel,f.get("client"),f.get("from"),f.get("to"),!!f.get("pages"))}}
+const clSel=(cl,from,to,st)=>clCourses().filter(c=>(cl==="ALL"||c.client===cl)&&c.end>=from&&c.start<=to&&(st==="ALL"||c.status==="COMPLETED")).sort((a,b)=>a.start<b.start?-1:1);
+function clSummary(sel,cl,from,to,pages){const tot=sel.reduce((a,c)=>a+c.pf,0);const clients=[...new Set(sel.map(c=>c.client))];
+ const byM={};for(const c of sel){const m=c.end.slice(0,7);byM[m]=(byM[m]||0)+c.pf}
+ const body=`<div class="pg">${clHd()}<h1>Client Training Summary</h1>
+ <div class="meta"><div><i>Client</i><b>${esc(cl==="ALL"?"All clients":cl)}</b></div><div><i>Period</i>${clD(from)} – ${clD(to)}</div></div>
+ <div class="kp"><div><b>${sel.length}</b><span>Courses</span></div><div><b>${new Set(sel.flatMap(c=>c.trainees.map(t=>c.client+"|"+t))).size}</b><span>Trainees</span></div><div><b>${clH(tot)}</b><span>PF hours</span></div>${cl==="ALL"?`<div><b>${clients.length}</b><span>Clients</span></div>`:""}</div>
+ <table><thead><tr><th>Dates</th>${cl==="ALL"?"<th>Client</th>":""}<th>Course</th><th>Ref</th><th>Fleet</th><th class="r">Trainees</th><th class="r">PF hrs</th><th>Status</th></tr></thead><tbody>
+ ${sel.map(c=>`<tr><td>${esc(clRange(c))}</td>${cl==="ALL"?`<td>${esc(c.client)}</td>`:""}<td>${esc(c.course)}</td><td>${esc(c.ref)}</td><td>${esc(c.fleet)}</td><td class="r">${c.trainees.length}</td><td class="r">${clH(c.pf)}</td><td>${esc(c.status.charAt(0)+c.status.slice(1).toLowerCase())}</td></tr>`).join("")||`<tr><td colspan="8">No courses in this period.</td></tr>`}</tbody>
+ <tfoot><tr><td colspan="${cl==="ALL"?5:4}">Total</td><td class="r">${new Set(sel.flatMap(c=>c.trainees.map(t=>c.client+"|"+t))).size}</td><td class="r">${clH(tot)}</td><td></td></tr></tfoot></table>
+ ${Object.keys(byM).length>1?`<table style="width:50%"><thead><tr><th>Month</th><th class="r">PF hrs</th></tr></thead><tbody>${Object.keys(byM).sort().map(m=>`<tr><td>${MON[+m.slice(5)-1].slice(0,1)+MON[+m.slice(5)-1].slice(1).toLowerCase()} ${m.slice(0,4)}</td><td class="r">${clH(byM[m])}</td></tr>`).join("")}</tbody></table>`:""}
+ <p class="note">Simulator PF (pilot flying) hours only; ground training not included. Cancelled trainees are excluded from totals.</p>
+ <div class="sig"><div>Prepared by<br><br>Training Scheduling</div><div>Approved by<br><br>Head of Training</div><div>Date</div></div></div>${pages?sel.map(clCoursePage).join(""):""}`;
+ clDoc(`Client training summary – ${cl==="ALL"?"All clients":cl} – ${from} to ${to}`,body)}
+async function clExcel(sel,cl,from,to){await loadXLSX();const wb=XLSX.utils.book_new();
+ const s1=XLSX.utils.json_to_sheet(sel.map(c=>({Client:c.client,"Course ref":c.ref,Course:c.course,Fleet:c.fleet,Device:c.device,Start:c.start,End:c.end,Trainees:c.trainees.length,"PF hrs":Math.round(c.pf*10)/10,Status:c.status})));
+ const s2=XLSX.utils.json_to_sheet(sel.flatMap(c=>c.rows.map(r=>({Client:c.client,"Course ref":c.ref,Course:c.course,Fleet:c.fleet,Trainee:r.trainee,Role:r.role,Start:r.start,End:r.end,Sessions:r.sess||"","PF hrs":Math.round(r.pf*10)/10,Instructor:r.instr,Status:r.status,Remarks:r.rem}))));
+ s1["!cols"]=[12,12,26,8,10,11,11,9,8,12].map(w=>({wch:w}));s2["!cols"]=[12,12,26,8,26,8,11,11,9,8,16,12,24].map(w=>({wch:w}));
+ XLSX.utils.book_append_sheet(wb,s1,"Courses");XLSX.utils.book_append_sheet(wb,s2,"Trainees");XLSX.writeFile(wb,`Client_training_${(cl==="ALL"?"All":cl).replace(/[^\w]+/g,"_")}_${from}_${to}.xlsx`)}
+async function clTemplate(){await loadXLSX();const wb=XLSX.utils.book_new();const H=["Course Ref","Course","Fleet","Device","Start Date","End Date","Trainee","Role","Sessions","PF Hrs","Ground Hrs","Instructor","Status","Remarks"];
+ const ex=c=>[[...H],[`${c}-001`,"Recurrent","H145","FFS",`${today.slice(0,4)}-01-11`,`${today.slice(0,4)}-01-15`,"Example Trainee","PIC",4,8,8,"Instructor name","Completed",""]];
+ for(const c of["PSS","SRA"])XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ex(c)),c);XLSX.writeFile(wb,"Client_training_example_layout.xlsx")}
+/* ---- link / import ---- */
+async function clHGet(){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction("h").objectStore("h").get("clientfile");q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function clHSet(v){const d=await idb();await new Promise(ok=>{const t=d.transaction("h","readwrite");t.objectStore("h").put(v,"clientfile");t.oncomplete=ok;t.onerror=ok})}
+async function clLoad(buf,name){await loadXLSX();const wb=XLSX.read(buf,{type:"array",cellDates:true});const r=clParse(wb);if(!r.rows.length)throw new Error("No training rows found – check the column headings (trainee, course, start date, PF hrs)");
+ const before=CL?CL.rows.length:null;CL={file:name,at:Date.now(),rows:r.rows,sheets:r.sheets};clSave();return{n:r.rows.length,before}}
+async function clLinkFile(){let h;try{[h]=await showOpenFilePicker({types:[{description:"Excel workbook",accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx",".xlsm"]}}]})}catch(e){return}
+ await clHSet(h);clLink=h;clState={};await clSync(true)}
+let clBusy=false;
+async function clSync(user){if(clBusy||!canLink)return;clBusy=true;try{clLink=clLink||await clHGet();const h=clLink;if(!h)return;
+ let perm=await h.queryPermission({mode:"read"});if(perm!=="granted"&&user)perm=await h.requestPermission({mode:"read"});if(perm!=="granted"){clState={status:"needs",name:h.name};return}
+ const f=await h.getFile();if(!user&&clState.status==="ok"&&clState.lastMod===f.lastModified)return;
+ const r=await clLoad(await f.arrayBuffer(),h.name);const ch=clState.lastMod&&clState.lastMod!==f.lastModified;clState={status:"ok",name:h.name,lastMod:f.lastModified,at:new Date()};
+ if(user||ch)toast(`Client training updated from <b>${esc(h.name)}</b> · ${r.n} trainee rows`)}
+ catch(e){clState={status:"error",name:clLink&&clLink.name,msg:e.message||String(e)}}finally{clBusy=false;if(view==="clients")render()}}
+document.addEventListener("click",e=>{const t=e.target;
+ if(t.closest("[data-cllink]")){e.preventDefault();clLinkFile();return}
+ if(t.closest("[data-clsync]")){e.preventDefault();if(clLink||canLink&&!CL)clSync(true);else toast("Use Import once again with the updated file, or link the file in Edge / Chrome");return}
+ if(t.closest("[data-cltpl]")){clTemplate();return}
+ if(t.closest("[data-clsum]")){clSumDlg();return}
+ if(t.closest("[data-clxl]")){const y=clF.yr||today.slice(0,4);clExcel(clSel(clF.client,y+"-01-01",y+"-12-31","ALL"),clF.client,y+"-01-01",y+"-12-31");return}
+ const rp=t.closest("[data-clrep]");if(rp){clCourseReport(rp.dataset.clrep);return}
+ const c=t.closest("[data-clc]");if(c){clF.client=c.dataset.clc;render();return}
+ const s=t.closest("[data-cls]");if(s){clF.st=s.dataset.cls;render();return}
+ const row=t.closest("[data-clrow]");if(row){const k=row.dataset.clrow;clOpen.has(k)?clOpen.delete(k):clOpen.add(k);render()}});
+document.addEventListener("change",async e=>{const t=e.target;if(t.id==="clfl"){clF.fleet=t.value;render()}else if(t.id==="clyr"){clF.yr=t.value;render()}
+ else if(t.id==="clfile"&&t.files[0]){try{const r=await clLoad(await t.files[0].arrayBuffer(),t.files[0].name);toast(`Client training imported · ${r.n} trainee rows`);clState={}}catch(err){clState={msg:err.message};toast(esc(err.message))}t.value="";render()}});
+document.addEventListener("input",e=>{if(e.target.id==="clq"){clF.q=e.target.value;clearTimeout(window._clqT);window._clqT=setTimeout(()=>{render();const i=$("#clq");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)clSync(false)});
+setInterval(()=>{if(!document.hidden)clSync(false)},120000);setTimeout(()=>clSync(false),1200);
+
 function render(){
  kpis();
  $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k||(view==="pilot"&&k===(backTo.view||"crew"))}">${ico(k)}<span>${l}</span></button>`).join("");
- const PT={home:["Dashboard",`Training overview · ${fleet} · ${pd(today).toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"})}`],due:["Due list",`Training due in the next ${dRange} months · ${fleet}`],slots:["Courses",`Weekly course slots · ${fleet}`],crew:["Crew",`${FP().length} active pilots · ${fleet}`],settings:["Setup","Data, imports and planning rules"],pilot:["Pilot profile",fleet],sched:["Planning board",fleet],dash:["Plan",fleet],booked:["Booked",fleet]};
+ const PT={home:["Dashboard",`Training overview · ${fleet} · ${pd(today).toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"})}`],due:["Due list",`Training due in the next ${dRange} months · ${fleet}`],slots:["Courses",`Weekly course slots · ${fleet}`],crew:["Crew",`${FP().length} active pilots · ${fleet}`],settings:["Setup","Data, imports and planning rules"],clients:["Client training","PSS, SRA and other clients · simulator PF hours"],pilot:["Pilot profile",fleet],sched:["Planning board",fleet],dash:["Plan",fleet],booked:["Booked",fleet]};
  const pt=PT[view]||PT.due;$("#ptitle").textContent=pt[0];$("#psub").textContent=pt[1];document.title=pt[0]+" · Sim Planner";
  sideInfo();document.body.classList.remove("navopen");
- if(!P.length&&view!=="settings"){$("#view").innerHTML=`<div class="sec"><h3>Welcome – load your data</h3><p>This planner keeps everything in this browser. Go to <b>Settings → Import backup</b> and choose your backup file, then import your slot booking workbook.</p><button class="primary" id="gotoset">Open Settings</button></div>`;return}
- ({home:homeDash,due:dueList,sched,dash,slots,booked,crew,pilot:profile,rotation,settings}[view]||homeDash)();
+ if(!P.length&&view!=="settings"&&view!=="clients"){$("#view").innerHTML=`<div class="sec"><h3>Welcome – load your data</h3><p>This planner keeps everything in this browser. Go to <b>Settings → Import backup</b> and choose your backup file, then import your slot booking workbook.</p><button class="primary" id="gotoset">Open Settings</button></div>`;return}
+ ({home:homeDash,due:dueList,sched,dash,slots,booked,crew,pilot:profile,rotation,settings,clients}[view]||homeDash)();
 }
 $("#fleets").addEventListener("click",e=>{const b=e.target.closest("[data-fleet]");if(!b)return;fleet=b.dataset.fleet;try{localStorage.setItem("fleet",fleet)}catch(err){}month=null;render()});
 $("#nav").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;slotsScrolled=false;go(t.dataset.tab)});
