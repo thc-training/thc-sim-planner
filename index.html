@@ -846,14 +846,13 @@ function clDoc(title,body){const w=window.open("","_blank");if(!w){toast("Allow 
  .tb{position:sticky;top:0;text-align:center;margin-bottom:16px}.tb button{font:600 13px "Segoe UI",Arial;background:#0f6b4a;color:#fff;border:0;border-radius:6px;padding:9px 18px;cursor:pointer}
  @media print{body{background:#fff;padding:0}.pg{box-shadow:none;margin:0;padding:0;max-width:none}.tb{display:none}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
  </style></head><body><div class="tb"><button onclick="print()">Print / Save as PDF</button></div>${body}</body></html>`);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},400)}
-const clHd=()=>`<div class="hd"><div><b>${esc(clHead())}</b><br><span>Training Scheduling</span></div><span>Generated ${clD(today)}</span></div>`;
+const clHd=()=>`<div class="hd"><div><b>${esc(clHead())}</b></div><span>Generated ${clD(today)}</span></div>`;
 function clCoursePage(c){const act=c.rows;return`<div class="pg">${clHd()}<h1>Course Completion Report</h1>
  <div class="meta"><div><i>Client</i><b>${esc(c.client)}</b></div><div><i>Course ref</i>${esc(c.ref||"—")}</div><div><i>Course</i>${esc(c.course)}</div><div><i>Fleet / device</i>${esc([c.fleet,c.device].filter(Boolean).join(" · ")||"—")}</div><div><i>Dates</i>${esc(clRange(c))}</div><div><i>Status</i>${esc(c.status.charAt(0)+c.status.slice(1).toLowerCase())}</div><div><i>Instructor(s)</i>${esc(c.instr||"—")}</div><div><i>Trainees</i>${c.trainees.length}</div></div>
  <table><thead><tr><th>#</th><th>Trainee</th><th>Role</th><th>Dates</th><th class="r">Sessions</th><th class="r">PF hrs</th><th>Status</th><th>Remarks</th></tr></thead><tbody>
  ${act.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.trainee)}</td><td>${esc(r.role)}</td><td>${esc(r.start===r.end||!r.end?clD(r.start):clD(r.start)+" – "+clD(r.end))}</td><td class="r">${r.sess||""}</td><td class="r">${clH(r.pf)}</td><td>${esc(r.status.charAt(0)+r.status.slice(1).toLowerCase())}</td><td>${esc(r.rem)}</td></tr>`).join("")}</tbody>
  <tfoot><tr><td colspan="4">Total (excluding cancelled)</td><td class="r">${c.sess||""}</td><td class="r">${clH(c.pf)}</td><td colspan="2"></td></tr></tfoot></table>
- <p class="note">Hours shown are simulator PF (pilot flying) hours only. Ground training is not included.</p>
- <div class="sig"><div>Prepared by<br><br>Training Scheduling</div><div>Approved by<br><br>Head of Training</div><div>Date</div></div></div>`}
+ <p class="note">Hours shown are simulator PF (pilot flying) hours only. Ground training is not included.</p></div>`}
 function clCourseReport(key){const c=clCourses().find(x=>x.key===key);if(c)clDoc(`Completion report – ${c.client} – ${c.course} – ${c.start}`,clCoursePage(c))}
 function clSumDlg(){const cs=[...new Set(clCourses().map(c=>c.client))].sort();const y=clF.yr||today.slice(0,4);
  $("#dlgT").textContent="Client training report";$("#dlgB").innerHTML=`<form id="clsf" class="f">
@@ -875,8 +874,7 @@ function clSummary(sel,cl,from,to,pages){const tot=sel.reduce((a,c)=>a+c.pf,0);c
  ${sel.map(c=>`<tr><td>${esc(clRange(c))}</td>${cl==="ALL"?`<td>${esc(c.client)}</td>`:""}<td>${esc(c.course)}</td><td>${esc(c.ref)}</td><td>${esc(c.fleet)}</td><td class="r">${c.trainees.length}</td><td class="r">${clH(c.pf)}</td><td>${esc(c.status.charAt(0)+c.status.slice(1).toLowerCase())}</td></tr>`).join("")||`<tr><td colspan="8">No courses in this period.</td></tr>`}</tbody>
  <tfoot><tr><td colspan="${cl==="ALL"?5:4}">Total</td><td class="r">${new Set(sel.flatMap(c=>c.trainees.map(t=>c.client+"|"+t))).size}</td><td class="r">${clH(tot)}</td><td></td></tr></tfoot></table>
  ${Object.keys(byM).length>1?`<table style="width:50%"><thead><tr><th>Month</th><th class="r">PF hrs</th></tr></thead><tbody>${Object.keys(byM).sort().map(m=>`<tr><td>${MON[+m.slice(5)-1].slice(0,1)+MON[+m.slice(5)-1].slice(1).toLowerCase()} ${m.slice(0,4)}</td><td class="r">${clH(byM[m])}</td></tr>`).join("")}</tbody></table>`:""}
- <p class="note">Simulator PF (pilot flying) hours only; ground training not included. Cancelled trainees are excluded from totals.</p>
- <div class="sig"><div>Prepared by<br><br>Training Scheduling</div><div>Approved by<br><br>Head of Training</div><div>Date</div></div></div>${pages?sel.map(clCoursePage).join(""):""}`;
+ <p class="note">Simulator PF (pilot flying) hours only; ground training not included. Cancelled trainees are excluded from totals.</p></div>${pages?sel.map(clCoursePage).join(""):""}`;
  clDoc(`Client training summary – ${cl==="ALL"?"All clients":cl} – ${from} to ${to}`,body)}
 async function clExcel(sel,cl,from,to){await loadXLSX();const wb=XLSX.utils.book_new();
  const s1=XLSX.utils.json_to_sheet(sel.map(c=>({Client:c.client,"Course ref":c.ref,Course:c.course,Fleet:c.fleet,Device:c.device,Start:c.start,End:c.end,Trainees:c.trainees.length,"PF hrs":Math.round(c.pf*10)/10,Status:c.status})));
