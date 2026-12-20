@@ -962,7 +962,7 @@ function bkHTML(){if(!canBk)return'<p class="note">Automatic backup needs <b>Mic
 function bkUI(){const box=$("#bkbox");if(box)box.innerHTML=bkHTML();const bar=$("#bkbar");if(!bar)return;const show=bkState.status==="needs"&&bkLast()?.day!==today;bar.hidden=!show;bar.innerHTML=show?`<span>💾 Today's backup is waiting – allow the app to update <b>${esc(BKH?BKH.name:"your backup file")}</b></span><button data-bknow="1">Back up now</button>`:""}
 document.addEventListener("click",e=>{if(e.target.closest("[data-bkchoose]"))bkChoose();else if(e.target.closest("[data-bknow]"))bkRun(true);else if(e.target.closest("[data-bkoff]"))bkOff()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)bkRun(false)});
-window.__bk={bkSet,bkRun,reset:()=>{BKH=null}};setInterval(()=>{if(!document.hidden)bkRun(false)},3600000);setTimeout(()=>bkRun(false),4000);
+window.__bk={bkSet,bkRun,reset:()=>{BKH=null}};window.__t={get P(){return P},nvisInfo:p=>nvisInfo(p),pById:id=>pById(id)};setInterval(()=>{if(!document.hidden)bkRun(false)},3600000);setTimeout(()=>bkRun(false),4000);
 
 function render(){
  kpis();
@@ -1039,7 +1039,7 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-cyc]");if(
 const NVL={NVR:"NVIS Recurrent",NVE:"NVIS Emergency (1 h sim)"};
 const ymd=d=>ymNum(ymOf(d));const eom=n=>{const a=ym(0,n);return fd(new Date(a.y,a.m+1,0))};
 function nvisInfo(p){const n=p.nvis;if(!n||!n.req)return null;
- let rec=n.recExp?{exp:n.recExp,done:n.recDone||""}:null;let ep=n.epExp?{exp:n.epExp,base:n.epBase}:null;let pending=n.pending||"";
+ let rec=n.recExp?{exp:n.recExp,done:n.recDone||""}:null;let ep=n.epExp?{exp:n.epExp,base:n.epBase}:null;const NB=n.base||"";const nbi=MON.indexOf(NB);let pending=NB?"":(n.pending||"");
  const since=[n.recDone||"",n.epIssue||""].sort().pop()||"0000";
  const bs=B.filter(b=>b.pilot===p.id&&b.status==="COMPLETED"&&["NVIS REC","NVIS NP","NVIS EP"].includes(b.label)).map(b=>({l:b.label,d:b.doneTo||lastDay(b)})).filter(x=>x.d>since).sort((a,b)=>a.d<b.d?-1:1);
  for(const x of bs){const c=ymd(x.d);
@@ -1053,13 +1053,20 @@ function nvisInfo(p){const n=p.nvis;if(!n||!n.req)return null;
  if(ep){const g=ymd(ep.exp);const bi=MON.indexOf(ep.base);const due=bi<0?g-1:g-(((g%12)-bi+12)%12);
   if(nowN>g){const nd={due:ym(0,nowN),grace:ym(0,nowN)};out.NVR={...st(nd,up(["NVIS REC","NVIS NP"])),expiredEP:true}}
   else out.NVE=st({due:ym(0,g),grace:ym(0,g),exp:ep.exp},up(["NVIS EP"]))}
+ const near=a=>{const y=Math.floor(a/12);let bst=null;for(const yy of[y-1,y,y+1]){const v=yy*12+nbi;if(bst==null||Math.abs(v-a)<Math.abs(bst-a))bst=v}return bst};
+ if(nbi>=0){out.base=NB;if(!out.NVR){let due;
+   if(rec&&rec.done){const c=ymd(rec.done),D=near(c);const S=c<=D+1?D:c;if(S!==D)out.baseNow=MON[S%12];due=S+12}
+   else if(rec&&rec.exp)due=near(ymd(rec.exp)-1);
+   else{due=near(nowN);if(due+1<nowN)due+=12}
+   out.NVR=st({due:ym(0,due),grace:ym(0,due+1)},up(["NVIS REC","NVIS NP"]));if(!rec)out.rec={exp:"",done:""}}
+  return out}
  if(rec&&!out.NVR){const g=ymd(rec.exp);out.NVR=st({due:ym(0,g-1),grace:ym(0,g)},up(["NVIS REC","NVIS NP"]))}
  return out}
 const nvisLoaded=()=>P.some(p=>p.nvis&&p.nvis.req);
 const nvisBanner=()=>fleet==="AW139"&&!nvisLoaded()?`<div class="sec" style="border-color:#7c3aed!important;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><span class="nvtag">NVIS</span> No NVIS data loaded in this browser yet. Import the certificate export (Certificates_….xlsx) to see NVIS due dates and validity.</span><button class="primary sm" data-tabgo="settings">Go to Setup → Update from Excel</button></div>`:"";
 function nvisCell(p){const v=nvisInfo(p);if(!v)return'<span class="note">—</span>';if(v.pending)return`<span class="amb">Initial – pending flight/check</span><small>${esc(v.pending)}</small>`;
  const parts=[];if(v.NVE){const s=v.NVE;parts.push(s.st==="SCHED"?`<span class="dot2 ${STL[s.b.status][0]}"></span>EP ${STL[s.b.status][1]} ${esc(short(first(s.b)))}`:`<span class="${s.st==="OVERDUE"?"red":"amb"}">EP by ${esc(nice(s.nd.exp||""))}</span><small>within 6 months · no grace</small>`)}
- if(v.NVR){const s=v.NVR;parts.push(s.st==="SCHED"?`<span class="dot2 ${STL[s.b.status][0]}"></span>REC ${STL[s.b.status][1]} ${esc(short(first(s.b)))}`:s.expiredEP?'<span class="red">EP missed – full recurrent required</span>':s.st==="PENDING"||s.st==="OVERDUE"?`<span class="${s.st==="OVERDUE"?"red":"amb"}">Book by ${ymTxt(s.nd.grace)}</span>`:`<span>Valid until ${esc(nice(v.rec.exp))}</span><small>next due ${ymTxt(s.nd.due)} · grace ${ymTxt(s.nd.grace)}</small>`)}
+ if(v.NVR){const s=v.NVR;parts.push(s.st==="SCHED"?`<span class="dot2 ${STL[s.b.status][0]}"></span>REC ${STL[s.b.status][1]} ${esc(short(first(s.b)))}`:s.expiredEP?'<span class="red">EP missed – full recurrent required</span>':s.st==="PENDING"||s.st==="OVERDUE"?`<span class="${s.st==="OVERDUE"?"red":"amb"}">Book by ${ymTxt(s.nd.grace)}</span>`:`<span>${v.rec&&v.rec.exp&&!v.base?`Valid until ${esc(nice(v.rec.exp))}`:`Next due ${ymTxt(s.nd.due)}`}</span><small>${v.base?`NVIS base ${v.baseNow?`${v.baseNow} (was ${v.base})`:v.base} · `:""}${v.base?"":`next due ${ymTxt(s.nd.due)} · `}grace ${ymTxt(s.nd.grace)}</small>`)}
  return parts.join("<br>")||'<span class="note">—</span>'}
 async function quickBookNV(pid,k,w){const p=pById(pid);const lab=k==="NVE"?"NVIS EP":"NVIS REC";const b={id:newId(),fleet:"AW139",week:w,kind:"OTHER",label:lab,pilot:pid,pilotName:"",status:"PLANNED",source:"app",days:[{t:k==="NVE"?"NVIS REC EP (1 h, SIM)":"NVIS REC – GS 1 h · NP 2 h · EP 1 h",d:add(w,3)}]};await saveBooking(b);toast(`Booked <b>${esc(p.name)}</b> · ${NVL[k]} · week of ${nice(w)}`,()=>delBooking(b.id))}
 
@@ -1440,6 +1447,7 @@ $("#view").addEventListener("change",async e=>{
  if(t.dataset.set){const n={...(FS[fleet]||{})};const k=t.dataset.set;n[k]=t.type==="number"?+t.value:t.value;try{await db.doc("settings/"+fleet).set(n)}catch(err){setStatus("Couldn't save settings.")}return}
  if(t.dataset.gsel){const n={...G};n[t.dataset.gsel]=t.value;try{await db.doc("settings/main").set(n)}catch(err){setStatus("Couldn't save settings.")}return}
  if(t.dataset.gset){const n={...G};n[t.dataset.gset]=t.type==="month"?t.value:+t.value;try{await db.doc("settings/main").set(n)}catch(err){setStatus("Couldn't save settings.")}return}
+ if(t.dataset.pnv){const p={...pById(profileId)};const v=t.value;p.nvis={...(p.nvis||{}),req:v!=="NONE",base:v==="NONE"?"":v,manual:true};await savePilot(p);return}
  if(t.dataset.pf){const p={...pById(profileId)};const k=t.dataset.pf;let v=t.type==="checkbox"?t.checked:t.value.trim();if(k==="rotOn"||k==="rotOff")v=v===""?"":+v;
   if(k==="fleets"){v=[...document.querySelectorAll("[data-pf=fleets]")].filter(c=>c.checked).map(c=>c.value);if(!v.length){t.checked=true;return}}
   p[k]=v;await savePilot(p);return}
@@ -1469,7 +1477,7 @@ function profile(){
  const bs=B.filter(b=>b.pilot===p.id).sort((a,b)=>first(a)<first(b)?1:-1);
  const line=(f,k)=>{const s=planState(p,k,f);const c=currency(p,f)[k];const w=k==="PC"?pcWithRec(p,f):null;if(w)return`<tr><td>${f} PC</td><td>${c&&c.last?(c.assumed?`assumed done ${MON[+c.last.slice(5,7)-1]} ${c.last.slice(0,4)}`:`last done ${esc(short(c.last))} ${c.last.slice(0,4)}`):'<span class="note">no record</span>'}</td><td>${w.b?`Included in the recurrent ${esc(span(w.b))}`:`Comes with the recurrent (${ymTxt(w.recDue)})`} · next PC due ${ymTxt(w.due)} · grace ${ymTxt(w.grace)}</td><td></td></tr>`;return`<tr><td>${f} ${k==="REC"?"Recurrent":"PC"}</td><td>${c&&c.last?`${c.assumed?`assumed done ${MON[+c.last.slice(5,7)-1]} ${c.last.slice(0,4)}`:`last done ${esc(short(c.last))} ${c.last.slice(0,4)}`}`:'<span class="note">no record</span>'}</td><td>${s.st==="SCHED"?`${stPill(s.b.status)} ${esc(span(s.b))}`:s.nd?`${s.st==="OVERDUE"?'<span class="red">Overdue</span> – ':s.st==="PENDING"?'<span class="amb">To plan</span> – ':""}due ${ymTxt(s.nd.due)} · ${ymNum(s.nd.grace)===ymNum(s.nd.due)?'<span class="red">no grace</span>':"grace "+ymTxt(s.nd.grace)}`:"set base month"}</td><td class="r">${s.st==="SCHED"?"":`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="${k}">Book</button>`}</td></tr>`};
  $("#view").innerHTML=`<div class="bar"><button data-goback="1">← Back to ${esc(VNAME[backTo.view]||"Crew")}</button></div>
- ${p.inactive?`<div class="sec" style="border-color:#f0525a!important;display:flex;gap:12px;align-items:center;justify-content:space-between"><span><b>Removed</b> · ${esc(p.leftReason||"")} ${p.leftOn?esc(nice(p.leftOn)):""} – not shown in Due list or Crew</span><button class="primary sm" data-restore="${esc(p.id)}">Restore</button></div>`:""}<div class="sec"><div class="phead">${avatar(p.name,"lg")}<div><h2 style="margin:0;font-size:26px">${esc(p.name)}</h2><p class="note" style="margin:2px 0 12px">${esc(p.role)} · EPN ${esc(p.epn)} · base month <b>${baseTxt(p)}</b> · ${esc(fleetsOf(p).join(" / "))}${p.email?" · "+esc(p.email):""}</p></div></div>
+ ${p.inactive?`<div class="sec" style="border-color:#f0525a!important;display:flex;gap:12px;align-items:center;justify-content:space-between"><span><b>Removed</b> · ${esc(p.leftReason||"")} ${p.leftOn?esc(nice(p.leftOn)):""} – not shown in Due list or Crew</span><button class="primary sm" data-restore="${esc(p.id)}">Restore</button></div>`:""}<div class="sec"><div class="phead">${avatar(p.name,"lg")}<div><h2 style="margin:0;font-size:26px">${esc(p.name)}</h2><p class="note" style="margin:2px 0 12px">${esc(p.role)} · EPN ${esc(p.epn)} · base month <b>${baseTxt(p)}</b>${p.nvis&&p.nvis.req&&p.nvis.base?` · NVIS base <b>${esc(p.nvis.base)}</b>`:""} · ${esc(fleetsOf(p).join(" / "))}${p.email?" · "+esc(p.email):""}</p></div></div>
  <table class="simple"><tbody>${fleetsOf(p).flatMap(f=>[line(f,"REC"),line(f,"PC")]).join("")}${(()=>{const v=nvisInfo(p);if(!v)return"";return`<tr><td>AW139 NVIS</td><td>${v.rec?`last done ${esc(short(v.rec.done||""))} ${esc((v.rec.done||"").slice(0,4))}`:'<span class="note">no record</span>'}</td><td>${nvisCell(p)}${v.note?`<small>${esc(v.note)}</small>`:""}</td><td class="r">${v.NVE&&v.NVE.st!=="SCHED"?`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="NVE">Book EP</button>`:v.NVR&&v.NVR.st!=="SCHED"&&v.NVR.st!=="LATER"?`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="NVR">Book NVIS</button>`:""}</td></tr>`})()}</tbody></table></div>
  <div class="sec"><h3>Rotation</h3><div class="f"><label>First day of any ON rotation<input type="date" data-pf="rot" value="${esc(p.rot||"")}"></label><label>ON days<input type="number" data-pf="rotOn" value="${esc(p.rotOn||"")}" placeholder="${G.on}"></label><label>OFF days<input type="number" data-pf="rotOff" value="${esc(p.rotOff||"")}" placeholder="${G.off}"></label></div>
  <p>${p.rot?`<b>${esc(nextOn(p))}</b> · ${onD(p)} ON / ${offD(p)} OFF`:'<span class="note">Not set – enter it so booking can show ON/OFF weeks.</span>'}</p></div>
@@ -1478,6 +1486,7 @@ function profile(){
  <div class="f" style="margin-top:10px"><label>Name<input data-pf="name" value="${esc(p.name)}"></label><label>EPN<input data-pf="epn" value="${esc(p.epn)}"></label>
  <label>Role<select data-pf="role">${["PIC","SIC"].map(r=>`<option ${p.role===r?"selected":""}>${r}</option>`).join("")}</select></label>
  <label>Base month<select data-pf="base">${MON.map(m=>`<option ${p.base===m?"selected":""}>${m}</option>`).join("")}</select></label>
+ ${fleetsOf(p).includes("AW139")?`<label>NVIS base month<select data-pnv="1"><option value="NONE" ${!(p.nvis&&p.nvis.req)?"selected":""}>NVIS not required</option><option value="" ${p.nvis&&p.nvis.req&&!p.nvis.base?"selected":""}>Required – no base month yet</option>${MON.map(m=>`<option value="${m}" ${p.nvis&&p.nvis.req&&p.nvis.base===m?"selected":""}>${m}</option>`).join("")}</select></label>`:""}
  <label>Email<input type="email" data-pf="email" value="${esc(p.email||"")}"></label></div>
  <div class="row" style="margin-top:10px"><strong>Fleets:</strong>${FLEETS.map(f=>`<label><input type="checkbox" data-pf="fleets" value="${f}" ${fleetsOf(p).includes(f)?"checked":""}> ${f}</label>`).join(" ")}</div>
  <p class="note" style="margin-top:10px">Last training done outside this planner (e.g. ADATC, Leonardo, CopterSafety):</p>
@@ -1580,8 +1589,8 @@ function parseCerts(wb){const f=findCertSheet(wb);if(!f)return null;const ix=n=>
  return Object.values(by).map(o=>{const disp=o.own.replace(/\(.*?\)/g,"").split(",").map(x=>x.trim());const name=(disp[1]?disp[1]+" ":"")+disp[0];const code=(o.own.match(/\(([^)]+)\)/)||[])[1]||"";const p=matchPilot(name);
   if(p&&!fleetsOf(p).includes("AW139"))return{own:o.own,name,code,p:null,notAW:true};const r=o.rec||{};const pending=!r.exp?(r.note||"No NVIS certificate yet"):(/pending/i.test(r.note||"")?r.note:"");
   return{own:o.own,name,code,p,nvis:{req:true,recBase:r.base||"",recDone:r.issue||"",recExp:r.exp||"",epBase:o.np?o.np.base:"",epExp:o.np?o.np.exp:"",epIssue:o.np?o.np.issue:"",pending,note:[r.note,o.np&&o.np.note].filter(Boolean).filter(x=>x!==pending).join(" · "),code,asOf:today}}})}
-async function applyCerts(list){let n=0;for(const x of list){if(!x.p)continue;await savePilot({...x.p,nvis:x.nvis});n++}
- const ids=new Set(list.filter(x=>x.p).map(x=>x.p.id));let off=0;for(const p of P){if(p.nvis&&p.nvis.req&&!ids.has(p.id)){await savePilot({...p,nvis:{...p.nvis,req:false}});off++}}return{n,off}}
+async function applyCerts(list){let n=0;for(const x of list){if(!x.p)continue;const o=x.p.nvis||{};await savePilot({...x.p,nvis:{...x.nvis,base:o.base||"",manual:o.manual||false}});n++}
+ const ids=new Set(list.filter(x=>x.p).map(x=>x.p.id));let off=0;for(const p of P){if(p.nvis&&p.nvis.req&&!p.nvis.manual&&!ids.has(p.id)){await savePilot({...p,nvis:{...p.nvis,req:false}});off++}}return{n,off}}
 function certImport(wb){const list=parseCerts(wb);const m=list.filter(x=>x.p),u=list.filter(x=>!x.p);
  const cnt=f=>m.filter(f).length;D=null;QK=null;PB=null;$("#dlgT").textContent="NVIS crew from certificates";
  $("#dlgB").innerHTML=`<p>${list.length} pilots in the certificate list · <b>${m.length}</b> matched to the crew list.</p>
