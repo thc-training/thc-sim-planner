@@ -552,6 +552,37 @@ html[data-theme=light] input:focus,html[data-theme=light] select:focus{outline-c
 .clsub>td{background:var(--panel2)!important;padding:8px 14px 14px!important}.clsub table{background:var(--panel);border:1px solid var(--line);border-radius:8px}
 .bar select{min-height:36px}
 </style>
+<style>
+.abtop{display:flex;justify-content:flex-end;margin:-4px 0 12px}
+.abk{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.abkc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 18px!important;min-height:0!important;border-radius:12px!important;background:var(--panel)!important;border:1px solid var(--line)!important;border-left:5px solid #94a3b8!important;cursor:pointer}
+.abkc i{font-style:normal;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.abkc b{font-size:30px;line-height:1.1}.abkc small{color:var(--mute);font-size:12.5px}
+.abkc.bad{border-left-color:#dc2626!important}.abkc.bad b{color:#dc2626}.abkc.warn{border-left-color:#d97706!important}.abkc.good{border-left-color:#16a34a!important}.abkc:not(.bad):not(.warn):not(.good){border-left-color:#0f6b4a!important}
+.abg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+.abcol{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.abcol.x{border-top:4px solid #dc2626}.abcol.w{border-top:4px solid #d97706}.abcol:not(.x):not(.w){border-top:4px solid #0f6b4a}
+.abh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.abh h3{margin:0;font-size:15px}.abh .note{margin:2px 0 0;font-size:12px}
+.abn{min-width:30px;height:30px;border-radius:15px;display:grid;place-items:center;font-weight:700;background:var(--panel);border:1px solid var(--line)}
+.abcol.x .abn{background:#fee2e2;color:#b91c1c;border-color:#fecaca}.abcol.w .abn{background:#fef3c7;color:#92400e;border-color:#fde68a}
+.abl{max-height:470px;overflow:auto;padding:8px}
+.abc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;border:1px solid transparent}
+.abc+.abc{margin-top:4px}.abc:hover{background:var(--panel2);border-color:var(--line)}
+.abc.bad{background:#fef2f2}.abc.ok{opacity:.78}
+.abm{display:flex;gap:10px;align-items:center;min-width:0}.abt{min-width:0}.abt .lnk{font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;display:block}
+.abt small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
+.abtag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;margin-right:4px;letter-spacing:.02em}
+.abtag.rc{background:#dcfce7;color:#166534}.abtag.pc{background:#e0e7ff;color:#3730a3}.abtag.nv{background:#ede9fe;color:#6d28d9}
+.abbk{display:flex;flex-direction:column;align-items:flex-end;font-size:12px;font-weight:600;color:#166534!important;background:#f0fdf4!important;border:1px solid #bbf7d0!important;padding:4px 8px!important;min-height:0!important;white-space:nowrap}
+.abbk small{font-weight:500;color:#15803d;font-size:11px}
+.uplist{display:flex;flex-direction:column;gap:6px}.uplist .uprow{width:100%;border-radius:9px;min-height:48px;padding:6px 10px}.uplist .un{min-width:0}.uplist .un b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.uplist .ud{text-align:right}.uplist .ud small,.uplist .un small{display:block;color:var(--mute);font-size:12px}
+.abt small+small{margin-top:0}
+.abe{padding:18px;text-align:center;color:var(--mute)}
+.ablater{display:grid;grid-template-columns:90px 60px 1fr;gap:4px 10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.ablater small{grid-column:2/-1;color:var(--mute);font-size:12px}
+.ablater .ht{height:8px;border-radius:4px;background:#fde68a;overflow:hidden}.ablater .ht em{display:block;height:100%;background:#16a34a}
+html[data-theme=dark] .abc.bad{background:#3b1219}html[data-theme=dark] .abbk{background:#0f2a1c!important;border-color:#166534!important;color:#86efac!important}
+@media(max-width:1100px){.abg{grid-template-columns:1fr}.abk{grid-template-columns:repeat(2,1fr)}}
+</style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
@@ -964,6 +995,47 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-bkchoose]"))bkC
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)bkRun(false)});
 window.__bk={bkSet,bkRun,reset:()=>{BKH=null}};window.__t={get P(){return P},nvisInfo:p=>nvisInfo(p),pById:id=>pById(id)};setInterval(()=>{if(!document.hidden)bkRun(false)},3600000);setTimeout(()=>bkRun(false),4000);
 
+const homeToggle=()=>`<div class="abtop"><div class="grp2"><button data-hm="board" aria-pressed="${homeMode!=="charts"}">Action board</button><button data-hm="charts" aria-pressed="${homeMode==="charts"}">Charts</button></div></div>`;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-hm]");if(!b)return;homeMode=b.dataset.hm;try{localStorage.setItem("homeMode",homeMode)}catch(err){}render()});
+function homeBoard(){
+ const d0=dRange;dRange=6;const all=dueItems();dRange=d0;
+ const exp=all.filter(isExpd),rest=all.filter(x=>!isExpd(x));
+ const thisM=rest.filter(x=>x.m<=nowN),nextM=rest.filter(x=>x.m===nowN+1),later=rest.filter(x=>x.m>nowN+1);
+ const mN=n=>{const a=ym(0,n);return MON[a.m][0]+MON[a.m].slice(1).toLowerCase()+" "+a.y};const sM=o=>MON[o.m][0]+MON[o.m].slice(1).toLowerCase()+" "+String(o.y).slice(2);
+ const todo=a=>a.filter(x=>x.st.st!=="SCHED").length;
+ const nUp=FB().filter(b=>booked_(b)&&isOpenSt(b)&&lastDay(b)>=today).length;
+ const trn=x=>NVL[x.k]?(x.k==="NVE"?"NVIS 1 h EP":x.st.expiredEP?"NVIS full REC":"NVIS REC"):x.k==="REC"?"Recurrent":"PC";
+ const card=(x,mode)=>{const st=x.st,sch=st.st==="SCHED";const sub=mode==="exp"?`<span class="red">Expired since ${esc(expSince(x))}</span>`:st.nd?`Due ${sM(st.nd.due)}${st.nd.exp?` · <span class="red">exp ${esc(short(st.nd.exp))}</span>`:ymNum(st.nd.grace)!==ymNum(st.nd.due)?` · grace ${sM(st.nd.grace)}`:` · <span class="red">no grace</span>`}`:"";
+  return`<div class="abc ${sch?"ok":mode==="exp"?"bad":""}"><div class="abm">${avatar(x.p.name)}<div class="abt"><button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><small><span class="abtag ${NVL[x.k]?"nv":x.k==="PC"?"pc":"rc"}">${trn(x)}</span></small><small>${sub}</small></div></div>
+  <div class="aba">${sch?`<button class="abbk" data-open="${esc(st.b.id)}" title="Open booking">✔ ${esc(span(st.b))}<small>${st.b.status==="CONFIRMED"?"Confirmed":"Planned"}</small></button>`:`<button class="primary sm" data-bookfor="${esc(x.p.id)}" data-bk="${x.k}">Book</button>`}</div></div>`};
+ const sort=a=>a.slice().sort((a,b)=>(a.st.st==="SCHED")-(b.st.st==="SCHED")||a.m-b.m||a.p.name.localeCompare(b.p.name));
+ const col=(t,sub,a,mode,cls)=>`<section class="abcol ${cls||""}"><div class="abh"><div><h3>${t}</h3><p class="note">${sub}</p></div><span class="abn">${a.length}</span></div><div class="abl">${sort(a).map(x=>card(x,mode)).join("")||`<div class="abe">${mode==="exp"?"✔ Nobody expired":"Nothing due"}</div>`}</div></section>`;
+ const ws=weeks().filter(w=>w>=weekOf(today)).slice(0,8);
+ const util=ws.map(w=>{const cap=capOf(w,"REC")+capOf(w,"PC");const bk=FB().filter(b=>b.week===w&&(b.kind==="REC"||b.kind==="PC")&&booked_(b)).length;return{n:short(w),v:bk,cap,lab:`${bk}/${cap}`,tip:`Week of ${nice(w)}: ${bk} booked of ${cap} slots`,c:bk>=cap?"#0f5c3f":"#5aa982"}});
+ const umax=Math.max(1,...util.map(u=>Math.max(u.v,u.cap)));
+ const soon=FB().filter(b=>booked_(b)&&isOpenSt(b)&&lastDay(b)>=today).sort((a,b)=>first(a)<first(b)?-1:1).slice(0,6);
+ $("#view").innerHTML=`${nvisBanner()}${homeToggle()}
+ <div class="abk">
+  <button class="abkc bad" data-tabgo="due" data-df2="exp"><i>Expired</i><b>${exp.length}</b><small>${exp.length?`${todo(exp)} not booked yet`:"all current"}</small></button>
+  <button class="abkc warn" data-tabgo="due"><i>Due ${mN(nowN)}</i><b>${thisM.length}</b><small>${todo(thisM)} to schedule</small></button>
+  <button class="abkc" data-tabgo="due"><i>Due ${mN(nowN+1)}</i><b>${nextM.length}</b><small>${todo(nextM)} to schedule</small></button>
+  <button class="abkc good" data-tabgo="due"><i>Booked</i><b>${nUp}</b><small>upcoming planned + confirmed</small></button>
+ </div>
+ <div class="abg">
+  ${col("Expired","Past grace / expiry – book first",exp,"exp","x")}
+  ${col(`Due this month`,`${mN(nowN)} · incl. grace this month`,thisM,"now","w")}
+  ${col(`Due next month`,mN(nowN+1),nextM,"next","")}
+ </div>
+ <div class="dg" style="margin-top:16px">
+  <section class="sec"><div class="ch"><div><h3>Slot use · next 8 weeks</h3><p class="note">REC + PC booked vs available</p></div></div>${hbars(util,umax)}</section>
+  <section class="sec"><div class="ch"><div><h3>Coming up</h3><p class="note">Next bookings</p></div><button class="sm" data-tabgo="slots">Courses</button></div>
+   <div class="uplist">${soon.map(b=>`<button class="uprow" data-open="${esc(b.id)}">${avatar(nameOf(b))}<span class="un"><b>${esc(nameOf(b))}</b><small>${esc(kindName(b))}</small></span><span class="ud"><b>${esc(short(first(b)))}</b><small>${esc(wd(first(b)))}</small></span>${stPill(b.status)}</button>`).join("")||'<p class="note">No upcoming bookings.</p>'}</div></section>
+  <section class="sec"><div class="ch"><div><h3>Later</h3><p class="note">Due in the following 4 months</p></div></div>
+   ${[2,3,4,5].map(i=>{const a=later.filter(x=>x.m===nowN+i);const t=todo(a);return`<div class="ablater"><b>${mN(nowN+i)}</b><span>${a.length} due</span><div class="ht"><em style="width:${a.length?(a.length-t)/a.length*100:0}%"></em></div><small>${a.length-t} booked · ${t} to schedule</small></div>`}).join("")}
+   <button class="primary" data-tabgo="due" style="width:100%;margin-top:12px">Open due list</button></section>
+ </div>`;
+}
+
 function render(){
  kpis();
  $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k||(view==="pilot"&&k===(backTo.view||"crew"))}">${ico(k)}<span>${l}</span></button>`).join("");
@@ -1029,7 +1101,7 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-cyc]");if(
  const q=e.target.closest("[data-qk]");if(q){openQuick(q.dataset.qk,q.dataset.qw,q.dataset.qslot||null);return}
  const qb=e.target.closest("[data-qbp]");if(qb){quickBook(qb.dataset.qbp,qb.dataset.qbk,qb.dataset.qbw);return}
  const ed=e.target.closest("[data-edit]");if(ed){openPanel(ed.dataset.edit);return}
- if(e.target.closest("[data-goback]")){goBack();return}const tg=e.target.closest("[data-tabgo]");if(tg){go(tg.dataset.tabgo);return}const gm=e.target.closest("[data-gomonth]");if(gm){month=gm.dataset.gomonth;go("slots");return}
+ if(e.target.closest("[data-goback]")){goBack();return}const tg=e.target.closest("[data-tabgo]");if(tg){if(tg.dataset.tabgo==="due")dFil=tg.dataset.df2||"all";go(tg.dataset.tabgo);return}const gm=e.target.closest("[data-gomonth]");if(gm){month=gm.dataset.gomonth;go("slots");return}
  const sh=e.target.closest("[data-shareb]");if(sh){const b=B.find(x=>x.id===sh.dataset.shareb);const p=pById(b.pilot);if(!p)return;D=null;QK=null;$("#dlgT").textContent="Training plan";$("#dlgB").innerHTML='<div id="share"></div>';shareBox($("#share"),p,B.filter(x=>x.pilot===p.id&&x.status&&lastDay(x)>=today||x.id===b.id));$("#dlg").showModal();return}
 });
 
@@ -1086,7 +1158,9 @@ function donut(parts,center,sub){const R0=62,T=16,C=2*Math.PI*R0;const tot=parts
  return`<svg viewBox="0 0 160 160" class="donut" role="img" aria-label="${esc(parts.map(p=>p.n+" "+p.v).join(", "))}"><circle r="${R0}" cx="80" cy="80" fill="none" stroke="var(--off)" stroke-width="${T}"/>${g}<text x="80" y="80" text-anchor="middle" class="dnum">${center}</text><text x="80" y="100" text-anchor="middle" class="dsub">${sub}</text></svg>`}
 function hbars(rows,max){max=max||Math.max(1,...rows.map(r=>r.v));return`<div class="hbars">${rows.map(r=>`<div class="hb"${tipAttr(`<b>${esc(r.n)}</b><br>${esc(r.tip||r.v)}`)}><span class="hl">${esc(r.n)}</span><span class="ht"><i style="width:${(r.v/max*100).toFixed(1)}%;background:${r.c||"var(--acc)"}"></i>${r.cap?`<em style="left:${(r.cap/max*100).toFixed(1)}%"></em>`:""}</span><span class="hv">${esc(r.lab??r.v)}</span></div>`).join("")}</div>`}
 const legend=items=>`<div class="lg2">${items.map(i=>`<span><i style="background:${i.c}"></i>${esc(i.n)}</span>`).join("")}</div>`;
-function homeDash(){
+let homeMode=(()=>{try{return localStorage.getItem("homeMode")||"board"}catch(e){return"board"}})();
+function homeDash(){if(homeMode!=="charts")return homeBoard();homeCharts()}
+function homeCharts(){
  const d0=dRange;dRange=6;const all=dueItems();dRange=d0;
  const mon=[];for(let i=-1;i<6;i++)mon.push(nowN+i);
  const cnt=(f)=>mon.map(n=>all.filter(x=>(x.m<0?nowN-1:x.m)===n&&f(x)).length);
@@ -1102,7 +1176,7 @@ function homeDash(){
  let nv=null;if(fleet==="AW139"&&nvisLoaded()){const L=FP().map(nvisInfo).filter(Boolean);nv={pend:L.filter(v=>v.pending).length,ep:L.filter(v=>!v.pending&&v.NVE).length,over:L.filter(v=>!v.pending&&((v.NVE&&v.NVE.st==="OVERDUE")||(v.NVR&&v.NVR.st==="OVERDUE"))).length};nv.cur=L.length-nv.pend-nv.ep}
  const soon=FB().filter(b=>booked_(b)&&isOpenSt(b)&&lastDay(b)>=today).sort((a,b)=>first(a)<first(b)?-1:1).slice(0,8);
  const mlab=mon.map(n=>{const a=ym(0,n);return MON[a.m].slice(0,1)+MON[a.m].slice(1).toLowerCase()+(a.m===0?" "+String(a.y).slice(2):"")});mlab[0]="Earlier";
- $("#view").innerHTML=`${nvisBanner()}
+ $("#view").innerHTML=`${nvisBanner()}${homeToggle()}
  <div class="hero">
   <div class="hc"><span class="hi b">${ico("crew")}</span><div><b>${crew}</b><span>Active pilots</span><small>${fleet}</small></div></div>
   <div class="hc"><span class="hi a"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><b>${nN+nO}</b><span>To schedule</span><small>${nO?`<em class="red">${nO} overdue</em>`:"next 6 months"}</small></div></div>
