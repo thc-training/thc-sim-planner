@@ -1201,7 +1201,7 @@ const upaSave=()=>{try{localStorage.setItem(UPA_KEY,JSON.stringify(UPA))}catch(e
 function upLegacy(){if(!UP)return Object.values(UPE).filter(e=>e.added).map(e=>({...e.row,ph:e.ph||[]}));
  const out=[];for(const r0 of UP.rows){const k=upRK(r0);const e=UPE[k];if(e&&e.deleted)continue;const r={...r0,key:k};if(e&&e.f){let any=false;for(const[f,o]of Object.entries(e.f)){if(String(r0[f]??"")===String(o.base??"")){r[f]=o.v;any=true}}if(any)r.overall=""}r.ph=(e&&e.ph)||[];out.push(r)}
  for(const e of Object.values(UPE))if(e.added)out.push({...e.row,ph:e.ph||[]});return out}
-if(!UPA){const old=upLegacy();UPA={rows:old.map((r,i)=>{const x={...r};if(x.overall&&!x.ph.length){x.stageX=upStage(x)}delete x.overall;x.key="u"+Date.now().toString(36)+i;delete x.file;delete x.sheet;return x}),note:UP&&UP.note||""};if(old.length)upaSave()}
+if(!UPA){const old0=upLegacy();const seen=new Map();for(const r of old0){const k=clN(r.name);const p=seen.get(k);if(!p||((r.ph||[]).length>(p.ph||[]).length))seen.set(k,r)}const old=[...seen.values()];UPA={rows:old.map((r,i)=>{const x={...r};if(x.overall&&!x.ph.length){x.stageX=upStage(x)}delete x.overall;x.key="u"+Date.now().toString(36)+i;delete x.file;delete x.sheet;return x}),note:UP&&UP.note||""};if(old.length)upaSave()}
 const UPKEEP=["name","sid","fleet","role","type","gsS","gsE","gsSt","simS","simE","simSt","lpc","lpcSt","baseSt","lineS","lineSt","done","req","exp","ioe","gacaD","gacaSt","rem"];
 function upAll(){return UPA.rows.map(r0=>{const r={...r0,overall:r0.stageX?upStN(r0.stageX):""};upFinish(r);return upPh(r,r0.ph)})}
 const PHT=["Ground school","MCC ground","MCC sim","OTD (FTD)","VFR-TR","IFR-TR","Skill test / GACA check","Base training","Line training","IOE","GACA observation","Other"];
