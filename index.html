@@ -615,6 +615,7 @@ html[data-theme=dark] .ychip.ok{background:#0f2a1c;color:#86efac}html[data-theme
 .upc{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--c, #94a3b8);border-radius:8px;padding:8px 10px}
 .upcol .upc{border-left-color:var(--c)}.upc.bad{background:#fef2f2;border-left-color:#dc2626}
 .upc .abt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}.upc .abt small{display:block;color:var(--mute);font-size:11.5px;margin-top:2px}
+.upedt{color:var(--acc);font-weight:700}.upc:hover{box-shadow:0 2px 8px #0001}
 .upbar{display:inline-block;width:70px;height:7px;border-radius:4px;background:var(--line);overflow:hidden;vertical-align:middle}.upbar em{display:block;height:100%;background:#16a34a}
 .uptab td small{display:block;color:var(--mute);font-size:12px}.uptab .mute{color:var(--mute)}
 .upst{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);white-space:nowrap}
@@ -639,7 +640,7 @@ html[data-theme=dark] .upc.bad{background:#3b1219}html[data-theme=dark] .upnote{
    set:async d=>{await ready;(store[c]=store[c]||{})[id]=JSON.parse(JSON.stringify(d));persist();setTimeout(fire,0)},
    delete:async()=>{await ready;if(store[c])delete store[c][id];persist();setTimeout(fire,0)}}}};
  window.THCDB={import:t=>{const o=JSON.parse(t);if(!o||typeof o.pilots!=="object"||typeof o.bookings!=="object")throw new Error("not a backup");
-   store={pilots:o.pilots,bookings:o.bookings,settings:o.settings||{}};persist();if(o.clients&&o.clients.rows){try{localStorage.setItem("clientData2",JSON.stringify(o.clients))}catch(e){}}fire();return{p:Object.keys(o.pilots).length,b:Object.keys(o.bookings).length}}};
+   store={pilots:o.pilots,bookings:o.bookings,settings:o.settings||{}};persist();if(o.clients&&o.clients.rows){try{localStorage.setItem("clientData2",JSON.stringify(o.clients))}catch(e){}}if(o.upEdits){try{localStorage.setItem("upEdits1",JSON.stringify(o.upEdits))}catch(e){}}fire();return{p:Object.keys(o.pilots).length,b:Object.keys(o.bookings).length}}};
  window.claude={use:async n=>n==="db"?(await ready,db):null};}
 </script>
 <script>
@@ -1154,7 +1155,46 @@ function upParse(wb,file){const rows=[],sheets=[];let note="";
    if(/example row/i.test(x.rem))x.rem="";x.stage=upStage(x);x.prog=/initial|type rating|conversion/i.test(x.type+" "+sn)?"TR":"UPG";x.overdue=!!(x.exp&&x.exp<today&&x.stage!=="DONE");x.pct=x.req?Math.min(1,x.done/x.req):null;rows.push(x);n++}
   sheets.push({name:sn,rows:n})}
  return{rows,sheets,note}}
-function upItems(){if(!UP)return[];const q=upF.q.toLowerCase();return UP.rows.filter(r=>(upF.prog==="ALL"||r.prog===upF.prog)&&(upF.fleet==="ALL"||r.fleet===upF.fleet)&&(!q||`${r.name} ${r.sid} ${r.type}`.toLowerCase().includes(q)))}
+/* in-app edits on top of the tracker Excel */
+const UPE_KEY="upEdits1";let UPE=(()=>{try{return JSON.parse(localStorage.getItem(UPE_KEY))||{}}catch(e){return{}}})();
+const upeSave=()=>{try{localStorage.setItem(UPE_KEY,JSON.stringify(UPE))}catch(e){}};
+const UPF=[["name","Crew name","text"],["sid","Staff ID","text"],["fleet","Fleet","sel",["AW139","H145","H160","H125"]],["role","Role","sel",["","PIC","SIC"]],["type","Programme","sel",["Initial type rating","SIC to PIC","FO to Captain","Type conversion","TRI / TRE","Other"]],
+ ["gsS","Ground school start","date"],["gsE","Ground school end","date"],["gsSt","Ground school status","sel",["","Not scheduled","Planned","In progress","Completed"]],
+ ["simS","Sim start","date"],["simE","Sim end","date"],["simSt","Sim status","sel",["","Not scheduled","Planned","Confirmed","In progress","Completed","Repeat required"]],
+ ["lpc","Skill test / LPC date","date"],["lpcSt","LPC status","sel",["","Not scheduled","Scheduled","Passed","Failed","Repeat required"]],["baseSt","Base training","sel",["","Not started","In progress","Completed","Not required"]],
+ ["lineS","Line start","date"],["lineSt","Line status","sel",["","Not started","In progress","On hold","Completed"]],["done","Sectors / hrs done","num"],["req","Sectors / hrs required","num"],
+ ["exp","Expected completion","date"],["ioe","IOE date","date"],["gacaD","GACA obs date","date"],["gacaSt","GACA obs status","sel",["","Not Requested","Requested","Scheduled","Passed","Passed with condition","Failed"]],["rem","Remarks","area"]];
+const upRK=r=>r.key||(r.file+"|"+r.sheet+"|"+r.name);
+function upFinish(x){x.stage=upStage(x);x.prog=/initial|type rating|conversion/i.test(x.type+" "+(x.sheet||""))?"TR":"UPG";x.overdue=!!(x.exp&&x.exp<today&&x.stage!=="DONE");x.pct=x.req?Math.min(1,x.done/x.req):null;return x}
+function upAll(){if(!UP)return Object.values(UPE).filter(e=>e.added).map(e=>upFinish({...e.row,key:e.row.key,edited:true,added:true}));
+ const out=[];for(const r0 of UP.rows){const k=upRK(r0);const e=UPE[k];if(e&&e.deleted)continue;if(!e||!e.f){out.push({...r0,key:k});continue}
+  const r={...r0,key:k};let any=false;for(const[f,o]of Object.entries(e.f)){if(String(r0[f]??"")===String(o.base??"")){r[f]=o.v;any=true}}
+  if(any){r.overall="";r.edited=true;upFinish(r)}out.push(r)}
+ for(const e of Object.values(UPE))if(e.added)out.push(upFinish({...e.row,edited:true,added:true}));return out}
+function upEdit(key){const all=upAll();const r=key?all.find(x=>x.key===key):null;const base=r?(UP&&UP.rows.find(x=>upRK(x)===key))||r:null;
+ $("#dlgT").textContent=r?`Update training – ${r.name}`:"Add pilot";
+ $("#dlgB").innerHTML=`<form id="upef" class="f">${UPF.map(([f,l,t,o])=>{const v=r?(r[f]??""):(f==="type"?"Initial type rating":f==="fleet"?"AW139":"");
+  return t==="sel"?`<label>${l}<select name="${f}">${[...new Set([...(o||[]),String(v)])].map(x=>`<option ${String(v)===x?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`
+  :t==="area"?`<label style="grid-column:1/-1">${l}<textarea name="${f}" rows="2">${esc(v)}</textarea></label>`
+  :`<label>${l}<input name="${f}" type="${t==="num"?"number":t}" ${t==="num"?'step="0.1"':""} value="${esc(v===0&&t==="num"?"":v)}"></label>`}).join("")}
+  <p class="note" style="grid-column:1/-1">Saved in the app. If you later change the same field in the Excel, the Excel value takes over again.</p>
+  <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="primary" value="save">Save</button>${r&&r.edited&&!r.added?'<button value="reset">Reset to Excel values</button>':""}${r&&r.added?'<button class="danger" value="del">Remove pilot</button>':""}</div></form>`;
+ $("#dlg").showModal();$("#upef").onsubmit=e=>{e.preventDefault();const act=e.submitter&&e.submitter.value;const fd=new FormData(e.target);
+  if(act==="reset"){delete UPE[key];upeSave();$("#dlg").close();toast("Back to the Excel values");render();return}
+  if(act==="del"){delete UPE[key];upeSave();$("#dlg").close();toast("Pilot removed");render();return}
+  const vals={};for(const[f,,t]of UPF){let v=String(fd.get(f)??"").trim();vals[f]=t==="num"?(v===""?0:+v):v}
+  if(!vals.name){toast("Crew name is required");return}
+  if(!r||r.added){const k=r?key:"app|"+Date.now();UPE[k]={added:true,row:{...vals,key:k,file:"app",sheet:"Added in app"}}}
+  else{const e0=UPE[key]||{f:{}};e0.f=e0.f||{};for(const[f]of UPF){const nv=vals[f],bv=base[f]??"";if(String(nv)!==String(bv))e0.f[f]={v:nv,base:bv};else delete e0.f[f]}UPE[key]=e0;if(!Object.keys(e0.f).length)delete UPE[key]}
+  upeSave();$("#dlg").close();toast("Training details saved");render()}}
+async function upExport(){await loadXLSX();const L=upItems();const H=["Crew Name","Staff ID","Fleet","Role","Programme","GS Start","GS End","GS Status","Sim Start","Sim End","Sim Status","LPC Date","LPC Status","Base Training","Line Start","Line Status","Done","Req.","Expected Completion","IOE Date","GACA Obs Date","GACA Obs Status","Stage","Remarks","Edited in app"];
+ const rows=L.map(r=>[r.name,r.sid,r.fleet,r.role,r.type,r.gsS,r.gsE,r.gsSt,r.simS,r.simE,r.simSt,r.lpc,r.lpcSt,r.baseSt,r.lineS,r.lineSt,r.done||"",r.req||"",r.exp,r.ioe,r.gacaD,r.gacaSt,upStN(r.stage),r.rem,r.edited?"Yes":""]);
+ const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet([H,...rows]);ws["!cols"]=H.map((h,i)=>({wch:i===0?30:i===23?40:13}));XLSX.utils.book_append_sheet(wb,ws,"Upgrade & TR");XLSX.writeFile(wb,`Upgrade_TR_status_${today}.xlsx`)}
+document.addEventListener("click",e=>{const t=e.target;const ed=t.closest("[data-upedit]");if(ed){e.stopPropagation();upEdit(ed.dataset.upedit);return}
+ if(t.closest("[data-upadd]")){upEdit(null);return}if(t.closest("[data-upxl]")){upExport();return}
+ const c=t.closest(".upc[data-upo]");if(c){upEdit(c.dataset.upo)}},true);
+
+function upItems(){const q=upF.q.toLowerCase();return upAll().filter(r=>(upF.prog==="ALL"||r.prog===upF.prog)&&(upF.fleet==="ALL"||r.fleet===upF.fleet)&&(!q||`${r.name} ${r.sid} ${r.type}`.toLowerCase().includes(q)))}
 const upDR=(a,b)=>a?(b&&b!==a?`${short(a)} – ${short(b)}`:short(a)):"—";
 const upTag=r=>`<span class="abtag ${r.prog==="TR"?"nv":"pc"}">${r.prog==="TR"?"Initial TR":esc(r.type||"Upgrade")}</span>`;
 function upKeyInfo(r){switch(r.stage){
@@ -1166,34 +1206,34 @@ function upKeyInfo(r){switch(r.stage){
  case"DONE":return`Completed${r.gacaSt?` · GACA ${esc(r.gacaSt)}`:""}`;
  default:return r.simS?`Sim ${upDR(r.simS,r.simE)}`:"Not scheduled yet"}}
 function upgrades(){
- const top=`<div class="bar"><div class="chips">${[["ALL","All"],["UPG","Upgrades"],["TR","Initial TR"]].map(([k,l])=>`<button data-upp="${k}" aria-pressed="${upF.prog===k}">${l}${UP?` <span class="cnt">${UP.rows.filter(r=>k==="ALL"||r.prog===k).length}</span>`:""}</button>`).join("")}</div>
-  ${UP?`<select id="upfl" aria-label="Fleet"><option value="ALL">All fleets</option>${[...new Set(UP.rows.map(r=>r.fleet).filter(Boolean))].sort().map(f=>`<option ${upF.fleet===f?"selected":""}>${esc(f)}</option>`).join("")}</select><input id="upq" placeholder="Find crew…" value="${esc(upF.q)}" aria-label="Find crew">`:""}
-  <span style="flex:1"></span>${UP?'<button data-uprep="1">📄 Status report</button>':""}<button data-uptpl="1">⬇ Initial TR template</button></div>`;
+ const top=`<div class="bar"><div class="chips">${[["ALL","All"],["UPG","Upgrades"],["TR","Initial TR"]].map(([k,l])=>`<button data-upp="${k}" aria-pressed="${upF.prog===k}">${l} <span class="cnt">${upAll().filter(r=>k==="ALL"||r.prog===k).length}</span></button>`).join("")}</div>
+  ${UP||Object.keys(UPE).length?`<select id="upfl" aria-label="Fleet"><option value="ALL">All fleets</option>${[...new Set(upAll().map(r=>r.fleet).filter(Boolean))].sort().map(f=>`<option ${upF.fleet===f?"selected":""}>${esc(f)}</option>`).join("")}</select><input id="upq" placeholder="Find crew…" value="${esc(upF.q)}" aria-label="Find crew">`:""}
+  <span style="flex:1"></span><button class="primary" data-upadd="1">+ Add pilot</button><button data-uprep="1">📄 Status report</button><button data-upxl="1">⬇ Excel</button><button data-uptpl="1">⬇ Template</button></div>`;
  const files=(upLinks||[]).map(h=>h.name);
  const ls=`<p class="note" style="margin:-4px 0 12px">${files.length?`Linked · ${files.map(esc).join(" + ")}${upState.at?` · checked ${upState.at.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}`:""}${upState.needs?` · <a href="#" data-upsync="1"><b>Allow access</b></a>`:""}${upState.err?` · <span class="red">${esc(upState.err)}</span>`:""}`:UP?`Imported ${esc((UP.files||[]).join(" + "))}`:""}
   ${UP?` · <a href="#" data-upsync="1">Refresh</a>`:""}${canLink?` · <a href="#" data-uplink="1">${files.length?"Add another file":"Link tracker Excel"}</a>${files.length?` · <a href="#" data-upunlink="1">Unlink all</a>`:""}`:""} · <label class="lnk" style="cursor:pointer">Import once<input type="file" id="upfile" accept=".xlsx,.xlsm" multiple hidden></label></p>`;
- if(!UP||!UP.rows.length){$("#view").innerHTML=top+`<div class="sec" style="max-width:820px"><h3>Upgrade & Initial TR tracking</h3><p style="margin:6px 0 12px">Link your <b>THC_Upgrade_Training_Tracker.xlsx</b> – and the <b>Initial TR tracker</b> for the new pilots – and this page shows where every pilot is: ground school, sim, line training, IOE / GACA, completed. The app reads the files whenever you open it and never changes them.</p>
+ if((!UP||!UP.rows.length)&&!Object.values(UPE).some(e=>e.added)){$("#view").innerHTML=top+`<div class="sec" style="max-width:820px"><h3>Upgrade & Initial TR tracking</h3><p style="margin:6px 0 12px">Link your <b>THC_Upgrade_Training_Tracker.xlsx</b> – and the <b>Initial TR tracker</b> for the new pilots – and this page shows where every pilot is: ground school, sim, line training, IOE / GACA, completed. The app reads the files whenever you open it and never changes them.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap">${canLink?'<button class="primary" data-uplink="1">📎 Link tracker Excel</button>':""}<label class="btnlike"><input type="file" id="upfile" accept=".xlsx,.xlsm" multiple hidden><span class="btnfake">Import once</span></label><button data-uptpl="1">⬇ Initial TR template (17 rows)</button></div>${upState.err?`<p class="note red" style="margin-top:10px">${esc(upState.err)}</p>`:""}</div>`;return}
  const L=upItems();const cnt=k=>L.filter(r=>r.stage===k).length;const od=L.filter(r=>r.overdue);
  const stages=UPST.filter(([k])=>k!=="HOLD"||cnt("HOLD")).filter(([k])=>(k!=="GS"&&k!=="WSIM")||L.some(r=>r.prog==="TR")||cnt(k));
- const card=r=>`<div class="upc ${r.overdue?"bad":""}" data-upo="${esc(r.file+"|"+r.sheet+"|"+r.name)}"><div class="abm">${avatar(r.name)}<div class="abt"><b>${esc(r.name)}</b><small>${upTag(r)} ${esc(r.fleet)}${r.sid?` · ${esc(r.sid)}`:""}</small><small>${upKeyInfo(r)}</small>${r.exp&&r.stage!=="DONE"?`<small class="${r.overdue?"red":""}">${r.overdue?"Overdue – target ":"Target "}${short(r.exp)}${r.overdue?"":` · ${Math.round((pd(r.exp)-pd(today))/864e5)} days left`}</small>`:""}</div></div></div>`;
- $("#view").innerHTML=top+ls+(UP.note?`<div class="upnote"><b>Remarks</b> ${esc(UP.note)}</div>`:"")+`
+ const card=r=>`<div class="upc ${r.overdue?"bad":""}" style="cursor:pointer" data-upo="${esc(r.key)}" title="Click to update"><div class="abm">${avatar(r.name)}<div class="abt"><b>${esc(r.name)}${r.edited?' <span class="upedt">✎</span>':""}</b><small>${upTag(r)} ${esc(r.fleet)}${r.sid?` · ${esc(r.sid)}`:""}</small><small>${upKeyInfo(r)}</small>${r.exp&&r.stage!=="DONE"?`<small class="${r.overdue?"red":""}">${r.overdue?"Overdue – target ":"Target "}${short(r.exp)}${r.overdue?"":` · ${Math.round((pd(r.exp)-pd(today))/864e5)} days left`}</small>`:""}</div></div></div>`;
+ $("#view").innerHTML=top+ls+(UP&&UP.note?`<div class="upnote"><b>Remarks</b> ${esc(UP.note)}</div>`:"")+`
  <div class="upk">${[["ALL","Total crew",L.length,"#0f6b4a"],...stages.map(([k,n,c])=>[k,n,cnt(k),c]),["OD","Overdue",od.length,"#dc2626"]].map(([k,n,v,c])=>`<div class="upkc" style="--c:${c}"><b>${v}</b><i>${n}</i></div>`).join("")}</div>
  <div class="upflow">${stages.map(([k,n,c])=>{const a=L.filter(r=>r.stage===k).sort((x,y)=>(y.overdue-x.overdue)||((x.exp||"9")<(y.exp||"9")?-1:1));return`<section class="upcol" style="--c:${c}"><div class="uph"><span>${n}</span><b>${a.length}</b></div><div class="upl">${a.map(card).join("")||'<div class="abe">—</div>'}</div></section>`}).join("")}</div>
- <div class="tbl scroll" style="margin-top:16px"><table class="simple uptab"><thead><tr><th>Crew</th><th>Programme</th><th>Ground school</th><th>Simulator</th><th>Line training</th><th>IOE / GACA</th><th>Target</th><th>Status</th></tr></thead><tbody>
- ${L.slice().sort((a,b)=>UPST.findIndex(x=>x[0]===a.stage)-UPST.findIndex(x=>x[0]===b.stage)||a.name.localeCompare(b.name)).map(r=>{const k=r.file+"|"+r.sheet+"|"+r.name;const o=upOpen.has(k);return`<tr class="click" data-upo="${esc(k)}"><td><div class="pcell">${avatar(r.name)}<div><b>${esc(r.name)}</b><small>${esc(r.sid)}${r.role?" · "+esc(r.role):""}</small></div></div></td>
+ <div class="tbl scroll" style="margin-top:16px"><table class="simple uptab"><thead><tr><th>Crew</th><th>Programme</th><th>Ground school</th><th>Simulator</th><th>Line training</th><th>IOE / GACA</th><th>Target</th><th>Status</th><th></th></tr></thead><tbody>
+ ${L.slice().sort((a,b)=>UPST.findIndex(x=>x[0]===a.stage)-UPST.findIndex(x=>x[0]===b.stage)||a.name.localeCompare(b.name)).map(r=>{const k=r.key;const o=upOpen.has(k);return`<tr class="click" data-upo="${esc(k)}"><td><div class="pcell">${avatar(r.name)}<div><b>${esc(r.name)}</b><small>${esc(r.sid)}${r.role?" · "+esc(r.role):""}</small></div></div></td>
   <td>${upTag(r)}<small>${esc(r.fleet)}</small></td><td>${r.gsS||r.gsSt?`${upDR(r.gsS,r.gsE)}<small>${esc(r.gsSt)}</small>`:'<span class="mute">—</span>'}</td>
   <td>${r.simS||r.simSt?`${upDR(r.simS,r.simE)}<small>${esc(r.simSt)}${r.lpcSt&&!/not sched/i.test(r.lpcSt)?" · LPC "+esc(r.lpcSt):""}</small>`:'<span class="mute">—</span>'}</td>
   <td>${r.pct!=null?`<span class="upbar"><em style="width:${r.pct*100}%"></em></span><small>${clH(r.done)}/${clH(r.req)} · ${esc(r.lineSt)}</small>`:r.lineSt?esc(r.lineSt):'<span class="mute">—</span>'}</td>
   <td>${r.ioe?`IOE ${short(r.ioe)}<br>`:""}${r.gacaD?`GACA ${short(r.gacaD)}`:""}${r.gacaSt?`<small>${esc(r.gacaSt)}</small>`:r.ioe||r.gacaD?"":'<span class="mute">—</span>'}</td>
   <td class="${r.overdue?"red":""}">${r.exp&&r.stage!=="DONE"?short(r.exp)+(r.overdue?"<small class='red'>overdue</small>":""):"—"}</td>
-  <td><span class="upst" style="--c:${upStC(r.stage)}">${upStN(r.stage)}</span></td></tr>${o&&r.rem?`<tr class="clsub"><td colspan="8"><b>Remarks:</b> ${esc(r.rem)}</td></tr>`:""}`}).join("")}
+  <td><span class="upst" style="--c:${upStC(r.stage)}">${upStN(r.stage)}</span>${r.edited?`<small>${r.added?"added in app":"updated in app"}</small>`:""}</td><td><button class="sm" data-upedit="${esc(k)}">Update</button></td></tr>${o&&r.rem?`<tr class="clsub"><td colspan="9"><b>Remarks:</b> ${esc(r.rem)}</td></tr>`:""}`}).join("")}
  </tbody></table></div>`}
 function upReport(){const L=upItems();const by=UPST.map(([k,n])=>[n,L.filter(r=>r.stage===k)]).filter(x=>x[1].length);
  const body=`<div class="pg">${clHd()}<h1>Upgrade & Initial TR – Status Report</h1>
  <div class="meta"><div><i>Programme</i>${upF.prog==="ALL"?"Upgrades + Initial TR":upF.prog==="TR"?"Initial type rating":"Upgrades"}</div><div><i>Fleet</i>${upF.fleet==="ALL"?"All fleets":esc(upF.fleet)}</div><div><i>Status as of</i>${clD(today)}</div><div><i>Crew</i>${L.length}</div></div>
  <div class="kp">${by.map(([n,a])=>`<div><b>${a.length}</b><span>${n}</span></div>`).join("")}<div><b style="color:#c00">${L.filter(r=>r.overdue).length}</b><span>Overdue</span></div></div>
- ${UP.note?`<p class="note"><b>Remarks:</b> ${esc(UP.note)}</p>`:""}
+ ${UP&&UP.note?`<p class="note"><b>Remarks:</b> ${esc(UP.note)}</p>`:""}
  ${by.map(([n,a])=>`<h3 style="margin:16px 0 4px;font-size:13px;color:#0c2b20">${n} (${a.length})</h3><table><thead><tr><th>Crew</th><th>ID</th><th>Programme</th><th>Fleet</th><th>Simulator</th><th>Line (done/req)</th><th>IOE / GACA</th><th>Target</th><th>Remarks</th></tr></thead><tbody>${a.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.sid)}</td><td>${r.prog==="TR"?"Initial TR":esc(r.type)}</td><td>${esc(r.fleet)}</td><td>${r.simS?upDR(r.simS,r.simE):""} ${esc(r.simSt)}</td><td>${r.req?`${clH(r.done)}/${clH(r.req)}`:esc(r.lineSt)}</td><td>${[r.ioe&&"IOE "+short(r.ioe),r.gacaD&&"GACA "+short(r.gacaD),esc(r.gacaSt)].filter(Boolean).join(" · ")}</td><td>${r.exp&&r.stage!=="DONE"?short(r.exp)+(r.overdue?" (overdue)":""):""}</td><td>${esc(r.rem)}</td></tr>`).join("")}</tbody></table>`).join("")}</div>`;
  clDoc("Upgrade & Initial TR status "+today,body)}
 async function upTemplate(){await loadXLSX();toast("Ask Claude for the formatted template – this quick version has the same columns");const H=["#","Crew Name","Staff ID","Fleet","Role","Course Type","GS Start","GS End","GS Status","Sim Start","Sim End","Sim Status","Skill Test / LPC Date","LPC Status","Base Training Status","Line Start","Line Status","Sectors / Hrs Done","Sectors / Hrs Req.","Progress","Expected Completion","Days Left","IOE Date","GACA Obs Date","GACA Obs Status","Overall Status","Remarks"];
@@ -1990,7 +2030,7 @@ function settings(){
  <p class="note">The weekday of the first week sets the ground day. New REC slots: ${F.recSeq.map(([t,o])=>`${esc(t)} (${o>=0?"+":""}${o})`).join(" · ")}. New PC slots: ${F.pcSeq.map(([t,o])=>`${esc(t)} (+${o})`).join(" · ")} days from the ground day.</p></div>
  </details>`;
 }
-function allData(){const strip=o=>{const {id,...d}=o;return d};const pil={},bk={};P.forEach(p=>pil[p.id]=strip(p));B.forEach(b=>bk[b.id]=strip(b));return{pilots:pil,bookings:bk,settings:{main:G,...FS},clients:typeof CL!=="undefined"?CL:null,exported:new Date().toISOString()}}
+function allData(){const strip=o=>{const {id,...d}=o;return d};const pil={},bk={};P.forEach(p=>pil[p.id]=strip(p));B.forEach(b=>bk[b.id]=strip(b));return{pilots:pil,bookings:bk,settings:{main:G,...FS},clients:typeof CL!=="undefined"?CL:null,upEdits:(()=>{try{return JSON.parse(localStorage.getItem("upEdits1")||"{}")}catch(e){return{}}})(),exported:new Date().toISOString()}}
 document.addEventListener("click",async e=>{
  if(e.target.id==="jsoncopy"){const t=JSON.stringify(allData());try{await navigator.clipboard.writeText(t);$("#jsonn").textContent=`Copied ${P.length} pilots and ${B.length} bookings.`}catch(err){$("#jsonn").textContent="Copy was blocked – use Download instead."}return}
  if(e.target.id==="jsondl"&&window.THCDB){const blob=new Blob([JSON.stringify(allData(),null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`thc-sim-planner-backup-${today}.json`;document.body.appendChild(a);a.click();a.remove();return}
