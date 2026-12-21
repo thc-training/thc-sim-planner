@@ -583,6 +583,25 @@ html[data-theme=light] input:focus,html[data-theme=light] select:focus{outline-c
 html[data-theme=dark] .abc.bad{background:#3b1219}html[data-theme=dark] .abbk{background:#0f2a1c!important;border-color:#166534!important;color:#86efac!important}
 @media(max-width:1100px){.abg{grid-template-columns:1fr}.abk{grid-template-columns:repeat(2,1fr)}}
 </style>
+<style>
+.ytab{padding:0!important;overflow:hidden}.ytab>.ch{padding:16px 18px 10px}
+.yh,.yr{display:grid;grid-template-columns:150px 150px minmax(180px,1fr) 100px 110px 150px;gap:14px;align-items:center;padding:10px 18px}
+.yh{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:var(--panel2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:sticky;top:var(--hh,64px);z-index:2}
+.yh .r,.yr .r{text-align:right}
+.yr{border-bottom:1px solid var(--line);cursor:pointer}.yr:hover{background:var(--panel2)}.yr.open{background:color-mix(in srgb,var(--acc) 7%,var(--panel))}
+.yr.now{box-shadow:inset 4px 0 0 var(--acc)}
+.yr small{display:block;color:var(--mute);font-size:12px}.yr b{font-size:15px}
+.ybar{display:flex;align-items:center;gap:8px}.yt{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);min-width:4px}.yt em{display:block;height:100%}
+.ybar small{white-space:nowrap}
+.ychip{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px}
+.ychip.ok{background:#dcfce7;color:#166534}.ychip.x{background:#fee2e2;color:#b91c1c}.ychip.n{background:var(--panel2);color:var(--mute);border:1px solid var(--line)}
+.yx{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;padding:14px 18px 18px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.yx h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.yx .abc{background:var(--panel);border-color:var(--line)}.yx .abc.bad{background:#fef2f2}
+.yx td.mute{color:var(--mute)}
+html[data-theme=dark] .ychip.ok{background:#0f2a1c;color:#86efac}html[data-theme=dark] .ychip.x{background:#3b1219;color:#fca5a5}html[data-theme=dark] .yx .abc.bad{background:#3b1219}
+@media(max-width:1100px){.yh,.yr{grid-template-columns:110px 90px 1fr 70px 80px}.yh span:last-child,.yr>span:last-child{display:none}.yx{grid-template-columns:1fr}}
+</style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
@@ -993,10 +1012,10 @@ function bkHTML(){if(!canBk)return'<p class="note">Automatic backup needs <b>Mic
 function bkUI(){const box=$("#bkbox");if(box)box.innerHTML=bkHTML();const bar=$("#bkbar");if(!bar)return;const show=bkState.status==="needs"&&bkLast()?.day!==today;bar.hidden=!show;bar.innerHTML=show?`<span>💾 Today's backup is waiting – allow the app to update <b>${esc(BKH?BKH.name:"your backup file")}</b></span><button data-bknow="1">Back up now</button>`:""}
 document.addEventListener("click",e=>{if(e.target.closest("[data-bkchoose]"))bkChoose();else if(e.target.closest("[data-bknow]"))bkRun(true);else if(e.target.closest("[data-bkoff]"))bkOff()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)bkRun(false)});
-window.__bk={bkSet,bkRun,reset:()=>{BKH=null}};window.__t={get P(){return P},nvisInfo:p=>nvisInfo(p),pById:id=>pById(id)};setInterval(()=>{if(!document.hidden)bkRun(false)},3600000);setTimeout(()=>bkRun(false),4000);
+window.__bk={bkSet,bkRun,reset:()=>{BKH=null}};window.__t={dbg:()=>{const d0=dRange;dRange=6;const a=dueItems();dRange=d0;return a.map(x=>[x.p.name,x.k,x.st.st,x.st.nd&&x.st.nd.due])},plan:(id,k)=>planState(pById(id),k),setFleet:f=>{fleet=f},get P(){return P},nvisInfo:p=>nvisInfo(p),pById:id=>pById(id)};setInterval(()=>{if(!document.hidden)bkRun(false)},3600000);setTimeout(()=>bkRun(false),4000);
 
-const homeToggle=()=>`<div class="abtop"><div class="grp2"><button data-hm="board" aria-pressed="${homeMode!=="charts"}">Action board</button><button data-hm="charts" aria-pressed="${homeMode==="charts"}">Charts</button></div></div>`;
-document.addEventListener("click",e=>{const b=e.target.closest("[data-hm]");if(!b)return;homeMode=b.dataset.hm;try{localStorage.setItem("homeMode",homeMode)}catch(err){}render()});
+const homeToggle=()=>`<div class="abtop"><div class="grp2"><button data-hm="year" aria-pressed="${homeMode!=="charts"}">Year plan</button><button data-hm="charts" aria-pressed="${homeMode==="charts"}">Charts</button></div></div>`;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-hm]");if(!b)return;homeMode=b.dataset.hm;try{localStorage.setItem("homeMode2",homeMode)}catch(err){}render()});
 function homeBoard(){
  const d0=dRange;dRange=6;const all=dueItems();dRange=d0;
  const exp=all.filter(isExpd),rest=all.filter(x=>!isExpd(x));
@@ -1035,6 +1054,48 @@ function homeBoard(){
    <button class="primary" data-tabgo="due" style="width:100%;margin-top:12px">Open due list</button></section>
  </div>`;
 }
+
+const yOpen=new Set();
+function homeYear(){
+ const d0=dRange;dRange=12;const all=dueItems();dRange=d0;
+ const sM=o=>MON[o.m][0]+MON[o.m].slice(1).toLowerCase()+" "+String(o.y).slice(2);
+ const trn=x=>NVL[x.k]?(x.k==="NVE"?"NVIS 1 h EP":x.st.expiredEP?"NVIS full REC":"NVIS REC"):x.k==="REC"?"Recurrent":"PC";
+ const ws=weeks();const yms=[];for(let i=0;i<12;i++)yms.push(nowN+i);
+ const rows=yms.map((n,i)=>{const a=ym(0,n);const key=`${a.y}-${String(a.m+1).padStart(2,"0")}`;
+  const items=all.filter(x=>i===0?(x.m<=n):x.m===n);const exp=items.filter(isExpd).length;
+  const bk=items.filter(x=>x.st.st==="SCHED").length;const todo=items.length-bk;
+  const mw=ws.filter(w=>w.slice(0,7)===key);
+  const wk=mw.map(w=>{const r={w,rec:capOf(w,"REC"),pc:capOf(w,"PC")};r.rb=FB().filter(b=>b.week===w&&b.kind==="REC"&&booked_(b)).length;r.pb=FB().filter(b=>b.week===w&&b.kind==="PC"&&booked_(b)).length;r.rf=Math.max(0,r.rec-r.rb);r.pf=Math.max(0,r.pc-r.pb);return r});
+  const cap=wk.reduce((s,r)=>s+r.rec+r.pc,0),free=wk.reduce((s,r)=>s+r.rf+r.pf,0);
+  const simTodo=items.filter(x=>x.st.st!=="SCHED"&&x.k!=="NVR").length;
+  return{n,key,a,items,exp,bk,todo,wk,cap,free,simTodo,nRec:items.filter(x=>x.k==="REC").length,nPc:items.filter(x=>x.k==="PC").length,nNv:items.filter(x=>NVL[x.k]).length}});
+ const T=k=>rows.reduce((s,r)=>s+(k==="items"?r.items.length:r[k]),0);
+ const mx=Math.max(1,...rows.map(r=>r.items.length));
+ const card=x=>{const st=x.st,sch=st.st==="SCHED",ex=isExpd(x);const sub=ex?`<span class="red">Expired since ${esc(expSince(x))}</span>`:st.nd?`Due ${sM(st.nd.due)}${st.nd.exp?` · <span class="red">exp ${esc(short(st.nd.exp))}</span>`:ymNum(st.nd.grace)!==ymNum(st.nd.due)?` · grace ${sM(st.nd.grace)}`:` · <span class="red">no grace</span>`}`:"";
+  return`<div class="abc ${sch?"ok":ex?"bad":""}"><div class="abm">${avatar(x.p.name)}<div class="abt"><button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><small><span class="abtag ${NVL[x.k]?"nv":x.k==="PC"?"pc":"rc"}">${trn(x)}</span> ${esc(x.p.role||"")} · base ${esc(x.p.base||"")}</small><small>${sub}</small></div></div>
+  <div class="aba">${sch?`<button class="abbk" data-open="${esc(st.b.id)}">✔ ${esc(span(st.b))}<small>${st.b.status==="CONFIRMED"?"Confirmed":"Planned"}</small></button>`:`<button class="primary sm" data-bookfor="${esc(x.p.id)}" data-bk="${x.k}">Book</button>`}</div></div>`};
+ const sortI=a=>a.slice().sort((p,q)=>isExpd(q)-isExpd(p)||(p.st.st==="SCHED")-(q.st.st==="SCHED")||p.p.name.localeCompare(q.p.name));
+ $("#view").innerHTML=`${nvisBanner()}${homeToggle()}
+ <div class="abk yk">
+  <div class="abkc"><i>Due · 12 months</i><b>${T("items")}</b><small>${T("nRec")} REC · ${T("nPc")} PC${fleet==="AW139"?` · ${T("nNv")} NVIS`:""}</small></div>
+  <div class="abkc good"><i>Booked</i><b>${T("bk")}</b><small>${T("items")?Math.round(T("bk")/T("items")*100):0}% of due</small></div>
+  <div class="abkc warn"><i>To schedule</i><b>${T("todo")}</b><small>${rows[0].exp?`<span class="red">${rows[0].exp} expired</span>`:"none expired"}</small></div>
+  <div class="abkc"><i>Free sim slots</i><b>${T("free")}</b><small>REC + PC, ${rows.filter(r=>r.cap).length} months with slots</small></div>
+ </div>
+ <section class="sec ytab"><div class="ch"><div><h3>12-month plan · ${fleet}</h3><p class="note">Click a month to see who is due and which weeks have free slots</p></div>${legend([{n:"Booked",c:CC.sched},{n:"To schedule",c:CC.need},{n:"Expired",c:CC.over}])}</div>
+ <div class="yh"><span>Month</span><span>Due</span><span>Booked vs due</span><span class="r">To schedule</span><span class="r">Free slots</span><span>Capacity</span></div>
+ ${rows.map((r,i)=>{const o=yOpen.has(r.key);const w=r.items.length/mx*100;const short_=r.cap&&r.simTodo>r.free;
+  return`<div class="yr ${o?"open":""} ${i===0?"now":""}" data-ym="${r.key}"><span class="ym"><b>${MON[r.a.m]} ${r.a.y}</b>${i===0?"<small>this month</small>":""}</span>
+   <span class="yd"><b>${r.items.length}</b><small>${[r.nRec&&r.nRec+" REC",r.nPc&&r.nPc+" PC",r.nNv&&r.nNv+" NVIS"].filter(Boolean).join(" · ")||"—"}</small></span>
+   <span class="ybar"><span class="yt" style="width:${w}%">${r.items.length?`<em style="width:${r.bk/r.items.length*100}%;background:${CC.sched}"></em><em style="width:${(r.todo-r.exp)/r.items.length*100}%;background:${CC.need}"></em><em style="width:${r.exp/r.items.length*100}%;background:${CC.over}"></em>`:""}</span><small>${r.bk}/${r.items.length}</small></span>
+   <span class="r"><b class="${r.todo?"amb":""}">${r.todo}</b></span>
+   <span class="r"><b>${r.cap?r.free:"—"}</b>${r.cap?`<small>of ${r.cap}</small>`:""}</span>
+   <span>${!r.cap?'<span class="ychip n">No slots set</span>':short_?`<span class="ychip x">Short ${r.simTodo-r.free}</span>`:r.simTodo?'<span class="ychip ok">Enough slots</span>':'<span class="ychip ok">All booked</span>'}</span></div>
+   ${o?`<div class="yx"><div><h4>Due in ${MON[r.a.m]} ${r.a.y}${i===0?" (incl. expired / grace)":""}</h4><div class="abl" style="max-height:none;padding:0">${sortI(r.items).map(card).join("")||'<p class="note">Nobody due.</p>'}</div></div>
+    <div><h4>Weeks &amp; free slots</h4>${r.wk.length?`<table class="simple"><thead><tr><th>Week of</th><th class="r">REC free</th><th class="r">PC free</th><th></th></tr></thead><tbody>${r.wk.map(k=>`<tr><td>${esc(nice(k.w))}</td><td class="r ${k.rf?"":"mute"}">${k.rf}/${k.rec}</td><td class="r ${k.pf?"":"mute"}">${k.pf}/${k.pc}</td><td class="r"><button class="sm" data-gomonth="${r.key}">Open</button></td></tr>`).join("")}</tbody></table>`:'<p class="note">No course weeks set up for this month (Setup → planning rules).</p>'}</div></div>`:""}`}).join("")}
+ </section>`;
+}
+document.addEventListener("click",e=>{const r=e.target.closest(".yr[data-ym]");if(!r||e.target.closest("button"))return;const k=r.dataset.ym;yOpen.has(k)?yOpen.delete(k):yOpen.add(k);render()});
 
 function render(){
  kpis();
@@ -1158,8 +1219,8 @@ function donut(parts,center,sub){const R0=62,T=16,C=2*Math.PI*R0;const tot=parts
  return`<svg viewBox="0 0 160 160" class="donut" role="img" aria-label="${esc(parts.map(p=>p.n+" "+p.v).join(", "))}"><circle r="${R0}" cx="80" cy="80" fill="none" stroke="var(--off)" stroke-width="${T}"/>${g}<text x="80" y="80" text-anchor="middle" class="dnum">${center}</text><text x="80" y="100" text-anchor="middle" class="dsub">${sub}</text></svg>`}
 function hbars(rows,max){max=max||Math.max(1,...rows.map(r=>r.v));return`<div class="hbars">${rows.map(r=>`<div class="hb"${tipAttr(`<b>${esc(r.n)}</b><br>${esc(r.tip||r.v)}`)}><span class="hl">${esc(r.n)}</span><span class="ht"><i style="width:${(r.v/max*100).toFixed(1)}%;background:${r.c||"var(--acc)"}"></i>${r.cap?`<em style="left:${(r.cap/max*100).toFixed(1)}%"></em>`:""}</span><span class="hv">${esc(r.lab??r.v)}</span></div>`).join("")}</div>`}
 const legend=items=>`<div class="lg2">${items.map(i=>`<span><i style="background:${i.c}"></i>${esc(i.n)}</span>`).join("")}</div>`;
-let homeMode=(()=>{try{return localStorage.getItem("homeMode")||"board"}catch(e){return"board"}})();
-function homeDash(){if(homeMode!=="charts")return homeBoard();homeCharts()}
+let homeMode=(()=>{try{return localStorage.getItem("homeMode2")||"year"}catch(e){return"board"}})();
+function homeDash(){if(homeMode==="charts")return homeCharts();homeYear()}
 function homeCharts(){
  const d0=dRange;dRange=6;const all=dueItems();dRange=d0;
  const mon=[];for(let i=-1;i<6;i++)mon.push(nowN+i);
