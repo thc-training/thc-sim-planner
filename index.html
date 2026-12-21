@@ -633,6 +633,7 @@ html[data-theme=dark] .upc.bad{background:#3b1219}html[data-theme=dark] .upnote{
 .uevk{font-size:10.5px;font-weight:800;text-align:center;padding:3px 0;border-radius:5px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
 .uevt b{display:block;font-size:13.5px}.uevt small,.uevw{color:var(--mute);font-size:12px}
 .uq{display:flex;flex-direction:column;gap:8px}.uqr{display:grid;grid-template-columns:64px 1fr 96px;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.ubl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}.ubc{display:grid!important;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;padding:6px 8px;border-radius:6px;cursor:pointer}.ubc:hover{background:var(--panel2)}.ubc small{grid-column:2;color:var(--mute);font-size:11.5px}.ubc input{width:18px;height:18px}
 .upttl{font-weight:700;font-size:15px;align-self:center;margin-right:6px}.upttl .cnt{margin-left:4px}
 .uqn{font-weight:800;font-size:12px;color:#2563eb}.uqp{display:flex;flex-direction:column;gap:4px}.uqp>span{display:flex;align-items:center;gap:8px}.uqp b{font-size:13px}.uqp small{color:var(--mute);font-size:11.5px;margin-left:auto}
 .uqd{text-align:right}.uqd small{display:block;color:var(--mute);font-size:11.5px}
@@ -1298,10 +1299,25 @@ function upGantt(L){const s0=pd(today);s0.setDate(1);s0.setMonth(s0.getMonth()-1
   <div class="gt"><div class="ghead"><div class="gname"></div><div class="gmonths">${months.map(m=>`<span class="${m.cur?"cur":""}" style="width:${m.w}%">${m.l}</span>`).join("")}</div></div>
   ${grp.map(([n,a])=>`<div class="ggrp">${n} · ${a.length}</div>${a.map(row).join("")}`).join("")}</div></section>`}
 
+function upBatch(){const rows=UPA.rows.slice().sort((a,b)=>a.name.localeCompare(b.name));const bs=[...new Set(rows.filter(r=>r.gsS).map(r=>r.gsS+"|"+(r.gsE||"")))].sort();
+ const opt=bs.map(b=>{const[a,e]=b.split("|");return`<option value="${b}">${upDR(a,e)} (${rows.filter(r=>r.gsS===a&&(r.gsE||"")===e).length} crew)</option>`}).join("");
+ $("#dlgT").textContent="Ground school batch";
+ $("#dlgB").innerHTML=`<form id="ubf" class="f"><label style="grid-column:1/-1">Existing batch<select id="ubsel"><option value="">— new batch —</option>${opt}</select></label>
+  <label>Start<input type="date" name="s" required></label><label>End<input type="date" name="e" required></label>
+  <label>Status<select name="st">${["Planned","In progress","Completed"].map(o=>`<option>${o}</option>`).join("")}</select></label><label>Instructor<input name="i" placeholder="optional"></label>
+  <div style="grid-column:1/-1"><p class="note" style="margin:4px 0">Tick the crew in this batch:</p><div class="ubl">${rows.map(r=>`<label class="ubc"><input type="checkbox" name="p" value="${esc(r.key)}"><span>${esc(r.name)}</span><small>${r.gsS?upDR(r.gsS,r.gsE):"no ground school yet"}</small></label>`).join("")}</div></div>
+  <div style="grid-column:1/-1;display:flex;gap:8px"><button class="primary">Save batch</button></div></form>`;
+ $("#dlg").showModal();const f=$("#ubf");
+ $("#ubsel").onchange=e=>{const v=e.target.value;if(!v)return;const[a,b]=v.split("|");f.s.value=a;f.e.value=b;const m=rows.filter(r=>r.gsS===a&&(r.gsE||"")===b);if(m[0])f.st.value=/complet/i.test(m[0].gsSt)?"Completed":/progress/i.test(m[0].gsSt)?"In progress":"Planned";f.querySelectorAll("[name=p]").forEach(c=>c.checked=m.some(r=>r.key===c.value))};
+ f.onsubmit=e=>{e.preventDefault();const keys=[...f.querySelectorAll("[name=p]:checked")].map(c=>c.value);if(!keys.length){toast("Tick at least one pilot");return}
+  for(const r of UPA.rows)if(keys.includes(r.key)){r.gsS=f.s.value;r.gsE=f.e.value;r.gsSt=f.st.value;delete r.stageX;if(f.i.value.trim()){r.ph=(r.ph||[]).filter(x=>!(/^ground school$/i.test(x.t)&&x.s===f.s.value));r.ph.push({t:"Ground school",s:f.s.value,e:f.e.value,i:f.i.value.trim(),st:f.st.value==="In progress"?"In progress":f.st.value==="Completed"?"Completed":"Planned",n:""});r.ph.sort((a,b)=>a.s<b.s?-1:1)}}
+  upaSave();$("#dlg").close();toast(`Ground school saved for ${keys.length} crew`);render()}}
+document.addEventListener("click",e=>{if(e.target.closest("[data-upbatch]"))upBatch()});
+
 function upgrades(){
  const top=`<div class="bar"><div class="chips"><span class="upttl">Initial TR <span class="cnt">${upAll().length}</span></span></div>
   ${UPA.rows.length?`<select id="upfl" aria-label="Fleet"><option value="ALL">All fleets</option>${[...new Set(upAll().map(r=>r.fleet).filter(Boolean))].sort().map(f=>`<option ${upF.fleet===f?"selected":""}>${esc(f)}</option>`).join("")}</select><input id="upq" placeholder="Find crew…" value="${esc(upF.q)}" aria-label="Find crew">`:""}
-  <span style="flex:1"></span><button class="primary" data-upadd="1">+ Add pilot</button><button data-uprep="1">📄 Status report</button><button data-upxl="1">⬇ Export Excel</button></div>`;
+  <span style="flex:1"></span><button data-upbatch="1">👥 Ground school batch</button><button class="primary" data-upadd="1">+ Add pilot</button><button data-uprep="1">📄 Status report</button><button data-upxl="1">⬇ Export Excel</button></div>`;
  const ls=`<p class="note" style="margin:-4px 0 12px">Managed in the app · ${UPA.rows.length} pilots · <label class="lnk" style="cursor:pointer">Import more from Excel<input type="file" id="upfile" accept=".xlsx,.xlsm" multiple hidden></label> (adds new names only)</p>`;
  if(!UPA.rows.length){$("#view").innerHTML=top+`<div class="sec" style="max-width:820px"><h3>Initial TR tracking</h3><p style="margin:6px 0 12px">Load your <b>AW139 Initial TR Tracker</b> Excel file <b>once</b>. After that everything is managed here – update dates, statuses and scheduled phases, add or remove pilots. The Excel files are not used again.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btnlike"><input type="file" id="upfile" accept=".xlsx,.xlsm" multiple hidden><span class="btnfake primary">Load Excel files (one time)</span></label><button data-upadd="1">+ Add pilot manually</button></div></div>`;return}
