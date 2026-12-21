@@ -646,6 +646,7 @@ html[data-theme=dark] .upc.bad{background:#3b1219}html[data-theme=dark] .upnote{
 .gb{position:absolute;top:50%;transform:translateY(-50%);height:16px;border-radius:5px;background:var(--c);box-shadow:0 1px 2px #0002}
 .gb.pl{background:repeating-linear-gradient(45deg,var(--c) 0 5px,color-mix(in srgb,var(--c) 45%,#fff) 5px 10px)}.gb.lt{opacity:.45}
 .gm{position:absolute;top:50%;transform:translate(-50%,-50%);font-style:normal;color:var(--c);font-size:15px;line-height:1;text-shadow:0 0 2px #fff;z-index:2}
+.gtrack{cursor:pointer}.phed input,.phed select{min-height:32px;font-size:13px;width:100%}.phed td{padding:4px!important}.phed td:first-child{min-width:160px}.phed td:nth-child(2),.phed td:nth-child(3){min-width:135px}.phed td:nth-child(4){min-width:150px}.phed td:nth-child(5){min-width:125px}.phed td:nth-child(6){min-width:140px}
 .gtoday{position:absolute;top:0;bottom:0;width:2px;background:#dc2626;opacity:.75;z-index:1}
 @media(max-width:1100px){.udg{grid-template-columns:1fr}.ghead,.grow{grid-template-columns:170px 1fr}}
 </style>
@@ -1194,26 +1195,35 @@ const UPF=[["name","Crew name","text"],["sid","Staff ID","text"],["fleet","Fleet
  ["exp","Expected completion","date"],["ioe","IOE date","date"],["gacaD","GACA obs date","date"],["gacaSt","GACA obs status","sel",["","Not Requested","Requested","Scheduled","Passed","Passed with condition","Failed"]],["rem","Remarks","area"]];
 const upRK=r=>r.key||(r.file+"|"+r.sheet+"|"+r.name);
 function upFinish(x){x.stage=upStage(x);x.prog=/initial|type rating|conversion/i.test(x.type+" "+(x.sheet||""))?"TR":"UPG";x.overdue=!!(x.exp&&x.exp<today&&x.stage!=="DONE");x.pct=x.req?Math.min(1,x.done/x.req):null;return x}
-function upAll(){if(!UP)return Object.values(UPE).filter(e=>e.added).map(e=>upFinish({...e.row,key:e.row.key,edited:true,added:true}));
- const out=[];for(const r0 of UP.rows){const k=upRK(r0);const e=UPE[k];if(e&&e.deleted)continue;if(!e||!e.f){out.push({...r0,key:k});continue}
+function upPh(r,ph){r.ph=ph||[];if(r.ph.length){const sim=r.ph.filter(x=>/mcc sim|otd|vfr|ifr|check|skill|sim/i.test(x.t)&&x.st!=="Cancelled");if(sim.length&&!r.simS){r.simS=sim[0].s;r.simE=sim.map(x=>x.e).sort().pop();r.simSt=sim.every(x=>x.st==="Completed")?"Completed":sim.some(x=>x.s<=today)?"In progress":sim.some(x=>x.st==="Confirmed")?"Confirmed":"Planned";r.overall="";upFinish(r)}}return r}
+function upAll(){if(!UP)return Object.values(UPE).filter(e=>e.added).map(e=>upPh(upFinish({...e.row,key:e.row.key,edited:true,added:true}),e.ph));
+ const out=[];for(const r0 of UP.rows){const k=upRK(r0);const e=UPE[k];if(e&&e.deleted)continue;if(!e||!e.f){out.push(upPh({...r0,key:k},e&&e.ph));continue}
   const r={...r0,key:k};let any=false;for(const[f,o]of Object.entries(e.f)){if(String(r0[f]??"")===String(o.base??"")){r[f]=o.v;any=true}}
-  if(any){r.overall="";r.edited=true;upFinish(r)}out.push(r)}
- for(const e of Object.values(UPE))if(e.added)out.push(upFinish({...e.row,edited:true,added:true}));return out}
+  if(any){r.overall="";r.edited=true;upFinish(r)}out.push(upPh(r,e.ph))}
+ for(const e of Object.values(UPE))if(e.added)out.push(upPh(upFinish({...e.row,edited:true,added:true}),e.ph));return out}
+const PHT=["Ground school","MCC ground","MCC sim","OTD (FTD)","VFR-TR","IFR-TR","Skill test / GACA check","Base training","Line training","IOE","GACA observation","Other"];
+const phCol=t=>/ground|gs\b/i.test(t)&&!/mcc/i.test(t)?"#7c3aed":/mcc/i.test(t)?"#0d9488":/check|skill|lpc/i.test(t)?"#be185d":/line|base/i.test(t)?"#ea580c":/ioe|gaca/i.test(t)?"#0891b2":"#2563eb";
+const phRow=(x={})=>`<tr><td><input list="phl" name="pt" value="${esc(x.t||"")}" placeholder="Phase"></td><td><input type="date" name="ps" value="${esc(x.s||"")}"></td><td><input type="date" name="pe" value="${esc(x.e||"")}"></td><td><input name="pi" value="${esc(x.i||"")}" placeholder="Instructor"></td><td><select name="pst">${["Planned","Confirmed","In progress","Completed","Cancelled"].map(o=>`<option ${x.st===o?"selected":""}>${o}</option>`).join("")}</select></td><td><input name="pn" value="${esc(x.n||"")}" placeholder="Notes / times"></td><td><button type="button" class="sm" data-phdel="1" title="Remove">✕</button></td></tr>`;
+document.addEventListener("click",e=>{if(e.target.closest("[data-phadd]")){const tb=$("#phb");tb.insertAdjacentHTML("beforeend",phRow({st:"Planned"}));return}const d=e.target.closest("[data-phdel]");if(d)d.closest("tr").remove()});
 function upEdit(key){const all=upAll();const r=key?all.find(x=>x.key===key):null;const base=r?(UP&&UP.rows.find(x=>upRK(x)===key))||r:null;
  $("#dlgT").textContent=r?`Update training – ${r.name}`:"Add pilot";
  $("#dlgB").innerHTML=`<form id="upef" class="f">${UPF.map(([f,l,t,o])=>{const v=r?(r[f]??""):(f==="type"?"Initial type rating":f==="fleet"?"AW139":"");
   return t==="sel"?`<label>${l}<select name="${f}">${[...new Set([...(o||[]),String(v)])].map(x=>`<option ${String(v)===x?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`
   :t==="area"?`<label style="grid-column:1/-1">${l}<textarea name="${f}" rows="2">${esc(v)}</textarea></label>`
   :`<label>${l}<input name="${f}" type="${t==="num"?"number":t}" ${t==="num"?'step="0.1"':""} value="${esc(v===0&&t==="num"?"":v)}"></label>`}).join("")}
+  <div style="grid-column:1/-1"><h4 style="margin:6px 0">Scheduled training (phases / sessions)</h4><datalist id="phl">${PHT.map(t=>`<option value="${t}">`).join("")}</datalist>
+   <div class="tbl"><table class="simple phed"><thead><tr><th>Phase</th><th>Start</th><th>End</th><th>Instructor</th><th>Status</th><th>Notes</th><th></th></tr></thead><tbody id="phb">${((r&&r.ph)||[]).map(phRow).join("")}</tbody></table></div>
+   <button type="button" class="sm" data-phadd="1" style="margin-top:6px">+ Add phase</button></div>
   <p class="note" style="grid-column:1/-1">Saved in the app. If you later change the same field in the Excel, the Excel value takes over again.</p>
   <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="primary" value="save">Save</button>${r&&r.edited&&!r.added?'<button value="reset">Reset to Excel values</button>':""}${r&&r.added?'<button class="danger" value="del">Remove pilot</button>':""}</div></form>`;
  $("#dlg").showModal();$("#upef").onsubmit=e=>{e.preventDefault();const act=e.submitter&&e.submitter.value;const fd=new FormData(e.target);
-  if(act==="reset"){delete UPE[key];upeSave();$("#dlg").close();toast("Back to the Excel values");render();return}
+  if(act==="reset"){const keepPh=UPE[key]&&UPE[key].ph;delete UPE[key];if(keepPh&&keepPh.length)UPE[key]={f:{},ph:keepPh};upeSave();$("#dlg").close();toast("Back to the Excel values");render();return}
   if(act==="del"){delete UPE[key];upeSave();$("#dlg").close();toast("Pilot removed");render();return}
   const vals={};for(const[f,,t]of UPF){let v=String(fd.get(f)??"").trim();vals[f]=t==="num"?(v===""?0:+v):v}
   if(!vals.name){toast("Crew name is required");return}
-  if(!r||r.added){const k=r?key:"app|"+Date.now();UPE[k]={added:true,row:{...vals,key:k,file:"app",sheet:"Added in app"}}}
-  else{const e0=UPE[key]||{f:{}};e0.f=e0.f||{};for(const[f]of UPF){const nv=vals[f],bv=base[f]??"";if(String(nv)!==String(bv))e0.f[f]={v:nv,base:bv};else delete e0.f[f]}UPE[key]=e0;if(!Object.keys(e0.f).length)delete UPE[key]}
+  const ph=[...document.querySelectorAll("#phb tr")].map(tr=>{const q=n=>tr.querySelector(`[name=${n}]`).value.trim();return{t:q("pt"),s:q("ps"),e:q("pe")||q("ps"),i:q("pi"),st:q("pst"),n:q("pn")}}).filter(x=>x.t&&x.s).sort((a,b)=>a.s<b.s?-1:1);
+  if(!r||r.added){const k=r?key:"app|"+Date.now();UPE[k]={added:true,row:{...vals,key:k,file:"app",sheet:"Added in app"},ph}}
+  else{const e0=UPE[key]||{f:{}};e0.f=e0.f||{};for(const[f]of UPF){const nv=vals[f],bv=base[f]??"";if(String(nv)!==String(bv))e0.f[f]={v:nv,base:bv};else delete e0.f[f]}e0.ph=ph;UPE[key]=e0;if(!Object.keys(e0.f).length&&!ph.length)delete UPE[key]}
   upeSave();$("#dlg").close();toast("Training details saved");render()}}
 async function upExport(){await loadXLSX();const L=upItems();const H=["Crew Name","Staff ID","Fleet","Role","Programme","GS Start","GS End","GS Status","Sim Start","Sim End","Sim Status","LPC Date","LPC Status","Base Training","Line Start","Line Status","Done","Req.","Expected Completion","IOE Date","GACA Obs Date","GACA Obs Status","Stage","Remarks","Edited in app"];
  const rows=L.map(r=>[r.name,r.sid,r.fleet,r.role,r.type,r.gsS,r.gsE,r.gsSt,r.simS,r.simE,r.simSt,r.lpc,r.lpcSt,r.baseSt,r.lineS,r.lineSt,r.done||"",r.req||"",r.exp,r.ioe,r.gacaD,r.gacaSt,upStN(r.stage),r.rem,r.edited?"Yes":""]);
@@ -1238,7 +1248,7 @@ document.addEventListener("click",e=>{const v=e.target.closest("[data-upv]");if(
 const upDays=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const upAdd=(d,n)=>{const x=pd(d);x.setDate(x.getDate()+n);return`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`};
 function upEvents(L){const ev=[];const add=(d,k,c,t,r)=>{if(d)ev.push({d,k,c,t,r})};
- for(const r of L){add(r.gsS,"GS","#7c3aed","Ground school starts",r);add(r.gsE,"GS","#7c3aed","Ground school ends",r);add(r.simS,"SIM","#2563eb","Simulator starts",r);add(r.simE,"SIM","#2563eb","Simulator ends",r);
+ for(const r of L){for(const x of r.ph||[])if(x.st!=="Cancelled")add(x.s,x.t.split(/[ (]/)[0].toUpperCase().slice(0,5),phCol(x.t),`${x.t}${x.e&&x.e!==x.s?` until ${short(x.e)}`:""}${x.i?" · "+x.i:""}${x.n?" · "+x.n:""}`,r);if(!(r.ph||[]).length)add(r.gsS,"GS","#7c3aed","Ground school starts",r);add(r.gsE,"GS","#7c3aed","Ground school ends",r);add(r.simS,"SIM","#2563eb","Simulator starts",r);add(r.simE,"SIM","#2563eb","Simulator ends",r);
   add(r.lpc,"CHK","#be185d",`Skill test / check${r.lpcSt?" · "+r.lpcSt:""}`,r);add(r.lineS,"LINE","#ea580c","Line training starts",r);add(r.ioe,"IOE","#0891b2","IOE",r);add(r.gacaD,"GACA","#0891b2",`GACA observation${r.gacaSt?" · "+r.gacaSt:""}`,r);if(r.stage!=="DONE")add(r.exp,"TGT",r.overdue?"#dc2626":"#16a34a","Target completion",r)}
  return ev.sort((a,b)=>a.d<b.d?-1:1)}
 function upQueue(L){const tr=L.filter(r=>r.prog==="TR");const q=tr.filter(r=>r.stage==="WSIM"||r.stage==="GS"||r.stage==="NS").sort((a,b)=>((a.stage==="WSIM"?0:a.stage==="GS"?1:2)-(b.stage==="WSIM"?0:b.stage==="GS"?1:2))||((a.gsE||"9")<(b.gsE||"9")?-1:(a.gsE||"9")>(b.gsE||"9")?1:0));
@@ -1271,14 +1281,14 @@ function upGantt(L){const s0=pd(today);s0.setDate(1);s0.setMonth(s0.getMonth()-1
  const tx=X(today);const ord=["IOE","LINE","LINEP","SIM","WSIM","GS","NS","HOLD","DONE"];
  const grp=[["TR","Initial TR"],["UPG","Upgrades"]].map(([k,n])=>[n,L.filter(r=>r.prog===k).sort((a,b)=>ord.indexOf(a.stage)-ord.indexOf(b.stage)||((a.simS||a.gsS||"9")<(b.simS||b.gsS||"9")?-1:1))]).filter(g=>g[1].length);
  const row=r=>{const lineEnd=r.stage==="DONE"||r.stage==="IOE"?(r.ioe||r.gacaD||r.exp||r.lineS):(r.exp&&r.exp>today?r.exp:today);const lineStart=r.lineS||(r.stage==="LINE"||r.stage==="IOE"||r.stage==="DONE"?r.simE&&upAdd(r.simE,1):"");
-  return`<div class="grow"><div class="gname" data-upedit="${esc(r.key)}">${avatar(r.name)}<span><b>${esc(r.name)}</b><small><span class="upst" style="--c:${upStC(r.stage)}">${upStN(r.stage)}</span></small></span></div><div class="gtrack">${months.map(m=>`<span style="width:${m.w}%"></span>`).join("")}
-   ${bar(r.gsS,r.gsE,"#7c3aed",`${r.name}: Ground school ${upDR(r.gsS,r.gsE)} · ${r.gsSt||""}`)}${bar(r.simS,r.simE,"#2563eb",`${r.name}: Simulator ${upDR(r.simS,r.simE)} · ${r.simSt||""}`,/plan/i.test(r.simSt)?"pl":"")}
+  return`<div class="grow"><div class="gname" data-upedit="${esc(r.key)}">${avatar(r.name)}<span><b>${esc(r.name)}</b><small><span class="upst" style="--c:${upStC(r.stage)}">${upStN(r.stage)}</span></small></span></div><div class="gtrack" data-upedit="${esc(r.key)}" title="Click to amend dates">${months.map(m=>`<span style="width:${m.w}%"></span>`).join("")}
+   ${(r.ph||[]).length?(r.ph.some(x=>/ground/i.test(x.t)&&!/mcc/i.test(x.t))?"":bar(r.gsS,r.gsE,"#7c3aed",`${r.name}: Ground school ${upDR(r.gsS,r.gsE)} · ${r.gsSt||""}`))+r.ph.filter(x=>x.st!=="Cancelled").map(x=>bar(x.s,x.e,phCol(x.t),`${r.name}: ${x.t} ${upDR(x.s,x.e)} · ${x.st}${x.i?" · "+x.i:""}${x.n?" · "+x.n:""}`,x.st==="Planned"?"pl":"")).join(""):`${bar(r.gsS,r.gsE,"#7c3aed",`${r.name}: Ground school ${upDR(r.gsS,r.gsE)} · ${r.gsSt||""}`)}${bar(r.simS,r.simE,"#2563eb",`${r.name}: Simulator ${upDR(r.simS,r.simE)} · ${r.simSt||""}`,/plan/i.test(r.simSt)?"pl":"")}`}
    ${lineStart?bar(lineStart,lineEnd,"#ea580c",`${r.name}: Line training${r.pct!=null?` ${clH(r.done)}/${clH(r.req)}`:""} · ${r.lineSt||""}`,r.stage==="LINE"?"":"lt"):""}
    ${mk(r.lpc,"#be185d",`${r.name}: Skill test / check ${short(r.lpc)} ${r.lpcSt||""}`,"◆")}${mk(r.ioe,"#0891b2",`${r.name}: IOE ${short(r.ioe)}`,"●")}${mk(r.gacaD,"#0891b2",`${r.name}: GACA obs ${short(r.gacaD)} ${r.gacaSt||""}`,"★")}${r.stage!=="DONE"?mk(r.exp,r.overdue?"#dc2626":"#16a34a",`${r.name}: target ${short(r.exp)}`,"⚑"):""}
    <i class="gtoday" style="left:${tx}%"></i></div></div>`};
  return`<section class="sec gsec"><div class="ch"><div><h3>Training schedule</h3><p class="note">Ground school, simulator and line training per pilot · click a name to update</p></div>
   <div class="grp2">${[[3,"3 months"],[6,"6 months"],[12,"12 months"]].map(([v,l])=>`<button data-upw="${v}" aria-pressed="${upWin===v}">${l}</button>`).join("")}</div></div>
-  <div class="uleg" style="margin:0 0 10px"><span><i style="background:#7c3aed"></i>Ground school</span><span><i style="background:#2563eb"></i>Simulator</span><span><i style="background:repeating-linear-gradient(45deg,#2563eb 0 4px,#93c5fd 4px 8px)"></i>Sim planned</span><span><i style="background:#ea580c"></i>Line training</span><span>◆ Check</span><span>● IOE</span><span>★ GACA obs</span><span>⚑ Target</span><span><i style="background:#dc2626;width:2px"></i>Today</span></div>
+  <div class="uleg" style="margin:0 0 10px"><span><i style="background:#7c3aed"></i>Ground school</span><span><i style="background:#2563eb"></i>Simulator</span><span><i style="background:repeating-linear-gradient(45deg,#2563eb 0 4px,#93c5fd 4px 8px)"></i>Sim planned</span><span><i style="background:#0d9488"></i>MCC</span><span><i style="background:#be185d"></i>Check</span><span><i style="background:#ea580c"></i>Line training</span><span>◆ Check</span><span>● IOE</span><span>★ GACA obs</span><span>⚑ Target</span><span><i style="background:#dc2626;width:2px"></i>Today</span></div>
   <div class="gt"><div class="ghead"><div class="gname"></div><div class="gmonths">${months.map(m=>`<span class="${m.cur?"cur":""}" style="width:${m.w}%">${m.l}</span>`).join("")}</div></div>
   ${grp.map(([n,a])=>`<div class="ggrp">${n} · ${a.length}</div>${a.map(row).join("")}`).join("")}</div></section>`}
 
@@ -1308,7 +1318,7 @@ function upgrades(){
   <td>${r.pct!=null?`<span class="upbar"><em style="width:${r.pct*100}%"></em></span><small>${clH(r.done)}/${clH(r.req)} · ${esc(r.lineSt)}</small>`:r.lineSt?esc(r.lineSt):'<span class="mute">—</span>'}</td>
   <td>${r.ioe?`IOE ${short(r.ioe)}<br>`:""}${r.gacaD?`GACA ${short(r.gacaD)}`:""}${r.gacaSt?`<small>${esc(r.gacaSt)}</small>`:r.ioe||r.gacaD?"":'<span class="mute">—</span>'}</td>
   <td class="${r.overdue?"red":""}">${r.exp&&r.stage!=="DONE"?short(r.exp)+(r.overdue?"<small class='red'>overdue</small>":""):"—"}</td>
-  <td><span class="upst" style="--c:${upStC(r.stage)}">${upStN(r.stage)}</span>${r.edited?`<small>${r.added?"added in app":"updated in app"}</small>`:""}</td><td><button class="sm" data-upedit="${esc(k)}">Update</button></td></tr>${o&&r.rem?`<tr class="clsub"><td colspan="9"><b>Remarks:</b> ${esc(r.rem)}</td></tr>`:""}`}).join("")}
+  <td><span class="upst" style="--c:${upStC(r.stage)}">${upStN(r.stage)}</span>${r.edited?`<small>${r.added?"added in app":"updated in app"}</small>`:""}</td><td><button class="sm" data-upedit="${esc(k)}">Update</button></td></tr>${o&&(r.rem||(r.ph||[]).length)?`<tr class="clsub"><td colspan="9">${(r.ph||[]).length?`<table class="simple"><thead><tr><th>Phase</th><th>Dates</th><th>Instructor</th><th>Status</th><th>Notes</th></tr></thead><tbody>${r.ph.map(x=>`<tr><td><i class="cldot" style="background:${phCol(x.t)}"></i>${esc(x.t)}</td><td>${upDR(x.s,x.e)}</td><td>${esc(x.i)}</td><td>${esc(x.st)}</td><td>${esc(x.n)}</td></tr>`).join("")}</tbody></table>`:""}${r.rem?`<p style="margin:6px 0 0"><b>Remarks:</b> ${esc(r.rem)}</p>`:""}</td></tr>`:""}`}).join("")}
  </tbody></table></div>`}
 function upReport(){const L=upItems();const by=UPST.map(([k,n])=>[n,L.filter(r=>r.stage===k)]).filter(x=>x[1].length);
  const body=`<div class="pg">${clHd()}<h1>Upgrade & Initial TR – Status Report</h1>
