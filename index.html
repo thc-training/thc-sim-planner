@@ -1202,6 +1202,7 @@ function upLegacy(){if(!UP)return Object.values(UPE).filter(e=>e.added).map(e=>(
  const out=[];for(const r0 of UP.rows){const k=upRK(r0);const e=UPE[k];if(e&&e.deleted)continue;const r={...r0,key:k};if(e&&e.f){let any=false;for(const[f,o]of Object.entries(e.f)){if(String(r0[f]??"")===String(o.base??"")){r[f]=o.v;any=true}}if(any)r.overall=""}r.ph=(e&&e.ph)||[];out.push(r)}
  for(const e of Object.values(UPE))if(e.added)out.push({...e.row,ph:e.ph||[]});return out}
 if(!UPA){const old0=upLegacy();const seen=new Map();for(const r of old0){const k=clN(r.name);const p=seen.get(k);if(!p||((r.ph||[]).length>(p.ph||[]).length))seen.set(k,r)}const old=[...seen.values()];UPA={rows:old.map((r,i)=>{const x={...r};if(x.overall&&!x.ph.length){x.stageX=upStage(x)}delete x.overall;x.key="u"+Date.now().toString(36)+i;delete x.file;delete x.sheet;return x}),note:UP&&UP.note||""};if(old.length)upaSave()}
+{const score=r=>(r.ph||[]).length*10+Object.values(r).filter(v=>v!==""&&v!=null&&v!==0).length;const m=new Map();for(const r of UPA.rows){const k=clN(r.name);const p=m.get(k);if(!p||score(r)>score(p))m.set(k,r)}if(m.size<UPA.rows.length){UPA.rows=UPA.rows.filter(r=>m.get(clN(r.name))===r);upaSave()}}
 const UPKEEP=["name","sid","fleet","role","type","gsS","gsE","gsSt","simS","simE","simSt","lpc","lpcSt","baseSt","lineS","lineSt","done","req","exp","ioe","gacaD","gacaSt","rem"];
 function upAll(){return UPA.rows.map(r0=>{const r={...r0,overall:r0.stageX?upStN(r0.stageX):""};upFinish(r);return upPh(r,r0.ph)})}
 const PHT=["Ground school","MCC ground","MCC sim","OTD (FTD)","VFR-TR","IFR-TR","Skill test / GACA check","Base training","Line training","IOE","GACA observation","Other"];
@@ -1223,6 +1224,7 @@ function upEdit(key){const r=key?UPA.rows.find(x=>x.key===key):null;
   const vals={};for(const[f,,t]of UPF){let v=String(fd.get(f)??"").trim();vals[f]=t==="num"?(v===""?0:+v):v}
   if(!vals.name){toast("Crew name is required");return}
   const ph=[...document.querySelectorAll("#phb tr")].map(tr=>{const q=n=>tr.querySelector(`[name=${n}]`).value.trim();return{t:q("pt"),s:q("ps"),e:q("pe")||q("ps"),i:q("pi"),st:q("pst"),n:q("pn")}}).filter(x=>x.t&&x.s).sort((a,b)=>a.s<b.s?-1:1);
+  if(UPA.rows.some(x=>x!==r&&clN(x.name)===clN(vals.name))){toast(`${esc(vals.name)} is already in the list`);return}
   if(r){Object.assign(r,vals,{ph});delete r.stageX}else UPA.rows.push({...vals,ph,key:"u"+Date.now().toString(36)});
   upaSave();$("#dlg").close();toast("Training details saved");render()}}
 async function upExport(){await loadXLSX();const L=upItems();const H=["Crew Name","Staff ID","Fleet","Role","Programme","GS Start","GS End","GS Status","Sim Start","Sim End","Sim Status","LPC Date","LPC Status","Base Training","Line Start","Line Status","Done","Req.","Expected Completion","IOE Date","GACA Obs Date","GACA Obs Status","Stage","Remarks" ];
