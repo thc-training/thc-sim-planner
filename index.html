@@ -621,6 +621,34 @@ html[data-theme=dark] .ychip.ok{background:#0f2a1c;color:#86efac}html[data-theme
 .upst{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);white-space:nowrap}
 html[data-theme=dark] .upc.bad{background:#3b1219}html[data-theme=dark] .upnote{background:#2a1d06;border-color:#7c2d12;color:#fcd9a0}
 </style>
+<style>
+.upvt{margin:0 0 14px}
+.udg{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start}
+.ufun{margin:6px 0 16px}.ufh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.ufh span{color:var(--mute);font-size:13px}
+.ufb{display:flex;height:30px;border-radius:8px;overflow:hidden;gap:2px;background:var(--line)}.ufb em{display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:13px;min-width:22px}
+.uleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute)}.uleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.uev{display:flex;flex-direction:column;gap:2px;max-height:390px;overflow:auto}
+.uevr{display:grid;grid-template-columns:44px 48px 1fr auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)}
+.uevd{text-align:center;line-height:1.05}.uevd b{font-size:18px;display:block}.uevd small{font-size:10.5px;color:var(--mute);font-weight:700}
+.uevk{font-size:10.5px;font-weight:800;text-align:center;padding:3px 0;border-radius:5px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.uevt b{display:block;font-size:13.5px}.uevt small,.uevw{color:var(--mute);font-size:12px}
+.uq{display:flex;flex-direction:column;gap:8px}.uqr{display:grid;grid-template-columns:64px 1fr 96px;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.uqn{font-weight:800;font-size:12px;color:#2563eb}.uqp{display:flex;flex-direction:column;gap:4px}.uqp>span{display:flex;align-items:center;gap:8px}.uqp b{font-size:13px}.uqp small{color:var(--mute);font-size:11.5px;margin-left:auto}
+.uqd{text-align:right}.uqd small{display:block;color:var(--mute);font-size:11.5px}
+.uatt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-left:4px solid var(--c);background:var(--panel2);border-radius:8px;margin-bottom:6px;cursor:pointer}.uatt>.uatx{flex:1}.uatt b{display:block;font-size:13.5px}.uatt small{color:var(--mute);font-size:12px}
+.gsec{padding-bottom:6px}.gt{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ghead,.grow{display:grid;grid-template-columns:250px 1fr}.ghead{background:var(--panel2);border-bottom:1px solid var(--line)}
+.gmonths{display:flex}.gmonths span{font-size:12px;font-weight:700;color:var(--mute);padding:8px 6px;border-left:1px solid var(--line)}.gmonths span.cur{color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.ggrp{padding:6px 12px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);background:var(--panel2);border-bottom:1px solid var(--line)}
+.grow{border-bottom:1px solid var(--line);min-height:46px}.grow:hover{background:color-mix(in srgb,var(--acc) 4%,transparent)}
+.gname{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;min-width:0;border-right:1px solid var(--line)}.gname>span{min-width:0}.gname b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gname .upst{font-size:10.5px;padding:1px 6px}
+.gtrack{position:relative;display:flex}.gtrack>span{border-left:1px dashed var(--line);height:100%}
+.gb{position:absolute;top:50%;transform:translateY(-50%);height:16px;border-radius:5px;background:var(--c);box-shadow:0 1px 2px #0002}
+.gb.pl{background:repeating-linear-gradient(45deg,var(--c) 0 5px,color-mix(in srgb,var(--c) 45%,#fff) 5px 10px)}.gb.lt{opacity:.45}
+.gm{position:absolute;top:50%;transform:translate(-50%,-50%);font-style:normal;color:var(--c);font-size:15px;line-height:1;text-shadow:0 0 2px #fff;z-index:2}
+.gtoday{position:absolute;top:0;bottom:0;width:2px;background:#dc2626;opacity:.75;z-index:1}
+@media(max-width:1100px){.udg{grid-template-columns:1fr}.ghead,.grow{grid-template-columns:170px 1fr}}
+</style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
@@ -1205,7 +1233,55 @@ function upKeyInfo(r){switch(r.stage){
  case"LINEP":return`Sim done ${r.simE?short(r.simE):""} · line training not started`;
  case"LINE":case"IOE":return r.pct!=null?`<span class="upbar"><em style="width:${r.pct*100}%"></em></span> ${clH(r.done)}/${clH(r.req)} sectors/hrs${r.stage==="IOE"&&r.gacaSt?` · GACA ${esc(r.gacaSt)}`:""}`:(r.gacaSt?`GACA ${esc(r.gacaSt)}`:"Line training");
  case"DONE":return`Completed${r.gacaSt?` · GACA ${esc(r.gacaSt)}`:""}`;
- default:return r.simS?`Sim ${upDR(r.simS,r.simE)}`:"Not scheduled yet"}}
+ default:return r.simS?`Sim ${upDR(r.simS,r.simE)}`:"Not scheduled yet"}}let upView=(()=>{try{return localStorage.getItem("upView")||"dash"}catch(e){return"dash"}})();let upWin=3;
+document.addEventListener("click",e=>{const v=e.target.closest("[data-upv]");if(v){upView=v.dataset.upv;try{localStorage.setItem("upView",upView)}catch(err){}render();return}const w=e.target.closest("[data-upw]");if(w){upWin=+w.dataset.upw;render()}});
+const upDays=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const upAdd=(d,n)=>{const x=pd(d);x.setDate(x.getDate()+n);return`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`};
+function upEvents(L){const ev=[];const add=(d,k,c,t,r)=>{if(d)ev.push({d,k,c,t,r})};
+ for(const r of L){add(r.gsS,"GS","#7c3aed","Ground school starts",r);add(r.gsE,"GS","#7c3aed","Ground school ends",r);add(r.simS,"SIM","#2563eb","Simulator starts",r);add(r.simE,"SIM","#2563eb","Simulator ends",r);
+  add(r.lpc,"CHK","#be185d",`Skill test / check${r.lpcSt?" · "+r.lpcSt:""}`,r);add(r.lineS,"LINE","#ea580c","Line training starts",r);add(r.ioe,"IOE","#0891b2","IOE",r);add(r.gacaD,"GACA","#0891b2",`GACA observation${r.gacaSt?" · "+r.gacaSt:""}`,r);if(r.stage!=="DONE")add(r.exp,"TGT",r.overdue?"#dc2626":"#16a34a","Target completion",r)}
+ return ev.sort((a,b)=>a.d<b.d?-1:1)}
+function upQueue(L){const tr=L.filter(r=>r.prog==="TR");const q=tr.filter(r=>r.stage==="WSIM"||r.stage==="GS"||r.stage==="NS").sort((a,b)=>((a.stage==="WSIM"?0:a.stage==="GS"?1:2)-(b.stage==="WSIM"?0:b.stage==="GS"?1:2))||((a.gsE||"9")<(b.gsE||"9")?-1:(a.gsE||"9")>(b.gsE||"9")?1:0));
+ const sims=tr.filter(r=>r.simS&&r.simE);const durs=sims.map(r=>upDays(r.simS,r.simE)).sort((a,b)=>a-b);const dur=durs.length?Math.min(durs[0],21):13;
+ let next=sims.length?upAdd(sims.map(r=>r.simE).sort().pop(),1):upAdd(today,7);const pairs=[];const done=new Set(sims.map(r=>r.name));let pn=Math.ceil(sims.length/2);
+ for(let i=0;i<q.length;i+=2){pn++;const a=q[i],b=q[i+1];const gsReady=[a,b].filter(Boolean).map(r=>r.gsE||today).sort().pop();if(gsReady>=next)next=upAdd(gsReady,1);pairs.push({n:pn,a,b,s:next,e:upAdd(next,dur)});next=upAdd(next,dur+1)}
+ return{pairs,dur,scheduled:Math.ceil(sims.length/2)}}
+function upDash(L,stages){
+ const prog=[["UPG","Upgrades"],["TR","Initial TR"]].map(([k,n])=>{const a=L.filter(r=>r.prog===k);return{k,n,a,done:a.filter(r=>r.stage==="DONE").length}}).filter(x=>x.a.length);
+ const ev=upEvents(L).filter(e=>e.d>=today&&e.d<=upAdd(today,30));const od=L.filter(r=>r.overdue);const Q=upQueue(L);
+ const funnel=p=>`<div class="ufun"><div class="ufh"><b>${p.n}</b><span>${p.done}/${p.a.length} completed · ${Math.round(p.done/p.a.length*100)}%</span></div><div class="ufb">${stages.map(([k,n,c])=>{const v=p.a.filter(r=>r.stage===k).length;return v?`<em style="flex:${v};background:${c}" ${tipAttr(`${n}: ${v}`)}>${v}</em>`:""}).join("")}</div></div>`;
+ return`<div class="upk">${[["ALL","Total crew",L.length,"#0f6b4a"],...stages.map(([k,n,c])=>[k,n,L.filter(r=>r.stage===k).length,c]),["OD","Overdue",od.length,"#dc2626"]].map(([k,n,v,c])=>`<div class="upkc" style="--c:${c}"><b>${v}</b><i>${n}</i></div>`).join("")}</div>
+ <div class="udg">
+  <section class="sec"><div class="ch"><div><h3>Progress by programme</h3><p class="note">Where each pilot is in the pipeline</p></div></div>${prog.map(funnel).join("")}
+   <div class="uleg">${stages.map(([k,n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")}</div></section>
+  <section class="sec"><div class="ch"><div><h3>Next 30 days</h3><p class="note">Starts, checks and targets</p></div><button class="sm" data-upv="gantt">Schedule</button></div>
+   <div class="uev">${ev.map(e=>`<div class="uevr"><span class="uevd"><b>${pd(e.d).getDate()}</b><small>${MON[pd(e.d).getMonth()]}</small></span><span class="uevk" style="--c:${e.c}">${e.k}</span><span class="uevt"><b>${esc(e.r.name)}</b><small>${esc(e.t)} · ${e.r.prog==="TR"?"Initial TR":esc(e.r.type)}</small></span><span class="uevw">${wd(e.d)}</span></div>`).join("")||'<p class="note">Nothing in the next 30 days.</p>'}</div></section>
+ </div>
+ <div class="udg" style="margin-top:16px">
+  ${Q.pairs.length?`<section class="sec"><div class="ch"><div><h3>Initial TR sim queue</h3><p class="note">${Q.scheduled} pair${Q.scheduled===1?"":"s"} scheduled · next pairs back-to-back · indicative dates (~${Q.dur} days per pair)</p></div></div>
+   <div class="uq">${Q.pairs.map(p=>`<div class="uqr"><span class="uqn">Pair ${p.n}</span><span class="uqp">${[p.a,p.b].filter(Boolean).map(r=>`<span>${avatar(r.name)}<b>${esc(r.name)}</b><small>${r.stage==="WSIM"?`GS done ${r.gsE?short(r.gsE):""}`:r.stage==="GS"?`GS ends ${r.gsE?short(r.gsE):"—"}`:"GS not done"}</small></span>`).join("")}${p.b?"":'<span class="mute">— needs a partner</span>'}</span><span class="uqd"><b>≈ ${short(p.s)}</b><small>to ${short(p.e)}</small></span></div>`).join("")}</div></section>`:""}
+  <section class="sec"><div class="ch"><div><h3>Needs attention</h3><p class="note">Overdue targets and stalled line training</p></div></div>
+   ${[...od.map(r=>({r,t:`Target ${short(r.exp)} passed · ${upStN(r.stage)}`,c:"#dc2626"})),...L.filter(r=>!r.overdue&&r.stage==="LINEP").map(r=>({r,t:`Sim done ${r.simE?short(r.simE):""} – line training not started`,c:"#d97706"})),...L.filter(r=>!r.overdue&&r.stage==="IOE").map(r=>({r,t:`Awaiting IOE / GACA${r.gacaSt?" · "+r.gacaSt:""}`,c:"#0891b2"}))].map(x=>`<div class="uatt" style="--c:${x.c}" data-upedit="${esc(x.r.key)}">${avatar(x.r.name)}<span class="uatx"><b>${esc(x.r.name)}</b><small>${esc(x.t)}</small></span><button class="sm">Update</button></div>`).join("")||'<p class="note">✔ Nothing needs attention.</p>'}</section>
+ </div>`}
+function upGantt(L){const s0=pd(today);s0.setDate(1);s0.setMonth(s0.getMonth()-1);const start=`${s0.getFullYear()}-${String(s0.getMonth()+1).padStart(2,"0")}-01`;const e0=new Date(s0);e0.setMonth(e0.getMonth()+upWin+1);e0.setDate(0);const end=`${e0.getFullYear()}-${String(e0.getMonth()+1).padStart(2,"0")}-${String(e0.getDate()).padStart(2,"0")}`;
+ const span=upDays(start,end)+1;const X=d=>Math.max(0,Math.min(100,upDays(start,d)/span*100));
+ const months=[];{const m=new Date(s0);while(m<=e0){const a=`${m.getFullYear()}-${String(m.getMonth()+1).padStart(2,"0")}-01`;const n=new Date(m);n.setMonth(n.getMonth()+1);n.setDate(0);const b=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;months.push({l:MON[m.getMonth()]+" "+String(m.getFullYear()).slice(2),w:(upDays(a,b)+1)/span*100,cur:a.slice(0,7)===today.slice(0,7)});m.setMonth(m.getMonth()+1)}}
+ const bar=(a,b,c,t,cls="")=>{if(!a)return"";b=b||a;if(b<start||a>end)return"";const l=X(a<start?start:a),w=Math.max(.6,X(b>end?end:b)-l+100/span);return`<i class="gb ${cls}" style="left:${l}%;width:${w}%;--c:${c}" ${tipAttr(t)}></i>`};
+ const mk=(d,c,t,sym)=>!d||d<start||d>end?"":`<i class="gm" style="left:${X(d)}%;--c:${c}" ${tipAttr(t)}>${sym}</i>`;
+ const tx=X(today);const ord=["IOE","LINE","LINEP","SIM","WSIM","GS","NS","HOLD","DONE"];
+ const grp=[["TR","Initial TR"],["UPG","Upgrades"]].map(([k,n])=>[n,L.filter(r=>r.prog===k).sort((a,b)=>ord.indexOf(a.stage)-ord.indexOf(b.stage)||((a.simS||a.gsS||"9")<(b.simS||b.gsS||"9")?-1:1))]).filter(g=>g[1].length);
+ const row=r=>{const lineEnd=r.stage==="DONE"||r.stage==="IOE"?(r.ioe||r.gacaD||r.exp||r.lineS):(r.exp&&r.exp>today?r.exp:today);const lineStart=r.lineS||(r.stage==="LINE"||r.stage==="IOE"||r.stage==="DONE"?r.simE&&upAdd(r.simE,1):"");
+  return`<div class="grow"><div class="gname" data-upedit="${esc(r.key)}">${avatar(r.name)}<span><b>${esc(r.name)}</b><small><span class="upst" style="--c:${upStC(r.stage)}">${upStN(r.stage)}</span></small></span></div><div class="gtrack">${months.map(m=>`<span style="width:${m.w}%"></span>`).join("")}
+   ${bar(r.gsS,r.gsE,"#7c3aed",`${r.name}: Ground school ${upDR(r.gsS,r.gsE)} · ${r.gsSt||""}`)}${bar(r.simS,r.simE,"#2563eb",`${r.name}: Simulator ${upDR(r.simS,r.simE)} · ${r.simSt||""}`,/plan/i.test(r.simSt)?"pl":"")}
+   ${lineStart?bar(lineStart,lineEnd,"#ea580c",`${r.name}: Line training${r.pct!=null?` ${clH(r.done)}/${clH(r.req)}`:""} · ${r.lineSt||""}`,r.stage==="LINE"?"":"lt"):""}
+   ${mk(r.lpc,"#be185d",`${r.name}: Skill test / check ${short(r.lpc)} ${r.lpcSt||""}`,"◆")}${mk(r.ioe,"#0891b2",`${r.name}: IOE ${short(r.ioe)}`,"●")}${mk(r.gacaD,"#0891b2",`${r.name}: GACA obs ${short(r.gacaD)} ${r.gacaSt||""}`,"★")}${r.stage!=="DONE"?mk(r.exp,r.overdue?"#dc2626":"#16a34a",`${r.name}: target ${short(r.exp)}`,"⚑"):""}
+   <i class="gtoday" style="left:${tx}%"></i></div></div>`};
+ return`<section class="sec gsec"><div class="ch"><div><h3>Training schedule</h3><p class="note">Ground school, simulator and line training per pilot · click a name to update</p></div>
+  <div class="grp2">${[[3,"3 months"],[6,"6 months"],[12,"12 months"]].map(([v,l])=>`<button data-upw="${v}" aria-pressed="${upWin===v}">${l}</button>`).join("")}</div></div>
+  <div class="uleg" style="margin:0 0 10px"><span><i style="background:#7c3aed"></i>Ground school</span><span><i style="background:#2563eb"></i>Simulator</span><span><i style="background:repeating-linear-gradient(45deg,#2563eb 0 4px,#93c5fd 4px 8px)"></i>Sim planned</span><span><i style="background:#ea580c"></i>Line training</span><span>◆ Check</span><span>● IOE</span><span>★ GACA obs</span><span>⚑ Target</span><span><i style="background:#dc2626;width:2px"></i>Today</span></div>
+  <div class="gt"><div class="ghead"><div class="gname"></div><div class="gmonths">${months.map(m=>`<span class="${m.cur?"cur":""}" style="width:${m.w}%">${m.l}</span>`).join("")}</div></div>
+  ${grp.map(([n,a])=>`<div class="ggrp">${n} · ${a.length}</div>${a.map(row).join("")}`).join("")}</div></section>`}
+
 function upgrades(){
  const top=`<div class="bar"><div class="chips">${[["ALL","All"],["UPG","Upgrades"],["TR","Initial TR"]].map(([k,l])=>`<button data-upp="${k}" aria-pressed="${upF.prog===k}">${l} <span class="cnt">${upAll().filter(r=>k==="ALL"||r.prog===k).length}</span></button>`).join("")}</div>
   ${UP||Object.keys(UPE).length?`<select id="upfl" aria-label="Fleet"><option value="ALL">All fleets</option>${[...new Set(upAll().map(r=>r.fleet).filter(Boolean))].sort().map(f=>`<option ${upF.fleet===f?"selected":""}>${esc(f)}</option>`).join("")}</select><input id="upq" placeholder="Find crew…" value="${esc(upF.q)}" aria-label="Find crew">`:""}
@@ -1218,7 +1294,11 @@ function upgrades(){
  const L=upItems();const cnt=k=>L.filter(r=>r.stage===k).length;const od=L.filter(r=>r.overdue);
  const stages=UPST.filter(([k])=>k!=="HOLD"||cnt("HOLD")).filter(([k])=>(k!=="GS"&&k!=="WSIM")||L.some(r=>r.prog==="TR")||cnt(k));
  const card=r=>`<div class="upc ${r.overdue?"bad":""}" style="cursor:pointer" data-upo="${esc(r.key)}" title="Click to update"><div class="abm">${avatar(r.name)}<div class="abt"><b>${esc(r.name)}${r.edited?' <span class="upedt">✎</span>':""}</b><small>${upTag(r)} ${esc(r.fleet)}${r.sid?` · ${esc(r.sid)}`:""}</small><small>${upKeyInfo(r)}</small>${r.exp&&r.stage!=="DONE"?`<small class="${r.overdue?"red":""}">${r.overdue?"Overdue – target ":"Target "}${short(r.exp)}${r.overdue?"":` · ${Math.round((pd(r.exp)-pd(today))/864e5)} days left`}</small>`:""}</div></div></div>`;
- $("#view").innerHTML=top+ls+(UP&&UP.note?`<div class="upnote"><b>Remarks</b> ${esc(UP.note)}</div>`:"")+`
+ const head=top+ls+(UP&&UP.note?`<div class="upnote"><b>Remarks</b> ${esc(UP.note)}</div>`:"");
+ const vt=`<div class="upvt grp2">${[["dash","Dashboard"],["gantt","Schedule"],["board","Board & list"]].map(([k,l])=>`<button data-upv="${k}" aria-pressed="${upView===k}">${l}</button>`).join("")}</div>`;
+ if(upView==="dash"){$("#view").innerHTML=head+vt+upDash(L,stages);return}
+ if(upView==="gantt"){$("#view").innerHTML=head+vt+upGantt(L);return}
+ $("#view").innerHTML=head+vt+`
  <div class="upk">${[["ALL","Total crew",L.length,"#0f6b4a"],...stages.map(([k,n,c])=>[k,n,cnt(k),c]),["OD","Overdue",od.length,"#dc2626"]].map(([k,n,v,c])=>`<div class="upkc" style="--c:${c}"><b>${v}</b><i>${n}</i></div>`).join("")}</div>
  <div class="upflow">${stages.map(([k,n,c])=>{const a=L.filter(r=>r.stage===k).sort((x,y)=>(y.overdue-x.overdue)||((x.exp||"9")<(y.exp||"9")?-1:1));return`<section class="upcol" style="--c:${c}"><div class="uph"><span>${n}</span><b>${a.length}</b></div><div class="upl">${a.map(card).join("")||'<div class="abe">—</div>'}</div></section>`}).join("")}</div>
  <div class="tbl scroll" style="margin-top:16px"><table class="simple uptab"><thead><tr><th>Crew</th><th>Programme</th><th>Ground school</th><th>Simulator</th><th>Line training</th><th>IOE / GACA</th><th>Target</th><th>Status</th><th></th></tr></thead><tbody>
