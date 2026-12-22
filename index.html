@@ -1480,21 +1480,22 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-cyc]");if(
 /* ---------- NVIS (AW139, listed pilots only) ---------- */
 const NVL={NVR:"NVIS Recurrent",NVE:"NVIS Emergency (1 h sim)"};
 const ymd=d=>ymNum(ymOf(d));const eom=n=>{const a=ym(0,n);return fd(new Date(a.y,a.m+1,0))};
+const nvLab=b=>{const t=String(b.label||"")+" "+(b.days||[]).map(x=>x.t||"").join(" ");if(!/nvis|\bnvg\b|night vision/i.test(t))return"";return/\bep\b|emerg/i.test(b.label||"")?"NVIS EP":/\bnp\b|normal/i.test(b.label||"")?"NVIS NP":"NVIS REC"};
 function nvisInfo(p){const n=p.nvis;if(!n||!n.req)return null;
  let rec=n.recExp?{exp:n.recExp,done:n.recDone||""}:null;let ep=n.epExp?{exp:n.epExp,base:n.epBase}:null;const NB=n.base||"";const nbi=MON.indexOf(NB);let pending=NB?"":(n.pending||"");
  const since=[n.recDone||"",n.epIssue||""].sort().pop()||"0000";
- const bs=B.filter(b=>b.pilot===p.id&&b.status==="COMPLETED"&&["NVIS REC","NVIS NP","NVIS EP"].includes(b.label)).map(b=>({l:b.label,d:b.doneTo||lastDay(b)})).filter(x=>x.d>since).sort((a,b)=>a.d<b.d?-1:1);
+ const bs=B.filter(b=>b.pilot===p.id&&b.status==="COMPLETED"&&nvLab(b)&&!/^nvis$/i.test(String(b.label).trim())).map(b=>({l:nvLab(b),d:b.doneTo||lastDay(b)})).filter(x=>x.d>since).sort((a,b)=>a.d<b.d?-1:1);
  for(const x of bs){const c=ymd(x.d);
   if(x.l==="NVIS EP"){if(ep)ep=null;else if(!rec)rec={exp:eom(c+13),done:x.d};continue}
   let nb;if(rec){const due=ymd(rec.exp)-1;nb=c<=ymd(rec.exp)?due+12:c+12}else nb=c+12;
   rec={exp:eom(nb+1),done:x.d};pending="";ep=x.l==="NVIS NP"?{exp:eom(c+6),base:MON[(c+5)%12]}:null}
- const up=lab=>B.filter(b=>b.pilot===p.id&&isOpenSt(b)&&lastDay(b)>=today&&lab.includes(b.label)).sort((a,b)=>first(a)<first(b)?-1:1)[0];
+ const up=lab=>B.filter(b=>b.pilot===p.id&&isOpenSt(b)&&lastDay(b)>=today&&lab.includes(nvLab(b))).sort((a,b)=>first(a)<first(b)?-1:1)[0];
  const st=(nd,b)=>{if(b)return{st:"SCHED",b,nd};return{st:nowN>ymNum(nd.grace)?"OVERDUE":ymNum(nd.due)-nowN<=HOR()?"PENDING":"LATER",nd}};
  const out={pending,note:n.note||"",rec,ep};
  if(pending)return out;
  if(ep){const g=ymd(ep.exp);const bi=MON.indexOf(ep.base);const due=bi<0?g-1:g-(((g%12)-bi+12)%12);
   if(today>ep.exp){const nd={due:ym(0,nowN),grace:ym(0,nowN),expired:ep.exp};const s2=st(nd,up(["NVIS REC","NVIS NP"]));if(s2.st!=="SCHED")s2.st="OVERDUE";out.NVR={...s2,expiredEP:true}}
-  else out.NVE=st({due:ym(0,g),grace:ym(0,g),exp:ep.exp},up(["NVIS EP"]))}
+  else out.NVE=st({due:ym(0,g),grace:ym(0,g),exp:ep.exp},up(["NVIS EP","NVIS REC"]))}
  const near=a=>{const y=Math.floor(a/12);let bst=null;for(const yy of[y-1,y,y+1]){const v=yy*12+nbi;if(bst==null||Math.abs(v-a)<Math.abs(bst-a))bst=v}return bst};
  if(nbi>=0){out.base=NB;if(!out.NVR){let due;
    if(rec&&rec.done){const c=ymd(rec.done),D=near(c);const S=c<=D+1?D:c;if(S!==D)out.baseNow=MON[S%12];due=S+12}
