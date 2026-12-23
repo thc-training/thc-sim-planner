@@ -129,7 +129,7 @@ html.noanim .lkbg *{animation:none!important}html.noanim .lkbg .sk,html.noanim .
 .lwsh{position:absolute;pointer-events:none;z-index:1;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(199,214,255,.55),rgba(91,124,255,.35) 35%,rgba(30,58,160,.25) 70%,rgba(10,20,70,.2));border:1px solid rgba(190,210,255,.35);box-shadow:inset -20px -30px 60px rgba(5,10,40,.45),inset 10px 10px 30px rgba(255,255,255,.12),0 0 60px rgba(70,110,255,.25)}
 .lwsh.s1{width:420px;height:420px;right:-170px;top:50%;margin-top:-210px;animation:lwF1 12s ease-in-out infinite}.lwsh.s1::after{content:"";position:absolute;inset:-46px;border-radius:50%;border:1px dashed rgba(165,190,255,.28);animation:hSpin2 60s linear infinite}@keyframes hSpin2{to{transform:rotate(360deg)}}
 .lwsh.s2{width:200px;height:200px;left:calc(380px + 6%);bottom:-110px;animation:lwF2 14s ease-in-out infinite}
-.lwsh.s3{width:56px;height:56px;right:30%;top:15%;opacity:.8;animation:lwF2 10s ease-in-out infinite reverse}
+.lwsh.s3{width:56px;height:56px;right:7%;top:9%;opacity:.8;animation:lwF2 10s ease-in-out infinite reverse}
 @keyframes lwF1{0%,100%{transform:translate(0,0)}50%{transform:translate(-16px,12px)}}
 @keyframes lwF2{0%,100%{transform:translate(0,0)}50%{transform:translate(12px,-14px)}}
 .lwglow{position:absolute;left:40%;top:30%;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(60,130,255,.35),transparent 65%);filter:blur(10px);animation:hzP 6s ease-in-out infinite;pointer-events:none}
@@ -146,7 +146,7 @@ html.noanim .lwsh,html.noanim .lwglow{animation:none!important}
 <div class="lkf" id="lkpw2f" hidden><label for="lkpw2">Confirm password</label><div class="lki"><input id="lkpw2" type="password" autocomplete="new-password" placeholder="Confirm password"></div></div>
 <button class="lkgo" id="lkgo" type="submit">Login</button><div class="lkerr" id="lkerr" aria-live="polite"></div>
 <div class="lkfoot" id="lkfoot">Forgot your password? <a id="lkforgot">Help</a></div></form></div>
-<div class="lwr"><i class="lwglow" aria-hidden="true"></i><h2 id="lkbig">Welcome<br><b>back.</b></h2><p id="lkt"></p></div>
+<div class="lwr"><i class="lwglow" aria-hidden="true"></i><h2 id="lkbig">Welcome<br><b>back.</b></h2><p id="lkt"></p><div id="lknotes" aria-live="polite"></div></div>
 <i class="lwsh s1" aria-hidden="true"></i><i class="lwsh s2" aria-hidden="true"></i><i class="lwsh s3" aria-hidden="true"></i>
 </div></div>
 <div class="shell">
@@ -999,6 +999,17 @@ html.glass #gtoast{background:rgba(7,16,48,.95);-webkit-backdrop-filter:blur(20p
 @keyframes gtIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}@keyframes gtOut{to{opacity:0;transform:translateX(30px)}}
 @media (prefers-reduced-motion:reduce){#bellbtn.ring svg,.gwave,#gtoast,#npanel{animation:none!important}}
 </style>
+<style>
+#lknotes{display:flex;flex-direction:column;gap:10px;margin-top:22px;max-width:420px}
+.lkn{display:flex;gap:12px;align-items:center;padding:11px 14px;border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid rgba(165,190,255,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 14px rgba(147,180,255,.08);opacity:0;transform:translateY(8px);animation:lknIn .5s cubic-bezier(.2,.8,.2,1) forwards}
+.lkn i{width:32px;height:32px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;background:rgba(255,255,255,.08)}
+.lkn.bad i{background:rgba(251,113,133,.18)}.lkn.warn i{background:rgba(251,191,36,.16)}.lkn.ok i{background:rgba(74,222,128,.15)}.lkn.info i{background:rgba(124,155,255,.18)}
+.lkn b{display:block;font:500 13.5px Inter,system-ui;color:#fff}.lkn small{display:block;font-size:12px;color:#a9b4dc;margin-top:1px}
+.lkn .tm{margin-left:auto;font-size:11px;color:#8e9ac4;white-space:nowrap;align-self:flex-start}
+@keyframes lknIn{to{opacity:1;transform:none}}
+@media (max-width:760px){#lknotes{margin-top:14px;gap:8px}.lkn{padding:9px 12px}.lkn:nth-child(n+4){display:none}}
+@media (prefers-reduced-motion:reduce){.lkn{animation:none;opacity:1;transform:none}}
+</style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
@@ -1098,7 +1109,7 @@ function currency(p,fl){const ch=checkChain(p,fl);if(!ch)return{REC:null,PC:null
 const CST={VALID:["C","Valid"],SOON:["P","Due soon"],DUE:["P","Due this month"],GRACE:["P","In grace month"],EXPIRED:["X","Expired"]};
 const curCell=c=>c?`<span class="pill ${CST[c.st][0]}">${CST[c.st][1]}</span><small>due ${ymTxt(c.due)} · grace/expiry ${ymTxt(c.grace)}</small>`:'<span class="note">no completed record</span>';
 const nameOf=b=>b.pilot?(pById(b.pilot)?.name||"Unknown pilot"):(b.pilotName||"");
-function setStatus(t){$("#status").textContent=t}
+function setStatus(t){try{const m_=String(t||"").replace(/<[^>]*>/g,"");if(/imported|updated from/i.test(m_)&&typeof logEvt==="function")logEvt(m_)}catch(e){}$("#status").textContent=t}
 
 /* ---------- data ---------- */
 (async()=>{
@@ -1961,7 +1972,7 @@ function autoComplete(){if(!db)return;for(const b of B){if(booked_(b)&&isOpenSt(
 
 /* ---------- quick book + toast ---------- */
 let toastT=null,undoFn=null;
-function toast(msg,undo){const t=$("#toast");undoFn=undo||null;t.innerHTML=`<span>${msg}</span>${undo?'<button id="undo">Undo</button>':""}`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;undoFn=null},7000)}
+function toast(msg,undo){try{const m=String(msg).replace(/<[^>]*>/g,"");if(/updated|imported|restored|backup saved/i.test(m)&&!/password|auto-lock|name saved/i.test(m))logEvt(m)}catch(e){}const t=$("#toast");undoFn=undo||null;t.innerHTML=`<span>${msg}</span>${undo?'<button id="undo">Undo</button>':""}`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;undoFn=null},7000)}
 document.addEventListener("click",async e=>{if(e.target.id==="undo"&&undoFn){const f=undoFn;undoFn=null;$("#toast").hidden=true;await f()}});
 async function quickBook(pid,k,w,slotId){const p=pById(pid);const open=slotId?B.find(b=>b.id===slotId):FB().find(b=>b.week===w&&b.kind===k&&!booked_(b));
  if(open){const before=JSON.parse(JSON.stringify(open));await saveBooking({...open,pilot:pid,pilotName:"",status:"PLANNED",source:open.source||"app"});toast(`Booked <b>${esc(p.name)}</b> · ${esc(kindName(open))} · week of ${nice(w)}`,()=>saveBooking(before))}
@@ -2510,6 +2521,29 @@ function pilotWidgets(p,bs){
  <div class="pwg">${w}</div></div>`}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-pfgo]");if(!g)return;const el=document.getElementById(g.dataset.pfgo);if(!el)return;if(el.tagName==="DETAILS"){el.open=true;window._pfOpen=profileId}el.scrollIntoView({behavior:"smooth",block:"start"})});
 
+
+function logEvt(m){try{const L=JSON.parse(localStorage.getItem("simEvents")||"[]");L.unshift({t:new Date().toISOString(),m:String(m).slice(0,140)});localStorage.setItem("simEvents",JSON.stringify(L.slice(0,15)))}catch(e){}}
+function agoTxt(iso){const d=(Date.now()-new Date(iso))/60000;if(d<1)return"just now";if(d<60)return Math.round(d)+" min ago";const t=new Date(iso);const sameDay=t.toDateString()===new Date().toDateString();const hm=t.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});if(sameDay)return"today "+hm;const y=new Date();y.setDate(y.getDate()-1);if(t.toDateString()===y.toDateString())return"yesterday "+hm;return t.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}
+function lockNotes(){const box=document.getElementById("lknotes");if(!box)return;if(localStorage.getItem("lkNotesOff")==="1"){box.innerHTML="";return}
+ let N=[];try{N=nBuild()}catch(e){}
+ const c=pre=>N.filter(x=>x.id.startsWith(pre)).length;
+ const exp=c("exp|"),plan=c("plan|"),clash=c("clash|"),wk=c("wk|"),curX=N.filter(x=>x.id.startsWith("cur|")&&x.lv==="bad").length,curW=N.filter(x=>x.id.startsWith("cur|")&&x.lv!=="bad").length,open=N.filter(x=>x.id.startsWith("open|")).reduce((s,x)=>s+(+x.id.split("|")[3]||0),0),bk=N.some(x=>x.id.startsWith("bk|"));
+ const it=[];
+ let ev=[];try{ev=JSON.parse(localStorage.getItem("simEvents")||"[]")}catch(e){}
+ if(ev[0]){const m=ev[0].m,t=/client/i.test(m)?"Client training updated":/currency/i.test(m)?"Crew currency updated":/nvis/i.test(m)?"NVIS updated":/backup/i.test(m)?"Backup updated":/tr |upgrade/i.test(m)?"Initial TR updated":/restored/i.test(m)?"Data restored":"Excel updated";it.push(["info","📥",t,m.length>70?m.slice(0,68)+"…":m,agoTxt(ev[0].t)])}
+ if(exp)it.push(["bad","⛔",`${exp} training${exp>1?"s":""} expired`,"Open the Due list to book them"]);
+ if(curX)it.push(["bad","🪪",`${curX} currency item${curX>1?"s":""} expired`,"Licence / medical / ELPT / HUET / fire fighting"]);
+ if(plan)it.push(["warn","📝",`${plan} booking${plan>1?"s":""} to confirm`,"Still only planned – starting within 14 days"]);
+ if(clash)it.push(["warn","🔁",`${clash} rotation clash${clash>1?"es":""}`,"Crew ON rotation during training"]);
+ if(wk)it.push(["ok","✈️",`${wk} course${wk>1?"s":""} starting this week`,"Next 7 days"]);
+ if(open)it.push(["info","📅",`${open} training${open>1?"s":""} due soon, not booked`,"This month and next"]);
+ if(curW)it.push(["warn","⏳",`${curW} currency item${curW>1?"s":""} expiring soon`,"Within 30 days"]);
+ if(bk)it.push(["warn","💾","Backup reminder","Set up or run your daily backup"]);
+ if(!it.length)it.push(["ok","✨","You're all caught up","No alerts right now"]);
+ box.innerHTML=it.slice(0,5).map((x,i)=>`<div class="lkn ${x[0]}" style="animation-delay:${(0.15+i*0.09).toFixed(2)}s"><i>${x[1]}</i><div><b>${esc(x[2])}</b><small>${esc(x[3])}</small></div>${x[4]?`<span class="tm">${esc(x[4])}</span>`:""}</div>`).join("")}
+window.lockNotes=lockNotes;
+setTimeout(()=>{if(document.body.classList.contains("locked"))lockNotes()},900);
+document.addEventListener("change",e=>{if(e.target.matches("[data-lknotes]")){try{localStorage.setItem("lkNotesOff",e.target.checked?"0":"1")}catch(err){}toast(e.target.checked?"Lock screen will show a notification summary":"Lock screen notifications turned off")}});
 const userName=()=>{try{return localStorage.getItem("simName")||((window.simLockState&&simLockState())||{}).name||""}catch(e){return""}};
 function greetWord(){const h=new Date().getHours();return h<5?"Good evening":h<12?"Good morning":h<17?"Good afternoon":"Good evening"}
 function greetIcon(){const h=new Date().getHours();return h>=5&&h<17?"☀️":"🌙"}
@@ -2779,7 +2813,7 @@ function settings(){
  $("#view").innerHTML=`<div class="sec" id="secsec"><h3>Login &amp; security</h3>${(()=>{const L=window.simLockState&&simLockState();return L?`<p>Password login is <b>on</b> for this browser${L.name?` (${esc(L.name)})`:""}. The app asks for it each time you open it.</p>
 <div class="f"><label>Lock automatically after<select data-lkidle="1">${[0,5,10,15,30,60].map(m=>`<option value="${m}" ${(+L.idle||0)===m?"selected":""}>${m?m+" min without use":"Never"}</option>`).join("")}</select></label></div>
 <div class="row" style="margin-top:10px"><button class="primary" data-lkdo="change">Change password</button><button data-lkdo="lock">🔒 Lock now</button><button class="danger" data-lkdo="off">Turn off password</button></div>`:`<p>No password set. Anyone who opens this browser can see the planner.</p><button class="primary" data-lkdo="change">Set a password</button>`})()}
-<div class="f" style="margin-top:10px"><label>Name on the login screen ("Hello, …")<input data-simname="1" maxlength="40" value="${esc(localStorage.getItem("simName")||((window.simLockState&&simLockState())||{}).name||"")}" placeholder="Your name"></label></div><div class="row" style="margin-top:10px"><label><input type="checkbox" data-noanim="1" ${localStorage.getItem("noAnim")==="1"?"checked":""}> Turn off background animation</label></div>
+<div class="f" style="margin-top:10px"><label>Name on the login screen ("Hello, …")<input data-simname="1" maxlength="40" value="${esc(localStorage.getItem("simName")||((window.simLockState&&simLockState())||{}).name||"")}" placeholder="Your name"></label></div><div class="row" style="margin-top:10px"><label><input type="checkbox" data-lknotes="1" ${localStorage.getItem("lkNotesOff")==="1"?"":"checked"}> Show notification summary on the lock screen (counts only, no names)</label></div><div class="row" style="margin-top:6px"><label><input type="checkbox" data-noanim="1" ${localStorage.getItem("noAnim")==="1"?"checked":""}> Turn off background animation</label></div>
 <p class="note" style="margin-top:8px">The password is checked in this browser and stored only as a secure hash. It stops other people using this computer from opening the planner; each device (e.g. your phone) has its own password.</p></div><div class="sec"><h3>Welcome package</h3><div class="f"><div style="grid-column:1/-1"><p class="note" style="margin:0 0 6px"><b>Training centres</b> – rename, add or remove. Renaming also updates bookings that use the old name.</p>
  <div id="cenlist">${centres().map((c,i)=>`<div class="row" style="margin-bottom:6px"><input class="cenname" data-i="${i}" value="${esc(c)}" style="flex:1;min-width:260px"><button class="sm" data-censave="${i}">Save name</button><button class="sm danger" data-cendel="${i}">✕</button></div>`).join("")}</div>
  <div class="row"><input id="cennew" placeholder="New training centre (name – city)" style="flex:1;min-width:260px"><button class="sm primary" data-cenadd="1">+ Add centre</button></div></div>
@@ -2826,10 +2860,10 @@ render();
  const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
  async function hash(pw,salt){const km=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);return hex(await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:150000,hash:"SHA-256"},km,256))}
  const $l=id=>document.getElementById(id);let mode="login",idleT=null;
- function show(m){mode=m;const L=get();document.body.classList.add("locked");
+ function show(m){mode=m;const L=get();document.body.classList.add("locked");try{if(m==="login"&&window.lockNotes)window.lockNotes();else{const nb=document.getElementById("lknotes");if(nb)nb.innerHTML=""}}catch(e){}
   $l("lknamef").hidden=m!=="setup";try{$l("lkname").value=localStorage.getItem("simName")||(L&&L.name)||""}catch(e){}$l("lkpw2f").hidden=m!=="setup";$l("lkerr").textContent="";$l("lkpw").value="";$l("lkpw2").value="";
   $l("lkpw").autocomplete=m==="setup"?"new-password":"current-password";
-  $l("lkt").innerHTML=m==="setup"?"Create your <em>password</em>":((()=>{let n=(L&&L.name)||"";try{n=localStorage.getItem("simName")||n}catch(e){}return n?`Hello, <em>${n.replace(/[&<>"]/g,"")}</em>`:"Hello<em>!</em>"})());
+  $l("lkt").innerHTML=m==="setup"?"Create your <em>password</em>":((()=>{let n=(L&&L.name)||"";try{n=localStorage.getItem("simName")||n}catch(e){}const h=new Date().getHours(),gw=h<5?"Good evening":h<12?"Good morning":h<17?"Good afternoon":"Good evening",gi=h>=5&&h<17?" ☀️":" 🌙";return (n?`${gw}, <em>${n.replace(/[&<>"]/g,"")}</em>`:gw)+gi})());
   $l("lksub").textContent=m==="setup"?"Protect Sim Planner on this device with a password":"Enter your password to continue";
   $l("lkgo").textContent=m==="setup"?"Save":"Login";$l("lkbig").innerHTML=m==="setup"?"Let's get<br><b>started.</b>":"Welcome<br><b>back.</b>";try{$l("lwdate").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){}$l("lkfoot").hidden=m==="setup";
   setTimeout(()=>(m==="setup"?$l("lkname"):$l("lkpw")).focus(),60)}
