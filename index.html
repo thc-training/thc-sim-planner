@@ -680,7 +680,7 @@ html[data-theme=dark] .bfw{background:#2a1d06;border-color:#7c2d12;color:#fcd9a0
    set:async d=>{await ready;(store[c]=store[c]||{})[id]=JSON.parse(JSON.stringify(d));persist();setTimeout(fire,0)},
    delete:async()=>{await ready;if(store[c])delete store[c][id];persist();setTimeout(fire,0)}}}};
  window.THCDB={import:t=>{const o=JSON.parse(t);if(!o||typeof o.pilots!=="object"||typeof o.bookings!=="object")throw new Error("not a backup");
-   store={pilots:o.pilots,bookings:o.bookings,settings:o.settings||{}};persist();if(o.clients&&o.clients.rows){try{localStorage.setItem("clientData2",JSON.stringify(o.clients))}catch(e){}}if(o.upApp){try{localStorage.setItem("upApp1",JSON.stringify(o.upApp))}catch(e){}}fire();return{p:Object.keys(o.pilots).length,b:Object.keys(o.bookings).length}}};
+   store={pilots:o.pilots,bookings:o.bookings,settings:o.settings||{}};persist();if(o.clients&&o.clients.rows){try{localStorage.setItem("clientData2",JSON.stringify(o.clients))}catch(e){}}if(o.upApp){try{localStorage.setItem("upApp1",JSON.stringify(o.upApp))}catch(e){}}if(o.xtra)for(const[k,v]of Object.entries(o.xtra)){try{localStorage.setItem(k,v)}catch(e){}}fire();return{p:Object.keys(o.pilots).length,b:Object.keys(o.bookings).length}}};
  window.claude={use:async n=>n==="db"?(await ready,db):null};}
 </script>
 <script>
@@ -1475,7 +1475,10 @@ document.addEventListener("click",e=>{const t=e.target;
 document.addEventListener("change",e=>{if(e.target.id==="bauto")try{localStorage.setItem("briefAuto",e.target.checked?"1":"0")}catch(err){}});
 setTimeout(()=>{try{if(P.length&&localStorage.getItem("briefAuto")!=="0"&&localStorage.getItem("briefDay")!==today&&!$("#dlg").open)openBrief()}catch(e){}},2500);
 /* ================= EXTRAS: welcome PDF, monthly report, instructors, locations, currency, suggest plan ================= */
-const CENTRES=["THC Training Academy – Riyadh","ADATC – Abu Dhabi","Leonardo Training Academy – Sesto Calende, Italy","CopterSafety – Helsinki","Helisim – Marignane, France","Other"];
+const CENTRES_DEF=["THC Training Academy – Riyadh","ADATC – Abu Dhabi","Leonardo Training Academy – Sesto Calende, Italy","CopterSafety – Helsinki","Helisim – Marignane, France"];
+const centres=()=>{try{const v=JSON.parse(localStorage.getItem("centres")||"null");return Array.isArray(v)&&v.length?v:CENTRES_DEF}catch(e){return CENTRES_DEF}};
+const FLDEF={AW139:"ADATC – Abu Dhabi",H145:"CopterSafety – Helsinki",H160:"Helisim – Marignane, France"};
+const defLocFor=fl=>{try{const m=JSON.parse(localStorage.getItem("defLocFl")||"{}");return m[fl]||FLDEF[fl]||centres()[0]}catch(e){return centres()[0]}};
 const xget=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},xset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const JOIN_DEF="Please report to the training centre 30 minutes before your first session.\nBring your licence, medical certificate, ID / passport and company ID.\nCheck your email for any change of schedule; contact Training Scheduling for questions.";
 const instrOf=b=>[...new Set((b.days||[]).flatMap(x=>String(x.cp||"").split(/\s*(?:\/|,|&|;|\band\b)\s*/)).map(x=>x.trim()).filter(x=>x&&x.length>1&&!/^(tbc|tba|-)$/i.test(x)))];
@@ -1488,7 +1491,7 @@ function welcomePDF(bid){const b=B.find(x=>x.id===bid);if(!b)return;const p=pByI
  const body=`<div class="pg">${clHd()}<h1>Training Programme – Welcome Package</h1>
  <div class="meta"><div><i>Pilot</i><b>${esc(p?p.name:nameOf(b))}</b></div><div><i>EPN / role</i>${esc(p?`${p.epn||"—"} · ${p.role||""}`:"—")}</div>
  <div><i>Training</i>${esc(fl)} ${esc(kindName(b))}</div><div><i>Dates</i>${esc(span(b))}</div>
- <div><i>Location</i>${esc(b.loc||xget("defLoc",CENTRES[0]))}</div><div><i>Status</i>${esc(STL[b.status]?STL[b.status][1]:b.status)}</div>
+ <div><i>Location</i>${esc(b.loc||defLocFor(fl))}</div><div><i>Status</i>${esc(STL[b.status]?STL[b.status][1]:b.status)}</div>
  ${b.tOut||b.tBack?`<div><i>Travel</i>${b.tOut?"out "+nice(b.tOut):""}${b.tBack?" · back "+nice(b.tBack):""}</div>`:""}${part.length?`<div><i>Training with</i>${part.map(x=>esc(nameOf(x))).join(", ")}</div>`:""}</div>
  <table><thead><tr><th>Date</th><th>Day</th><th>Training</th><th>Time</th><th>Instructor</th><th>PM / partner</th></tr></thead><tbody>
  ${days.map(x=>`<tr><td>${nice(x.d)}</td><td>${wd(x.d)}</td><td>${esc(x.t||"")}</td><td>${x.on||x.off?`${tm(x.on)}–${tm(x.off)}`:""}</td><td>${esc(x.cp||"")}</td><td>${esc(x.pm||"")}</td></tr>`).join("")}</tbody></table>
@@ -1533,7 +1536,7 @@ document.addEventListener("click",e=>{const s=e.target.closest("[data-isel]");if
 document.addEventListener("change",e=>{if(e.target.id==="imon"){instrM=e.target.value||today.slice(0,7);render()}});
 
 /* ---- 4. location & travel on bookings (panel fields) ---- */
-function locRow(b){return`<div class="row locrow"><label class="note">Location<select id="ploc">${CENTRES.map(c=>`<option ${((b.loc||xget("defLoc",CENTRES[0]))===c)?"selected":""}>${c}</option>`).join("")}</select></label><label class="note">Travel out<input type="date" id="ptout" value="${esc(b.tOut||"")}"></label><label class="note">Travel back<input type="date" id="ptback" value="${esc(b.tBack||"")}"></label><button data-ploc="1">Save</button><button data-pwel="1">📄 Welcome package</button></div>`}
+function locRow(b){return`<div class="row locrow"><label class="note">Location<select id="ploc">${[...new Set([...centres(),...(b.loc?[b.loc]:[])])].map(c=>`<option ${((b.loc||defLocFor(fleetOf(b)))===c)?"selected":""}>${esc(c)}</option>`).join("")}</select></label><label class="note">Travel out<input type="date" id="ptout" value="${esc(b.tOut||"")}"></label><label class="note">Travel back<input type="date" id="ptback" value="${esc(b.tBack||"")}"></label><button data-ploc="1">Save</button><button data-pwel="1">📄 Welcome package</button></div>`}
 const awayList=(from,to)=>B.filter(b=>booked_(b)&&isOpenSt(b)&&b.loc&&!/riyadh/i.test(b.loc)&&(b.tOut||first(b))<=to&&(b.tBack||lastDay(b))>=from);
 
 /* ---- 5. crew currency ---- */
@@ -1583,8 +1586,16 @@ document.addEventListener("click",async e=>{if(e.target.closest("[data-suggest]"
  if(e.target.closest("[data-sgbook]")){const sel=[...document.querySelectorAll(".sgc:checked")].map(c=>SUG[+c.dataset.i]);let n=0;for(const s of sel){await quickBook(s.x.p.id,s.x.k,s.w);n++}$("#dlg").close();toast(`${n} bookings saved as Planned`);render()}});
 document.addEventListener("change",e=>{if(e.target.id==="xedge"){xset("expEdge",String(Math.max(1,+e.target.value||3)));suggestDlg()}});
 
-document.addEventListener("change",e=>{if(e.target.id==="defloc")xset("defLoc",e.target.value);if(e.target.id==="jointxt")xset("joinTxt",e.target.value)});
+document.addEventListener("change",e=>{const cf=e.target.dataset&&e.target.dataset.cenfl;if(cf){let m={};try{m=JSON.parse(localStorage.getItem("defLocFl")||"{}")}catch(err){}m[cf]=e.target.value;xset("defLocFl",JSON.stringify(m));toast(`Default for ${cf}: ${esc(e.target.value)}`)}
+ if(e.target.id==="defloc")xset("defLoc",e.target.value);if(e.target.id==="jointxt")xset("joinTxt",e.target.value)});
 document.addEventListener("click",e=>{if(e.target.closest("[data-mrep]")){const v=prompt("Report for which month? (YYYY-MM)",today.slice(0,7));if(v&&/^\d{4}-\d{2}$/.test(v.trim()))monthlyReport(v.trim())}});
+
+document.addEventListener("click",async e=>{const t=e.target;let L=centres().slice();
+ const sv=t.closest("[data-censave]");if(sv){const i=+sv.dataset.censave;const nv=document.querySelector(`.cenname[data-i="${i}"]`).value.trim();if(!nv)return;const old=L[i];if(nv===old)return;L[i]=nv;xset("centres",JSON.stringify(L));
+  let m={};try{m=JSON.parse(localStorage.getItem("defLocFl")||"{}")}catch(err){}for(const f of FLEETS)if((m[f]||FLDEF[f])===old)m[f]=nv;xset("defLocFl",JSON.stringify(m));
+  let n=0;for(const b of B.filter(b=>b.loc===old)){await saveBooking({...b,loc:nv});n++}toast(`Renamed to <b>${esc(nv)}</b>${n?` · ${n} bookings updated`:""}`);render();return}
+ const dl=t.closest("[data-cendel]");if(dl){const i=+dl.dataset.cendel;if(L.length<=1){toast("Keep at least one centre");return}if(!confirm(`Remove "${L[i]}" from the list? Bookings keep the name.`))return;L.splice(i,1);xset("centres",JSON.stringify(L));render();return}
+ if(t.closest("[data-cenadd]")){const v=($("#cennew").value||"").trim();if(!v)return;if(L.includes(v)){toast("Already in the list");return}L.push(v);xset("centres",JSON.stringify(L));toast(`Added <b>${esc(v)}</b>`);render()}});
 
 function render(){
  kpis();
@@ -2342,7 +2353,10 @@ document.addEventListener("click",e=>{if(e.target.id!=="rmauto")return;const lis
 /* ---------- settings ---------- */
 function settings(){
  const F=FL();
- $("#view").innerHTML=`<div class="sec"><h3>Welcome package</h3><div class="f"><label>Default training location<select id="defloc">${CENTRES.map(c=>`<option ${xget("defLoc",CENTRES[0])===c?"selected":""}>${c}</option>`).join("")}</select></label><label style="grid-column:1/-1">Joining instructions (printed on every welcome package)<textarea id="jointxt" rows="4">${esc(xget("joinTxt",JOIN_DEF))}</textarea></label></div></div><div class="sec"><h3>Automatic daily backup</h3><div id="bkbox">${bkHTML()}</div></div><div class="sec"><h3>Linked Excel – updates by itself</h3><div id="linkbox">${linkHTML()}</div></div><div class="sec"><h3>Update from Excel (one-off upload)</h3><p class="note">Your slot booking workbook or the THC-TA roster. You see a summary before anything changes; nothing you did in the app is lost.</p>
+ $("#view").innerHTML=`<div class="sec"><h3>Welcome package</h3><div class="f"><div style="grid-column:1/-1"><p class="note" style="margin:0 0 6px"><b>Training centres</b> – rename, add or remove. Renaming also updates bookings that use the old name.</p>
+ <div id="cenlist">${centres().map((c,i)=>`<div class="row" style="margin-bottom:6px"><input class="cenname" data-i="${i}" value="${esc(c)}" style="flex:1;min-width:260px"><button class="sm" data-censave="${i}">Save name</button><button class="sm danger" data-cendel="${i}">✕</button></div>`).join("")}</div>
+ <div class="row"><input id="cennew" placeholder="New training centre (name – city)" style="flex:1;min-width:260px"><button class="sm primary" data-cenadd="1">+ Add centre</button></div></div>
+ ${FLEETS.map(f=>`<label>Default location for ${f}<select data-cenfl="${f}">${centres().map(c=>`<option ${defLocFor(f)===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label>`).join("")}<label style="grid-column:1/-1">Joining instructions (printed on every welcome package)<textarea id="jointxt" rows="4">${esc(xget("joinTxt",JOIN_DEF))}</textarea></label></div></div><div class="sec"><h3>Automatic daily backup</h3><div id="bkbox">${bkHTML()}</div></div><div class="sec"><h3>Linked Excel – updates by itself</h3><div id="linkbox">${linkHTML()}</div></div><div class="sec"><h3>Update from Excel (one-off upload)</h3><p class="note">Your slot booking workbook or the THC-TA roster. You see a summary before anything changes; nothing you did in the app is lost.</p>
  <div class="row"><label class="note">Choose workbook <input type="file" id="xlsxfile" accept=".xlsx,.xlsm"></label><span id="xlsxn" class="note"></span></div></div>
  <details class="sec"><summary><b>Backup</b></summary><div><h3>Backup &amp; move data</h3><p class="note">All pilots, bookings, rotations and settings as one JSON text – use it to move your data into the GitHub app (Settings → Import) or keep a backup.</p>
  <div class="row"><button id="jsoncopy" class="primary">Copy all data (JSON)</button>${window.THCDB?`<button id="jsondl">Download backup file</button><label class="note">Import backup <input type="file" id="jsonfile" accept=".json,application/json"></label><button id="jsonpaste">Import from pasted text</button>`:""}<span id="jsonn" class="note"></span></div>
@@ -2359,7 +2373,7 @@ function settings(){
  <p class="note">The weekday of the first week sets the ground day. New REC slots: ${F.recSeq.map(([t,o])=>`${esc(t)} (${o>=0?"+":""}${o})`).join(" · ")}. New PC slots: ${F.pcSeq.map(([t,o])=>`${esc(t)} (+${o})`).join(" · ")} days from the ground day.</p></div>
  </details>`;
 }
-function allData(){const strip=o=>{const {id,...d}=o;return d};const pil={},bk={};P.forEach(p=>pil[p.id]=strip(p));B.forEach(b=>bk[b.id]=strip(b));return{pilots:pil,bookings:bk,settings:{main:G,...FS},clients:typeof CL!=="undefined"?CL:null,upApp:(()=>{try{return JSON.parse(localStorage.getItem("upApp1")||"null")}catch(e){return null}})(),exported:new Date().toISOString()}}
+function allData(){const strip=o=>{const {id,...d}=o;return d};const pil={},bk={};P.forEach(p=>pil[p.id]=strip(p));B.forEach(b=>bk[b.id]=strip(b));return{pilots:pil,bookings:bk,settings:{main:G,...FS},clients:typeof CL!=="undefined"?CL:null,upApp:(()=>{try{return JSON.parse(localStorage.getItem("upApp1")||"null")}catch(e){return null}})(),xtra:(()=>{const o={};for(const k of["centres","defLocFl","joinTxt","expEdge"]){try{const v=localStorage.getItem(k);if(v!=null)o[k]=v}catch(e){}}return o})(),exported:new Date().toISOString()}}
 document.addEventListener("click",async e=>{
  if(e.target.id==="jsoncopy"){const t=JSON.stringify(allData());try{await navigator.clipboard.writeText(t);$("#jsonn").textContent=`Copied ${P.length} pilots and ${B.length} bookings.`}catch(err){$("#jsonn").textContent="Copy was blocked – use Download instead."}return}
  if(e.target.id==="jsondl"&&window.THCDB){const blob=new Blob([JSON.stringify(allData(),null,1)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`thc-sim-planner-backup-${today}.json`;document.body.appendChild(a);a.click();a.remove();return}
