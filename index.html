@@ -79,42 +79,31 @@ body.locked #lockv{display:flex}body.locked .shell{visibility:hidden}
 .lkerr{min-height:18px;color:#fda4af;font-size:13px;margin-top:10px}
 .lkfoot{margin-top:14px;font-size:12px;color:#8e9ac4}.lkfoot a{color:#b9cbff;cursor:pointer;text-decoration:underline}
 </style>
-<style>
-.lksky{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.lksky .cl{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(170,195,255,.16),rgba(170,195,255,0));filter:blur(6px);animation:clDrift linear infinite}
-.lksky .c1{width:520px;height:160px;top:12%;left:-20%;animation-duration:90s}
-.lksky .c2{width:680px;height:200px;top:58%;left:-30%;animation-duration:120s;animation-delay:-50s}
-.lksky .c3{width:420px;height:130px;top:34%;left:-25%;animation-duration:75s;animation-delay:-30s;opacity:.7}
-@keyframes clDrift{from{transform:translateX(0)}to{transform:translateX(160vw)}}
-.heli{position:absolute;left:0;will-change:transform;animation:fly linear infinite}
-.heli svg{display:block;width:100%;height:auto;overflow:visible}
-.heli .hb>*{fill:rgba(205,220,255,.20);stroke:rgba(200,218,255,.55);stroke-width:1.2;stroke-linejoin:round}
-.heli .hw{fill:rgba(170,200,255,.38)!important}
-.heli .hs{fill:none!important;stroke-width:3!important;stroke-linecap:round}
-.heli .mr{transform-box:fill-box;transform-origin:50% 50%;animation:rotorM .11s linear infinite}
-.heli .mr rect{fill:rgba(220,230,255,.35)!important;stroke:none!important}
-.heli .tr{transform-box:fill-box;transform-origin:50% 50%;animation:rotorT .16s linear infinite}
-.heli .tr rect{fill:rgba(220,230,255,.45)!important;stroke:none!important}
-.heli .nl{fill:#ff5a6e!important;stroke:none!important;animation:blink 1.4s steps(1) infinite}
-.heli .nl2{fill:#ffffff!important;stroke:none!important;animation:blink 1.1s steps(1) infinite .5s}
-.hbob{animation:bob 3.2s ease-in-out infinite}
-@keyframes rotorM{0%{transform:scaleX(1)}50%{transform:scaleX(.12)}100%{transform:scaleX(1)}}
-@keyframes rotorT{to{transform:rotate(360deg)}}
-@keyframes blink{0%{opacity:1}50%{opacity:.1}}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-10px) rotate(1deg)}}
-@keyframes fly{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
-@keyframes flyBack{from{transform:translateX(130vw) scaleX(-1)}to{transform:translateX(-30vw) scaleX(-1)}}
-.heli.h1{top:14%;width:250px;animation-duration:24s;animation-delay:-6s}
-.heli.h2{top:66%;width:150px;opacity:.6;animation-name:flyBack;animation-duration:34s;animation-delay:-20s;filter:blur(.4px)}
-.heli.h3{top:40%;width:95px;opacity:.38;animation-duration:46s;animation-delay:-12s;filter:blur(.8px)}
-.heli.h2 .hbob{animation-duration:4s}.heli.h3 .hbob{animation-duration:5s}
-@media (max-width:600px){.heli.h1{width:170px;top:8%}.heli.h2{width:110px;top:78%}}
-@media (prefers-reduced-motion:reduce){.heli,.hbob,.heli .mr,.heli .tr,.lksky .cl{animation:none!important}.heli.h1{transform:translateX(8vw)}.heli.h2{transform:translateX(70vw) scaleX(-1)}.heli.h3{transform:translateX(55vw)}}
-html.noanim .heli,html.noanim .hbob,html.noanim .heli .mr,html.noanim .heli .tr,html.noanim .lksky .cl{animation:none!important}
-html.noanim .heli.h1{transform:translateX(8vw)}html.noanim .heli.h2{transform:translateX(70vw) scaleX(-1)}html.noanim .heli.h3{transform:translateX(55vw)}
-</style>
 <div class="bgstar" aria-hidden="true"></div>
-<div id="lockv" role="dialog" aria-modal="true" aria-labelledby="lkt"><div class="lksky" aria-hidden="true"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><div class="heli h1"><div class="hbob"><svg viewBox="0 0 240 100" aria-hidden="true"><g class="hb"><path d="M98 48 L18 42 L18 49 L98 60 Z"/><path d="M18 49 L9 28 L19 28 L28 46 Z"/><path d="M90 55 C90 37 112 30 140 30 L168 30 C188 30 200 40 204 52 L206 62 C206 68 200 72 192 72 L114 72 C100 72 90 66 90 55 Z"/><path class="hw" d="M168 34 C184 34 194 42 198 52 L168 52 Z"/><path class="hw" d="M122 36 L150 36 L150 50 L118 50 Z"/><rect x="146" y="20" width="6" height="11" rx="2"/><path class="hs" d="M116 83 L200 83 M128 72 L124 83 M184 72 L188 83"/><g class="tr"><rect x="4" y="34" width="20" height="3" rx="1.5"/><rect x="12.5" y="25.5" width="3" height="20" rx="1.5"/></g><g class="mr"><rect x="58" y="16" width="182" height="3.4" rx="1.7"/></g><circle class="nl" cx="206" cy="62" r="2.4"/><circle class="nl2" cx="12" cy="28" r="2"/></g></svg></div></div><div class="heli h2"><div class="hbob"><svg viewBox="0 0 240 100" aria-hidden="true"><g class="hb"><path d="M98 48 L18 42 L18 49 L98 60 Z"/><path d="M18 49 L9 28 L19 28 L28 46 Z"/><path d="M90 55 C90 37 112 30 140 30 L168 30 C188 30 200 40 204 52 L206 62 C206 68 200 72 192 72 L114 72 C100 72 90 66 90 55 Z"/><path class="hw" d="M168 34 C184 34 194 42 198 52 L168 52 Z"/><path class="hw" d="M122 36 L150 36 L150 50 L118 50 Z"/><rect x="146" y="20" width="6" height="11" rx="2"/><path class="hs" d="M116 83 L200 83 M128 72 L124 83 M184 72 L188 83"/><g class="tr"><rect x="4" y="34" width="20" height="3" rx="1.5"/><rect x="12.5" y="25.5" width="3" height="20" rx="1.5"/></g><g class="mr"><rect x="58" y="16" width="182" height="3.4" rx="1.7"/></g><circle class="nl" cx="206" cy="62" r="2.4"/><circle class="nl2" cx="12" cy="28" r="2"/></g></svg></div></div><div class="heli h3"><div class="hbob"><svg viewBox="0 0 240 100" aria-hidden="true"><g class="hb"><path d="M98 48 L18 42 L18 49 L98 60 Z"/><path d="M18 49 L9 28 L19 28 L28 46 Z"/><path d="M90 55 C90 37 112 30 140 30 L168 30 C188 30 200 40 204 52 L206 62 C206 68 200 72 192 72 L114 72 C100 72 90 66 90 55 Z"/><path class="hw" d="M168 34 C184 34 194 42 198 52 L168 52 Z"/><path class="hw" d="M122 36 L150 36 L150 50 L118 50 Z"/><rect x="146" y="20" width="6" height="11" rx="2"/><path class="hs" d="M116 83 L200 83 M128 72 L124 83 M184 72 L188 83"/><g class="tr"><rect x="4" y="34" width="20" height="3" rx="1.5"/><rect x="12.5" y="25.5" width="3" height="20" rx="1.5"/></g><g class="mr"><rect x="58" y="16" width="182" height="3.4" rx="1.7"/></g><circle class="nl" cx="206" cy="62" r="2.4"/><circle class="nl2" cx="12" cy="28" r="2"/></g></svg></div></div></div><form class="lkc" id="lkform" autocomplete="off"><div class="lkm"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+<style>
+.lkbg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.lkbg .au{position:absolute;width:70vmax;height:28vmax;border-radius:50%;filter:blur(60px);opacity:.55;mix-blend-mode:screen}
+.lkbg .a1{top:-6%;left:-10%;background:linear-gradient(90deg,#1d4ed8,#22d3ee);animation:auA 18s ease-in-out infinite alternate}
+.lkbg .a2{top:18%;right:-20%;background:linear-gradient(90deg,#6366f1,#2563eb);animation:auB 22s ease-in-out infinite alternate}
+.lkbg .a3{bottom:8%;left:10%;width:55vmax;background:linear-gradient(90deg,#0ea5e9,#3b82f6);opacity:.35;animation:auA 26s ease-in-out infinite alternate-reverse}
+@keyframes auA{0%{transform:translate(0,0) rotate(-8deg) scale(1)}100%{transform:translate(12vw,6vh) rotate(6deg) scale(1.15)}}
+@keyframes auB{0%{transform:translate(0,0) rotate(10deg)}100%{transform:translate(-14vw,8vh) rotate(-6deg) scale(1.1)}}
+.lkbg .fl{position:absolute;left:-20%;right:-20%;bottom:-6%;height:52%;transform:perspective(520px) rotateX(62deg);transform-origin:50% 100%;
+ background-image:linear-gradient(rgba(140,180,255,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(140,180,255,.6) 1px,transparent 1px);background-size:64px 64px;
+ -webkit-mask-image:linear-gradient(to top,#000 30%,transparent 100%);mask-image:linear-gradient(to top,#000 30%,transparent 100%);animation:flRun 2.4s linear infinite}
+@keyframes flRun{from{background-position:0 0}to{background-position:0 64px}}
+.lkbg .sk{position:absolute;height:2px;width:22vw;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(160,200,255,.9),#fff);box-shadow:0 0 12px rgba(140,180,255,.8);opacity:0;animation:skRun linear infinite}
+.lkbg .s1{top:18%;animation-duration:5s}.lkbg .s2{top:34%;animation-duration:7s;animation-delay:-2s;width:14vw}.lkbg .s3{top:52%;animation-duration:6s;animation-delay:-4s;width:18vw}
+.lkbg .s4{top:9%;animation-duration:9s;animation-delay:-6s;width:10vw}.lkbg .s5{top:44%;animation-duration:8s;animation-delay:-1s;width:12vw}
+@keyframes skRun{0%{transform:translateX(-30vw);opacity:0}10%{opacity:1}80%{opacity:1}100%{transform:translateX(130vw);opacity:0}}
+.lkbg .pt{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#cfe0ff;box-shadow:0 0 8px #9db7ff;animation:ptUp linear infinite}
+@keyframes ptUp{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-105vh);opacity:0}}
+.lkbg .hz{position:absolute;left:0;right:0;top:48%;height:1px;background:linear-gradient(90deg,transparent,rgba(150,190,255,.7),transparent);box-shadow:0 0 18px 2px rgba(100,150,255,.45);animation:hzP 4s ease-in-out infinite}
+@keyframes hzP{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.lkbg *{animation:none!important}.lkbg .sk,.lkbg .pt{display:none}}
+html.noanim .lkbg *{animation:none!important}html.noanim .lkbg .sk,html.noanim .lkbg .pt{display:none}
+</style>
+<div id="lockv" role="dialog" aria-modal="true" aria-labelledby="lkt"><div class="lkbg" id="lkbg" aria-hidden="true"><i class="au a1"></i><i class="au a2"></i><i class="au a3"></i><i class="hz"></i><i class="fl"></i><i class="sk s1"></i><i class="sk s2"></i><i class="sk s3"></i><i class="sk s4"></i><i class="sk s5"></i></div><form class="lkc" id="lkform" autocomplete="off"><div class="lkm"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
 <h1 id="lkt">Sim <em>Planner</em></h1><p id="lksub">Enter your password to continue</p>
 <div class="lkf" id="lknamef" hidden><label for="lkname">Your name</label><div class="lki"><input id="lkname" maxlength="40"></div></div>
 <div class="lkf"><label for="lkpw">Password</label><div class="lki"><input id="lkpw" type="password" autocomplete="current-password" required><button type="button" id="lkeye" aria-label="Show password">👁</button></div></div>
@@ -2745,5 +2734,6 @@ render();
  if(L&&!open)show("login");else{$l("lockbtn").hidden=!L;arm()}
 })();
 </script>
+<script>(function(){const b=document.getElementById("lkbg");if(!b)return;let h="";for(let i=0;i<28;i++){const x=(i*37.7)%100,d=8+((i*7)%10),dl=-((i*1.9)%d),z=(1+(i%3)*.6).toFixed(1);h+=`<i class="pt" style="left:${x.toFixed(1)}%;animation-duration:${d}s;animation-delay:${dl.toFixed(1)}s;transform:scale(${z})"></i>`}b.insertAdjacentHTML("beforeend",h)})();</script>
 </body>
 </html>
