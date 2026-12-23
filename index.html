@@ -736,6 +736,49 @@ html.crimson .ibar em{background:#ff2a62}
 .nvban{border-color:#7c3aed!important}html.crimson .nvban{border-color:rgba(255,42,98,.45)!important;background:linear-gradient(90deg,rgba(255,42,98,.10),rgba(255,42,98,.02)),#0f0f12!important}
 html.crimson ::-webkit-scrollbar{width:10px;height:10px}html.crimson ::-webkit-scrollbar-thumb{background:#26262c;border-radius:10px}html.crimson ::-webkit-scrollbar-track{background:transparent}
 </style>
+<style>
+/* ===== TitanX-style refinements ===== */
+#ptitle em{font-style:normal}
+html.crimson{--bg:#030303;--panel:#0b0b0c;--acc:#ff1f5a;--accink:#ff2d6b;--line:#1f1f23}
+html.crimson body{background:
+ radial-gradient(1200px 560px at 50% -260px,rgba(255,31,90,.13),transparent 65%),
+ radial-gradient(1400px 900px at 50% 120%,#141416 0,transparent 60%),
+ linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px) 0 0/56px 56px,
+ linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px) 0 0/56px 56px,#030303!important}
+html.crimson header.topbar{padding-top:22px!important;padding-bottom:18px!important}
+html.crimson .ptitle{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:10px}
+html.crimson .ptitle h1{font:400 34px/1.05 Inter!important;letter-spacing:-.035em!important;background:linear-gradient(90deg,#ffffff 0%,#d4d4d8 45%,#7c7c86 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+html.crimson .ptitle h1 em{background:none;-webkit-text-fill-color:#ff1f5a;color:#ff1f5a;text-shadow:0 0 28px rgba(255,31,90,.35)}
+html.crimson .ptitle p{margin:0!important;font:500 11.5px Inter!important;letter-spacing:.01em!important;color:#d4d4d8!important;padding:5px 14px;border:1px solid #2c2c32;border-radius:999px;background:rgba(255,255,255,.03);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+/* glossy chamfered tiles like the "From this / To this" cards */
+html.crimson .abkc,html.crimson .kc,html.crimson .upkc,html.crimson .hc{clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);border-radius:6px!important;background:linear-gradient(160deg,#1c1c20 0%,#0e0e10 60%)!important;box-shadow:inset 0 0 0 1px #2a2a30,inset 0 1px 0 rgba(255,255,255,.07)!important;padding:16px 20px!important}
+html.crimson .abkc b,html.crimson .kc b,html.crimson .upkc b,html.crimson .hc b{font-size:34px!important;font-weight:400!important;letter-spacing:-.04em;color:#fff!important}
+html.crimson .abkc.bad,html.crimson .kc.bad,html.crimson .abkc:first-child,html.crimson .kc:first-child,html.crimson .upkc:first-child{background:linear-gradient(160deg,#ff1f5a 0%,#b0103f 38%,#3a0716 78%,#160409 100%)!important;box-shadow:inset 0 0 0 1px rgba(255,90,134,.55),inset 0 1px 0 rgba(255,255,255,.25),0 14px 40px rgba(255,31,90,.18)!important}
+html.crimson .abkc.bad *,html.crimson .kc.bad *,html.crimson .abkc:first-child *,html.crimson .kc:first-child *,html.crimson .upkc:first-child *{color:#fff!important}
+html.crimson .abkc.bad i,html.crimson .kc.bad i,html.crimson .abkc:first-child i,html.crimson .kc:first-child i{color:rgba(255,255,255,.75)!important}
+html.crimson .abkc.warn,html.crimson .abkc.good,html.crimson .abkc:not(.bad){box-shadow:inset 0 0 0 1px #2a2a30,inset 0 1px 0 rgba(255,255,255,.07)!important}
+html.crimson .kc.on,html.crimson .kc[aria-pressed=true]{box-shadow:inset 0 0 0 1px #ff1f5a,0 0 24px rgba(255,31,90,.25)!important}
+/* section cards */
+html.crimson .sec,html.crimson .xw,html.crimson .tbl,html.crimson .card,html.crimson .abcol,html.crimson .upcol,html.crimson .gt{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 40%),#0a0a0b!important;border:1px solid #1f1f23!important;border-radius:22px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 20px 60px rgba(0,0,0,.5)!important}
+html.crimson h3{font-weight:500!important;letter-spacing:-.02em}
+/* primary button: hot pink with white arrow chip */
+html.crimson button.primary,html.crimson .btnfake.primary,html.crimson #briefbtn{background:#ff1f5a!important;border:0!important;color:#fff!important;border-radius:8px!important;box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 8px 26px rgba(255,31,90,.35)!important;font-weight:500!important}
+html.crimson button.primary:hover,html.crimson #briefbtn:hover{background:#ff3a6e!important}
+html.crimson button:not(.primary){border-radius:8px}
+/* nav & brand */
+html.crimson .brand .mark{background:radial-gradient(circle at 30% 20%,#ff5a86,#ff1f5a 40%,#8a0a30 100%);border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 0 30px rgba(255,31,90,.45)}
+html.crimson nav#nav button[aria-current=true]{background:linear-gradient(90deg,rgba(255,31,90,.18),transparent)!important;box-shadow:inset 2px 0 0 #ff1f5a,0 0 0 1px #1f1f23!important}
+html.crimson nav#nav button[aria-current=true] svg{color:#ff1f5a;filter:drop-shadow(0 0 6px rgba(255,31,90,.6))}
+/* progress bars / meters */
+html.crimson .ht,html.crimson .yt,html.crimson .upbar,html.crimson .ibar{background:#1a1a1e!important;border-radius:999px}
+html.crimson .kc .mt em,html.crimson .meter em,html.crimson .ibar em{background:linear-gradient(90deg,#ff1f5a,#ff6b95)!important;box-shadow:0 0 12px rgba(255,31,90,.5)}
+html.crimson .lnk,html.crimson td a{color:#ff2d6b!important}
+html.crimson .av{background:#141416;color:#ff2d6b;box-shadow:inset 0 0 0 1px #2a2a30}
+html.crimson th{background:#0c0c0e!important;color:#6b6b75!important;font-weight:500!important}
+html.crimson .abkc,html.crimson .kc,html.crimson .upkc,html.crimson .hc{border:0!important}
+html.crimson .kc.bad b,html.crimson .abkc.bad b,html.crimson .kc:first-child b,html.crimson .abkc:first-child b{color:#fff!important}
+html.crimson .pill.C,html.crimson .sbadge.C{color:#ff2d6b!important;background:rgba(255,31,90,.08)!important}
+</style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
@@ -1676,7 +1719,7 @@ function render(){
  kpis();
  $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k||(view==="pilot"&&k===(backTo.view||"crew"))}">${ico(k)}<span>${l}</span></button>`).join("");
  const PT={home:["Dashboard",`Training overview · ${fleet} · ${pd(today).toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"})}`],due:["Due list",`Training due in the next ${dRange} months · ${fleet}`],slots:["Courses",`Weekly course slots · ${fleet}`],crew:["Crew",`${FP().length} active pilots · ${fleet}`],settings:["Setup","Data, imports and planning rules"],instr:["Instructors","Sessions per instructor and double-booking check"],currency:["Crew currency","Licence, medical, ELPT, HUET and fire-fighting expiry dates"],upgrades:["Initial Type Rating","Where every initial TR pilot stands – ground school, sim, line training, IOE / GACA"],clients:["Client training","PSS, SRA and other clients · simulator hours"],pilot:["Pilot profile",fleet],sched:["Planning board",fleet],dash:["Plan",fleet],booked:["Booked",fleet]};
- const pt=PT[view]||PT.due;$("#ptitle").textContent=pt[0];$("#psub").textContent=pt[1];document.title=pt[0]+" · Sim Planner";
+ const pt=PT[view]||PT.due;{const w=String(pt[0]).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).split(" ");$("#ptitle").innerHTML=w.length>1?w.slice(0,-1).join(" ")+" <em>"+w[w.length-1]+"</em>":"<em>"+w[0]+"</em>"}$("#psub").textContent=pt[1];document.title=pt[0]+" · Sim Planner";
  sideInfo();document.body.classList.remove("navopen");
  if(!P.length&&!["settings","clients","upgrades","instr","currency"].includes(view)){$("#view").innerHTML=`<div class="sec"><h3>Welcome – load your data</h3><p>This planner keeps everything in this browser. Go to <b>Settings → Import backup</b> and choose your backup file, then import your slot booking workbook.</p><button class="primary" id="gotoset">Open Settings</button></div>`;return}
  ({home:homeDash,due:dueList,sched,dash,slots,booked,crew,pilot:profile,rotation,settings,clients,upgrades,instr:instructors,currency:currencyView}[view]||homeDash)();
@@ -1780,7 +1823,7 @@ function nvisCell(p){const v=nvisInfo(p);if(!v)return'<span class="note">—</sp
 async function quickBookNV(pid,k,w){const p=pById(pid);const lab=k==="NVE"?"NVIS EP":"NVIS REC";const b={id:newId(),fleet:"AW139",week:w,kind:"OTHER",label:lab,pilot:pid,pilotName:"",status:"PLANNED",source:"app",days:[{t:k==="NVE"?"NVIS REC EP (1 h, SIM)":"NVIS REC – GS 1 h · NP 2 h · EP 1 h",d:add(w,3)}]};await saveBooking(b);toast(`Booked <b>${esc(p.name)}</b> · ${NVL[k]} · week of ${nice(w)}`,()=>delBooking(b.id))}
 
 /* ---------- dashboard with charts ---------- */
-const CC={get sched(){return isDeck()?"#34d399":"#16a34a"},get need(){return isDeck()?"#f5a524":"#d97706"},get over(){return isDeck()?"#fb5a6e":"#dc2626"},get done(){return isDeck()?"#3dd6f5":"#2563eb"},track:"var(--off)",ink:"var(--ink)",mute:"var(--mute)"};
+const isCr=()=>document.documentElement.classList.contains("crimson");const CC={get sched(){return isCr()?"#ff1f5a":isDeck()?"#34d399":"#16a34a"},get need(){return isCr()?"#55555f":isDeck()?"#f5a524":"#d97706"},get over(){return isCr()?"#ff9a3d":isDeck()?"#fb5a6e":"#dc2626"},get done(){return isCr()?"#e9e9ee":isDeck()?"#3dd6f5":"#2563eb"},track:"var(--off)",ink:"var(--ink)",mute:"var(--mute)"};
 const avatar=(name,sz)=>{const ini=String(name||"?").split(/\s+/).filter(Boolean);const t=((ini[0]||"?")[0]+(ini.length>1?ini[ini.length-1][0]:"")).toUpperCase();return`<span class="av${sz?" "+sz:""}" aria-hidden="true">${esc(t)}</span>`};
 const isDeck=()=>document.documentElement.dataset.theme==="deck";
 function tipAttr(t){return` data-tip="${esc(t)}"`}
