@@ -780,65 +780,85 @@ html.crimson .kc.bad b,html.crimson .abkc.bad b,html.crimson .kc:first-child b,h
 html.crimson .pill.C,html.crimson .sbadge.C{color:#ff2d6b!important;background:rgba(255,31,90,.08)!important}
 </style>
 <style>
-/* ===== GLASS theme ===== */
-html.glass{--bg:#06132a;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.12);--ink:#f1f5ff;--mute:#a5b0d4;--acc:#38bdf8;--accink:#5eead4;--off:rgba(255,255,255,.07);--hdr:transparent;--side:transparent;--sideink:#c7cff0}
-html.glass body{background:#06132a!important;color:var(--ink)}
-html.glass body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:
- radial-gradient(38% 42% at 12% 18%,rgba(20,184,166,.35),transparent 70%),
- radial-gradient(34% 40% at 88% 12%,rgba(34,211,238,.40),transparent 70%),
- radial-gradient(40% 45% at 75% 85%,rgba(13,148,136,.40),transparent 70%),
- radial-gradient(36% 40% at 25% 90%,rgba(30,64,175,.45),transparent 70%),#06132a;filter:blur(30px)}
-html.glass .side{background:rgba(255,255,255,.05)!important;-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(94,234,212,.20)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 40px rgba(2,6,23,.35)!important;border-width:0 1px 0 0!important}
-html.glass header.topbar{background:rgba(10,15,42,.35)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.10)!important}
-html.glass .sec,html.glass .xw,html.glass .tbl,html.glass .card,html.glass .abcol,html.glass .upcol,html.glass .gt,html.glass .uqr,html.glass .bff,html.glass .hc,html.glass .kc,html.glass .abkc,html.glass .upkc{background:rgba(255,255,255,.065)!important;-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(94,234,212,.20)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 40px rgba(2,6,23,.35)!important;border-radius:20px!important}
-html.glass .abkc,html.glass .kc,html.glass .upkc,html.glass .hc{border-radius:18px!important;padding:16px 20px!important}
-html.glass .abkc b,html.glass .kc b,html.glass .upkc b,html.glass .hc b{font-size:32px!important;font-weight:500!important;letter-spacing:-.03em;color:#fff!important}
-html.glass .abkc.bad,html.glass .kc.bad,html.glass .kc:nth-child(3),html.glass .abkc:nth-child(3){background:linear-gradient(135deg,rgba(225,72,104,.40),rgba(136,19,55,.26))!important;border-color:rgba(253,164,175,.38)!important}
-html.glass .abkc.warn,html.glass .kc.warn,html.glass .kc:nth-child(2),html.glass .abkc:nth-child(2){background:linear-gradient(135deg,rgba(163,190,60,.38),rgba(77,124,15,.22))!important;border-color:rgba(190,242,100,.35)!important}
-html.glass .kc:nth-child(4),html.glass .abkc:nth-child(4),html.glass .upkc:nth-child(3){background:linear-gradient(135deg,rgba(139,92,246,.36),rgba(76,29,149,.24))!important;border-color:rgba(196,181,253,.35)!important}
-html.glass .kc:nth-child(5),html.glass .upkc:nth-child(4){background:linear-gradient(135deg,rgba(45,212,191,.32),rgba(15,118,110,.22))!important;border-color:rgba(94,234,212,.40)!important}
-html.glass .abkc.good{background:linear-gradient(135deg,rgba(52,211,153,.22),rgba(255,255,255,.05))!important;border-color:rgba(52,211,153,.40)!important}
-html.glass .abkc:first-child,html.glass .kc:first-child,html.glass .upkc:first-child{background:linear-gradient(135deg,rgba(59,130,246,.40),rgba(30,58,138,.30))!important;border-color:rgba(147,197,253,.40)!important}
-html.glass .kc i,html.glass .abkc i,html.glass .upkc i{color:#c7cff0!important}
-html.glass .kc.on{border-color:#5eead4!important;box-shadow:0 0 0 1px #5eead4,0 12px 40px rgba(45,212,191,.25)!important}
-html.glass .ptitle h1{font:600 26px/1.1 Inter!important;letter-spacing:-.02em;color:#fff}
-html.glass .ptitle h1 em{font-style:normal;background:linear-gradient(90deg,#5eead4,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
-html.glass .ptitle p{color:#a5b0d4}
-html.glass .brand .mark{background:linear-gradient(135deg,#22d3ee,#14b8a6);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(20,184,166,.45)}
+/* ===== GLASS theme (final: indigo + blue spheres) ===== */
+html.glass{--bg:#05062a;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.09);--line:rgba(165,190,255,.16);--ink:#f2f5ff;--mute:#a9b4dc;--acc:#8fb0ff;--accink:#b9cbff;--off:rgba(255,255,255,.07);--hdr:transparent;--side:transparent;--sideink:#c9d2f4}
+html.glass body{background:#05062a!important;color:var(--ink)}
+html.glass body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(circle at 62% 128%,#1f3f8f 0,#173276 30%,rgba(23,50,118,0) 52%),
+ radial-gradient(circle at 115% 125%,#2a4fa8 0,#1b3a86 18%,rgba(27,58,134,0) 34%),
+ radial-gradient(circle at -10% 110%,rgba(30,58,138,.55) 0,rgba(30,58,138,0) 40%),
+ radial-gradient(60% 50% at 50% 0%,rgba(79,70,229,.18),transparent 70%),#05062a}
+html.glass .side{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.02))!important;-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(165,190,255,.30)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),inset 0 0 18px rgba(147,180,255,.10),0 12px 40px rgba(2,4,30,.45)!important;border-width:0 1px 0 0!important;border-radius:0!important}
+html.glass header.topbar{background:rgba(5,6,42,.35)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid rgba(165,190,255,.12)!important}
+html.glass .sec,html.glass .xw,html.glass .tbl,html.glass .card,html.glass .abcol,html.glass .upcol,html.glass .gt,html.glass .uqr,html.glass .bff,html.glass .hc,html.glass .kc,html.glass .abkc,html.glass .upkc,html.glass .pw{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.025))!important;-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(165,190,255,.30)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),inset 0 0 18px rgba(147,180,255,.10),0 12px 40px rgba(2,4,30,.45)!important;border-radius:22px!important}
+html.glass .abkc,html.glass .kc,html.glass .upkc,html.glass .hc{padding:16px 20px!important}
+html.glass .abkc b,html.glass .kc b,html.glass .upkc b,html.glass .hc b{font-size:34px!important;font-weight:500!important;letter-spacing:-.03em;color:#fff!important}
+html.glass .abkc i,html.glass .kc i,html.glass .upkc i,html.glass .hc i{color:#c9d2f4!important;font-style:normal;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+html.glass .abkc.bad,html.glass .kc.bad{border-color:rgba(253,164,175,.55)!important;box-shadow:inset 0 0 22px rgba(251,113,133,.14),0 12px 40px rgba(2,4,30,.45)!important}
+html.glass .abkc.warn,html.glass .kc.warn{border-color:rgba(253,224,140,.5)!important;box-shadow:inset 0 0 22px rgba(251,191,36,.12),0 12px 40px rgba(2,4,30,.45)!important}
+html.glass .abkc.good{border-color:rgba(134,239,172,.45)!important}
+html.glass .kc.on{border-color:#c7d6ff!important;box-shadow:inset 0 0 26px rgba(147,180,255,.25),0 0 0 1px #c7d6ff!important}
+html.glass .ptitle h1{font:500 26px/1.1 Inter!important;letter-spacing:-.02em;color:#fff}
+html.glass .ptitle h1 em{font-style:normal;color:#9db7ff}
+html.glass .ptitle p{color:#a9b4dc}
+html.glass .brand .mark{background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.05));color:#fff;border:1px solid rgba(190,210,255,.55);border-radius:14px;box-shadow:inset 0 0 12px rgba(160,190,255,.3)}
 html.glass .brand b{color:#fff}
-html.glass nav#nav button{color:#c7cff0!important;border-radius:12px}
-html.glass nav#nav button:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
-html.glass nav#nav button[aria-current=true]{background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
-html.glass #fleets,html.glass .grp2{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:12px}
-html.glass #fleets button[aria-pressed=true],html.glass .grp2 button[aria-pressed=true],html.glass .chips button[aria-pressed=true]{background:rgba(255,255,255,.9)!important;color:#06132a!important;border-color:transparent!important}
-html.glass button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#eef2ff;border-radius:10px}
-html.glass button:hover{background:rgba(255,255,255,.13)}
-html.glass button.primary,html.glass .btnfake.primary,html.glass #briefbtn{background:linear-gradient(135deg,#22d3ee,#14b8a6)!important;border:1px solid rgba(255,255,255,.3)!important;color:#fff!important;box-shadow:0 8px 24px rgba(20,184,166,.40)!important}
+html.glass nav#nav button{color:#c9d2f4!important;border-radius:14px;border:1px solid transparent}
+html.glass nav#nav button:hover{background:rgba(255,255,255,.06)!important;color:#fff!important}
+html.glass nav#nav button[aria-current=true]{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03))!important;color:#fff!important;border-color:rgba(165,190,255,.40)!important;box-shadow:inset 0 0 14px rgba(147,180,255,.18)}
+html.glass #fleets,html.glass .grp2{background:rgba(255,255,255,.05)!important;border:1px solid rgba(165,190,255,.22)!important;border-radius:14px}
+html.glass #fleets button[aria-pressed=true],html.glass .grp2 button[aria-pressed=true],html.glass .chips button[aria-pressed=true]{background:rgba(255,255,255,.92)!important;color:#0a0f3a!important;border-color:transparent!important}
+html.glass button{background:rgba(255,255,255,.06);border:1px solid rgba(165,190,255,.28);color:#eef2ff;border-radius:12px}
+html.glass button:hover{background:rgba(255,255,255,.12)}
+html.glass button.primary,html.glass .btnfake.primary,html.glass #briefbtn{background:linear-gradient(160deg,#5b7cff,#3b4fd8)!important;border:1px solid rgba(200,215,255,.45)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 24px rgba(59,79,216,.45)!important}
 html.glass button.danger{color:#fda4af;border-color:rgba(251,113,133,.4)}
-html.glass input,html.glass select,html.glass textarea{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.16)!important;color:#f1f5ff!important;border-radius:10px}
-html.glass select option{background:#141a3a;color:#fff}
-html.glass input:focus,html.glass select:focus,html.glass textarea:focus{border-color:#5eead4!important;outline:none;box-shadow:0 0 0 3px rgba(94,234,212,.22)}
-html.glass th{background:rgba(255,255,255,.04)!important;color:#a5b0d4!important;border-bottom:1px solid rgba(255,255,255,.10)!important}
-html.glass td{border-bottom-color:rgba(255,255,255,.07)!important}
+html.glass input,html.glass select,html.glass textarea{background:rgba(255,255,255,.06)!important;border:1px solid rgba(165,190,255,.25)!important;color:#f2f5ff!important;border-radius:12px}
+html.glass select option{background:#10154a;color:#fff}
+html.glass input:focus,html.glass select:focus,html.glass textarea:focus{border-color:#9db7ff!important;outline:none;box-shadow:0 0 0 3px rgba(157,183,255,.22)}
+html.glass th{background:rgba(255,255,255,.03)!important;color:#a9b4dc!important;border-bottom:1px solid rgba(165,190,255,.14)!important}
+html.glass td{border-bottom-color:rgba(165,190,255,.08)!important}
 html.glass tbody tr:hover td{background:rgba(255,255,255,.04)!important}
-html.glass .lnk,html.glass td a,html.glass a{color:#5eead4}
-html.glass .av{background:linear-gradient(135deg,rgba(45,212,191,.35),rgba(30,64,175,.35));color:#fff;border:1px solid rgba(255,255,255,.2)}
-html.glass .pill,html.glass .sbadge{background:rgba(255,255,255,.06)!important;border:1px solid currentColor}
-html.glass .pill.C,html.glass .sbadge.C{color:#6ee7b7!important}html.glass .pill.P,html.glass .sbadge.P{color:#fcd34d!important}html.glass .pill.X,html.glass .sbadge.X{color:#fda4af!important}html.glass .pill.D{color:#5eead4!important}
-html.glass dialog{background:rgba(20,26,60,.72)!important;-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.18)!important;border-radius:22px!important;color:#f1f5ff;box-shadow:0 30px 80px rgba(2,6,23,.6)!important}
-html.glass dialog::backdrop{background:rgba(5,8,25,.45);backdrop-filter:blur(4px)}
+html.glass .lnk,html.glass td a,html.glass a{color:#b9cbff}
+html.glass .av{background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.04));color:#fff;border:1px solid rgba(190,210,255,.45)}
+html.glass .pill,html.glass .sbadge{background:rgba(255,255,255,.05)!important;border:1px solid currentColor}
+html.glass .pill.C,html.glass .sbadge.C{color:#86efac!important}html.glass .pill.P,html.glass .sbadge.P{color:#fde68a!important}html.glass .pill.X,html.glass .sbadge.X{color:#fda4af!important}html.glass .pill.D{color:#b9cbff!important}
+html.glass dialog{background:rgba(14,18,70,.72)!important;-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);border:1px solid rgba(165,190,255,.35)!important;border-radius:24px!important;color:#f2f5ff;box-shadow:inset 0 0 24px rgba(147,180,255,.12),0 30px 80px rgba(2,4,30,.7)!important}
+html.glass dialog::backdrop{background:rgba(3,4,25,.5);backdrop-filter:blur(4px)}
 html.glass .nvban{border-color:rgba(196,181,253,.45)!important}
-html.glass .upnote,html.glass .bfw,html.glass #linkbar{background:rgba(251,191,36,.12)!important;border-color:rgba(251,191,36,.35)!important;color:#fde68a!important}
+html.glass .upnote,html.glass .bfw,html.glass #linkbar{background:rgba(251,191,36,.10)!important;border-color:rgba(251,191,36,.35)!important;color:#fde68a!important}
 html.glass .ht,html.glass .yt,html.glass .upbar,html.glass .ibar{background:rgba(255,255,255,.10)!important;border-radius:999px}
-html.glass .ibar em,html.glass .meter em{background:linear-gradient(90deg,#22d3ee,#14b8a6)!important}
-html.glass .yr.now{box-shadow:inset 3px 0 0 #5eead4}
-html.glass .stbig button.on.C{background:#34d399!important;color:#022c22!important}html.glass .stbig button.on.P{background:#fbbf24!important;color:#2a1a00!important}
-html.glass ::-webkit-scrollbar{width:10px;height:10px}html.glass ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:10px}
-html.glass .brand .mark{border-radius:50%!important}
-html.glass button.primary,html.glass #briefbtn{border-radius:12px!important}
-html.glass .sec h3::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 8px #2dd4bf;margin-right:8px;vertical-align:middle}
-html.glass nav#nav button[aria-current=true]{border-color:rgba(94,234,212,.35)!important;background:rgba(45,212,191,.14)!important}
-html.glass nav#nav button[aria-current=true] svg{color:#5eead4}
+html.glass .ibar em,html.glass .meter em{background:linear-gradient(90deg,#7c9bff,#c7d6ff)!important}
+html.glass .yr.now{box-shadow:inset 3px 0 0 #9db7ff}
+html.glass .stbig button.on.C{background:#4ade80!important;color:#052e16!important}html.glass .stbig button.on.P{background:#fbbf24!important;color:#2a1a00!important}
+html.glass ::-webkit-scrollbar{width:10px;height:10px}html.glass ::-webkit-scrollbar-thumb{background:rgba(165,190,255,.25);border-radius:10px}
+</style>
+<style>
+.pfwrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;margin-bottom:16px;align-items:start}
+@media(max-width:900px){.pfwrap{grid-template-columns:1fr}}
+.pfcard{text-align:center;padding:26px 20px 22px!important}
+.pfav{width:96px;height:96px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:500 32px Inter;color:#fff;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.04));border:1px solid rgba(190,210,255,.55);box-shadow:0 0 0 6px rgba(255,255,255,.04),inset 0 0 20px rgba(160,190,255,.3),0 10px 30px rgba(20,30,120,.5)}
+html:not(.glass) .pfav{background:var(--acc);border:0;box-shadow:none}
+.pfcard h2{margin:0;font:500 22px Inter;letter-spacing:-.01em}
+.pfcard .pr{margin:4px 0 12px;color:var(--mute);font-size:13px}
+.pfchips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.pfchips span{font-size:11px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
+.pfacts{display:flex;gap:10px;justify-content:center}
+.pfacts button{width:58px;height:58px;border-radius:16px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0!important;font-size:10.5px}
+.pfacts svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}@media(max-width:560px){.pwg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pw{min-height:130px;padding:14px!important}.pw .pb{font-size:26px}}
+.pw{padding:16px 18px!important;min-height:150px;display:flex;flex-direction:column;border-radius:22px!important;background:var(--panel);border:1px solid var(--line)}
+.pw .pl{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.pw .pb{font:500 34px/1.05 Inter;letter-spacing:-.03em;margin:8px 0 2px}.pw .pb small{font-size:14px;font-weight:400;color:var(--mute);margin-left:6px;letter-spacing:0}
+.pw .ps{font-size:13px;margin-top:auto;padding-top:8px;border-left:2px solid currentColor;padding-left:8px;line-height:1.35}
+.pw .ps em{display:block;font-style:normal;color:var(--mute);font-size:12px}
+.pw.ok .ps{color:#86efac}.pw.warn .ps{color:#fde68a}.pw.bad .ps{color:#fda4af}.pw.nn .ps{color:var(--mute)}
+html:not(.glass) .pw.ok .ps{color:#16a34a}html:not(.glass) .pw.warn .ps{color:#b45309}html:not(.glass) .pw.bad .ps{color:#dc2626}
+html.glass .pw.bad{border-color:rgba(253,164,175,.55)!important}html.glass .pw.warn{border-color:rgba(253,224,140,.45)!important}
+.pw .pbtn{margin-top:10px;align-self:flex-start;font-size:12px;padding:5px 12px}
+.pdots{display:flex;gap:7px;margin-top:auto;padding-top:10px}
+.pdots span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--mute)}
+.pdots i{width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(200,215,255,.6);display:flex;align-items:center;justify-content:center;font-size:9px;font-style:normal;color:#0a0f3a}
+.pdots i.ok{background:#c7d6ff;border-color:#c7d6ff}.pdots i.w{background:#fde68a;border-color:#fde68a}.pdots i.x{background:#fda4af;border-color:#fda4af}
 </style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
@@ -1884,7 +1904,7 @@ function nvisCell(p){const v=nvisInfo(p);if(!v)return'<span class="note">—</sp
 async function quickBookNV(pid,k,w){const p=pById(pid);const lab=k==="NVE"?"NVIS EP":"NVIS REC";const b={id:newId(),fleet:"AW139",week:w,kind:"OTHER",label:lab,pilot:pid,pilotName:"",status:"PLANNED",source:"app",days:[{t:k==="NVE"?"NVIS REC EP (1 h, SIM)":"NVIS REC – GS 1 h · NP 2 h · EP 1 h",d:add(w,3)}]};await saveBooking(b);toast(`Booked <b>${esc(p.name)}</b> · ${NVL[k]} · week of ${nice(w)}`,()=>delBooking(b.id))}
 
 /* ---------- dashboard with charts ---------- */
-const isCr=()=>document.documentElement.classList.contains("crimson");const isGl=()=>document.documentElement.classList.contains("glass");const CC={get sched(){return isGl()?"#2dd4bf":isCr()?"#ff1f5a":isDeck()?"#34d399":"#16a34a"},get need(){return isGl()?"rgba(255,255,255,.22)":isCr()?"#55555f":isDeck()?"#f5a524":"#d97706"},get over(){return isGl()?"#fb7185":isCr()?"#ff9a3d":isDeck()?"#fb5a6e":"#dc2626"},get done(){return isGl()?"#c4b5fd":isCr()?"#e9e9ee":isDeck()?"#3dd6f5":"#2563eb"},track:"var(--off)",ink:"var(--ink)",mute:"var(--mute)"};
+const isCr=()=>document.documentElement.classList.contains("crimson");const isGl=()=>document.documentElement.classList.contains("glass");const CC={get sched(){return isGl()?"#7c9bff":isCr()?"#ff1f5a":isDeck()?"#34d399":"#16a34a"},get need(){return isGl()?"rgba(255,255,255,.20)":isCr()?"#55555f":isDeck()?"#f5a524":"#d97706"},get over(){return isGl()?"#fb7185":isCr()?"#ff9a3d":isDeck()?"#fb5a6e":"#dc2626"},get done(){return isGl()?"#e0e7ff":isCr()?"#e9e9ee":isDeck()?"#3dd6f5":"#2563eb"},track:"var(--off)",ink:"var(--ink)",mute:"var(--mute)"};
 const avatar=(name,sz)=>{const ini=String(name||"?").split(/\s+/).filter(Boolean);const t=((ini[0]||"?")[0]+(ini.length>1?ini[ini.length-1][0]:"")).toUpperCase();return`<span class="av${sz?" "+sz:""}" aria-hidden="true">${esc(t)}</span>`};
 const isDeck=()=>document.documentElement.dataset.theme==="deck";
 function tipAttr(t){return` data-tip="${esc(t)}"`}
@@ -2302,12 +2322,11 @@ function profile(){
  const p=pById(profileId)||FP()[0];if(!p){$("#view").innerHTML='<p>No pilots yet.</p>';return}profileId=p.id;
  const bs=B.filter(b=>b.pilot===p.id).sort((a,b)=>first(a)<first(b)?1:-1);
  const line=(f,k)=>{const s=planState(p,k,f);const c=currency(p,f)[k];const w=k==="PC"?pcWithRec(p,f):null;if(w)return`<tr><td>${f} PC</td><td>${c&&c.last?(c.assumed?`assumed done ${MON[+c.last.slice(5,7)-1]} ${c.last.slice(0,4)}`:`last done ${esc(short(c.last))} ${c.last.slice(0,4)}`):'<span class="note">no record</span>'}</td><td>${w.b?`Included in the recurrent ${esc(span(w.b))}`:`Comes with the recurrent (${ymTxt(w.recDue)})`} · next PC due ${ymTxt(w.due)} · grace ${ymTxt(w.grace)}</td><td></td></tr>`;return`<tr><td>${f} ${k==="REC"?"Recurrent":"PC"}</td><td>${c&&c.last?`${c.assumed?`assumed done ${MON[+c.last.slice(5,7)-1]} ${c.last.slice(0,4)}`:`last done ${esc(short(c.last))} ${c.last.slice(0,4)}`}`:'<span class="note">no record</span>'}</td><td>${s.st==="SCHED"?`${stPill(s.b.status)} ${esc(span(s.b))}`:s.nd?`${s.st==="OVERDUE"?'<span class="red">Overdue</span> – ':s.st==="PENDING"?'<span class="amb">To plan</span> – ':""}due ${ymTxt(s.nd.due)} · ${ymNum(s.nd.grace)===ymNum(s.nd.due)?'<span class="red">no grace</span>':"grace "+ymTxt(s.nd.grace)}`:"set base month"}</td><td class="r">${s.st==="SCHED"?"":`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="${k}">Book</button>`}</td></tr>`};
- $("#view").innerHTML=`<div class="bar"><button data-goback="1">← Back to ${esc(VNAME[backTo.view]||"Crew")}</button></div>
- ${p.inactive?`<div class="sec" style="border-color:#f0525a!important;display:flex;gap:12px;align-items:center;justify-content:space-between"><span><b>Removed</b> · ${esc(p.leftReason||"")} ${p.leftOn?esc(nice(p.leftOn)):""} – not shown in Due list or Crew</span><button class="primary sm" data-restore="${esc(p.id)}">Restore</button></div>`:""}<div class="sec"><div class="phead">${avatar(p.name,"lg")}<div><h2 style="margin:0;font-size:26px">${esc(p.name)}</h2><p class="note" style="margin:2px 0 12px">${esc(p.role)} · EPN ${esc(p.epn)} · base month <b>${baseTxt(p)}</b>${fleetsOf(p).length>1?` <small>(${fleetsOf(p).map(f=>`${f} ${esc(bOf(p,f)||"—")}`).join(" · ")})</small>`:""}${p.nvis&&p.nvis.req&&p.nvis.base?` · NVIS base <b>${esc(p.nvis.base)}</b>`:""} · ${esc(fleetsOf(p).join(" / "))}${p.email?" · "+esc(p.email):""}</p><button class="sm" data-manual="${esc(p.id)}">✎ Manual booking</button></div></div>
- <table class="simple"><tbody>${fleetsOf(p).flatMap(f=>[line(f,"REC"),line(f,"PC")]).join("")}${(()=>{const v=nvisInfo(p);if(!v)return"";return`<tr><td>AW139 NVIS</td><td>${v.rec?`last done ${esc(short(v.rec.done||""))} ${esc((v.rec.done||"").slice(0,4))}`:'<span class="note">no record</span>'}</td><td>${nvisCell(p)}${v.note?`<small>${esc(v.note)}</small>`:""}</td><td class="r">${v.NVE&&v.NVE.st!=="SCHED"?`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="NVE">Book EP</button>`:v.NVR&&v.NVR.st!=="SCHED"&&v.NVR.st!=="LATER"?`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="NVR">Book NVIS</button>`:""}</td></tr>`})()}</tbody></table></div>
+ $("#view").innerHTML=`${p.inactive?`<div class="sec" style="border-color:#f0525a!important;display:flex;gap:12px;align-items:center;justify-content:space-between"><span><b>Removed</b> · ${esc(p.leftReason||"")} ${p.leftOn?esc(nice(p.leftOn)):""} – not shown in Due list or Crew</span><button class="primary sm" data-restore="${esc(p.id)}">Restore</button></div>`:""}${pilotWidgets(p,bs)}<details class="sec" id="pffull"><summary><b>Full status table</b></summary><div class="phead" style="margin-top:12px">${avatar(p.name,"lg")}<div><h2 style="margin:0;font-size:26px">${esc(p.name)}</h2><p class="note" style="margin:2px 0 12px">${esc(p.role)} · EPN ${esc(p.epn)} · base month <b>${baseTxt(p)}</b>${fleetsOf(p).length>1?` <small>(${fleetsOf(p).map(f=>`${f} ${esc(bOf(p,f)||"—")}`).join(" · ")})</small>`:""}${p.nvis&&p.nvis.req&&p.nvis.base?` · NVIS base <b>${esc(p.nvis.base)}</b>`:""} · ${esc(fleetsOf(p).join(" / "))}${p.email?" · "+esc(p.email):""}</p><button class="sm" data-manual="${esc(p.id)}">✎ Manual booking</button></div></div>
+ <table class="simple"><tbody>${fleetsOf(p).flatMap(f=>[line(f,"REC"),line(f,"PC")]).join("")}${(()=>{const v=nvisInfo(p);if(!v)return"";return`<tr><td>AW139 NVIS</td><td>${v.rec?`last done ${esc(short(v.rec.done||""))} ${esc((v.rec.done||"").slice(0,4))}`:'<span class="note">no record</span>'}</td><td>${nvisCell(p)}${v.note?`<small>${esc(v.note)}</small>`:""}</td><td class="r">${v.NVE&&v.NVE.st!=="SCHED"?`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="NVE">Book EP</button>`:v.NVR&&v.NVR.st!=="SCHED"&&v.NVR.st!=="LATER"?`<button class="primary sm" data-bookfor="${esc(p.id)}" data-bk="NVR">Book NVIS</button>`:""}</td></tr>`})()}</tbody></table></details>
  <div class="sec"><h3>Rotation</h3><div class="f"><label>First day of any ON rotation<input type="date" data-pf="rot" value="${esc(p.rot||"")}"></label><label>ON days<input type="number" data-pf="rotOn" value="${esc(p.rotOn||"")}" placeholder="${G.on}"></label><label>OFF days<input type="number" data-pf="rotOff" value="${esc(p.rotOff||"")}" placeholder="${G.off}"></label></div>
  <p>${p.rot?`<b>${esc(nextOn(p))}</b> · ${onD(p)} ON / ${offD(p)} OFF`:'<span class="note">Not set – enter it so booking can show ON/OFF weeks.</span>'}</p></div>
- <div class="sec"><h3>Training history · ${bs.length}</h3>${bs.length?`<table class="simple"><tbody>${bs.map(b=>`<tr class="click" data-open="${esc(b.id)}"><td>${esc(fleetOf(b))} ${esc(kindName(b))}</td><td>${esc(dspan(b))}</td><td class="r">${stPill(b.status)}</td></tr>`).join("")}</tbody></table>`:'<p class="note">No training yet.</p>'}</div>
+ <div class="sec" id="pfhist"><h3>Training history · ${bs.length}</h3>${bs.length?`<table class="simple"><tbody>${bs.map(b=>`<tr class="click" data-open="${esc(b.id)}"><td>${esc(fleetOf(b))} ${esc(kindName(b))}</td><td>${esc(dspan(b))}</td><td class="r">${stPill(b.status)}</td></tr>`).join("")}</tbody></table>`:'<p class="note">No training yet.</p>'}</div>
  <details class="sec" id="pfedit" ${window._pfOpen===profileId?"open":""}><summary><b>Edit details</b> – name, EPN, base month, NVIS, fleets, email, training done elsewhere</summary>
  <div class="f" style="margin-top:10px"><label>Name<input data-pf="name" value="${esc(p.name)}"></label><label>EPN<input data-pf="epn" value="${esc(p.epn)}"></label>
  <label>Role<select data-pf="role">${["PIC","SIC"].map(r=>`<option ${p.role===r?"selected":""}>${r}</option>`).join("")}</select></label>
@@ -2322,6 +2341,35 @@ function profile(){
  <div class="f"><label>REC started<input type="date" data-pf="recFrom" value="${esc(p.recFrom||"")}" max="${today}"></label><label>REC finished<input type="date" data-pf="recTo" value="${esc(p.recTo||"")}" max="${today}"></label><label>PC started<input type="date" data-pf="pcFrom" value="${esc(p.pcFrom||"")}" max="${today}"></label><label>PC finished<input type="date" data-pf="pcTo" value="${esc(p.pcTo||"")}" max="${today}"></label></div>
  ${p.inactive?"":`<p style="margin-top:14px"><button class="danger" data-rmp="${esc(p.id)}">Remove ${esc(p.name)} from crew (resigned / left)</button></p>`}</details>`;
 }
+
+function pilotWidgets(p,bs){
+ const ini=String(p.name||"?").split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join("").toUpperCase();
+ const ic={book:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M12 13v5M9.5 15.5h5"/></svg>',hist:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>'};
+ const cls=st=>({SCHED:"ok",PENDING:"warn",OVERDUE:"bad",LATER:"nn",NOBASE:"nn"}[st]||"nn");
+ const big=nd=>{const t=String(ymTxt(nd.due)).replace(/<[^>]*>/g,"").split(" ");return`${esc(t[0]||"")}<small>${esc(t[1]||"")}</small>`};
+ const tile=(lab,s,k)=>{let b,sub,btn="";
+  if(!s){b="—";sub="No record";}
+  else if(s.st==="SCHED"){const d=dspan(s.b);b=esc(short(first(s.b)));sub=`Booked · ${esc(d)}<em>${esc(s.b.status==="CONFIRMED"?"Confirmed":s.b.status==="COMPLETED"?"Completed":"Planned")}</em>`}
+  else if(s.st==="NOBASE"){b="—";sub="Set base month"}
+  else{b=big(s.nd);const g=String(ymTxt(s.nd.grace)).replace(/<[^>]*>/g,"");sub=`${s.st==="OVERDUE"?"Overdue":s.st==="PENDING"?"To plan":"Not due yet"}<em>${ymNum(s.nd.grace)===ymNum(s.nd.due)?"no grace":"grace "+esc(g)}</em>`;
+   if(s.st!=="LATER")btn=`<button class="primary pbtn" data-bookfor="${esc(p.id)}" data-bk="${k}">Book</button>`}
+  return`<div class="pw ${s?cls(s.st):"nn"}"><span class="pl">${lab}</span><div class="pb">${b}</div><div class="ps">${sub}</div>${btn}</div>`};
+ let w="";
+ for(const f of fleetsOf(p)){w+=tile(`${f} · Recurrent`,planState(p,"REC",f),"REC");w+=tile(`${f} · PC`,planState(p,"PC",f),"PC")}
+ const v=nvisInfo(p);if(v){if(v.NVE)w+=tile("NVIS · 1 h EP",v.NVE,"NVE");if(v.NVR)w+=tile("NVIS · Recurrent",v.NVR,"NVR")}
+ const fl=fleetsOf(p);
+ w+=`<div class="pw nn"><span class="pl">Base month</span><div class="pb">${esc(bOf(p,fl[0])||"—")}${fl.length>1?`<small>${esc(fl[0])}</small>`:""}</div><div class="ps" style="color:var(--mute)">${fl.length>1?fl.slice(1).map(f=>`${esc(f)} ${esc(bOf(p,f)||"—")}`).join(" · "):"Recurrent / PC cycle"}${p.nvis&&p.nvis.req&&p.nvis.base?`<em>NVIS ${esc(p.nvis.base)}</em>`:""}</div></div>`;
+ const cur=p.cur||{};const cv=CUR.filter(([k])=>cur[k]);const okN=cv.filter(([k])=>curSt(cur[k])==="ok").length;const bad=cv.some(([k])=>curSt(cur[k])==="x"),warn=cv.some(([k])=>curSt(cur[k])==="w");
+ w+=`<div class="pw ${bad?"bad":warn?"warn":cv.length?"ok":"nn"}"><span class="pl">Currency</span><div class="pb">${okN}<small>of ${CUR.length} valid</small></div><div class="pdots">${CUR.map(([k,n])=>{const c=curSt(cur[k]);return`<span title="${esc(n)}${cur[k]?" – "+esc(nice(cur[k])):""}"><i class="${c}">${c==="ok"?"✓":c==="x"?"!":""}</i>${esc(n.slice(0,4))}</span>`}).join("")}</div></div>`;
+ if(p.rot){const t=String(nextOn(p)).replace(/<[^>]*>/g,"");w+=`<div class="pw nn"><span class="pl">Rotation</span><div class="pb">${/^ON/.test(t)?"ON":"OFF"}<small>${onD(p)}/${offD(p)}</small></div><div class="ps" style="color:var(--mute)">${esc(t)}<em>${p.expat?"Expat":"Local"}</em></div></div>`}
+ const last=bs.slice(0,7).reverse();
+ w+=`<div class="pw nn"><span class="pl">Training history</span><div class="pb">${bs.length}<small>courses</small></div><div class="pdots">${last.map(b=>`<span title="${esc(kindName(b))} ${esc(dspan(b))}"><i class="${b.status==="COMPLETED"||b.status==="CONFIRMED"?"ok":b.status==="PLANNED"?"w":""}">${b.status==="COMPLETED"?"✓":""}</i>${esc(String(kindName(b)).slice(0,3))}</span>`).join("")||'<span>none yet</span>'}</div></div>`;
+ const firstDue=["REC","PC"].find(k=>fl.some(f=>{const s=planState(p,k,f);return s.st!=="SCHED"}))||"REC";
+ return`<div class="pfwrap"><div class="sec pfcard"><div class="pfav">${esc(ini)}</div><h2>${esc(p.name)}</h2><p class="pr">${esc(p.role||"")} · EPN ${esc(p.epn||"—")}</p>
+ <div class="pfchips">${fl.map(f=>`<span>${esc(f)}</span>`).join("")}<span>${p.expat?"Expat":"Local"}</span>${p.inactive?"<span>Removed</span>":""}</div>
+ <div class="pfacts"><button class="primary" data-bookfor="${esc(p.id)}" data-bk="${firstDue}">${ic.book}Book</button><button data-pfgo="pfhist">${ic.hist}History</button><button data-pfgo="pfedit">${ic.edit}Edit</button><button data-goback="1">${ic.back}Back</button></div></div>
+ <div class="pwg">${w}</div></div>`}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-pfgo]");if(!g)return;const el=document.getElementById(g.dataset.pfgo);if(!el)return;if(el.tagName==="DETAILS"){el.open=true;window._pfOpen=profileId}el.scrollIntoView({behavior:"smooth",block:"start"})});
 $("#view").addEventListener("change",e=>{if(e.target.id==="psel"){profileId=e.target.value;profile()}});
 
 async function delPilot(id){if(!db)return;try{await db.doc("pilots/"+id).delete()}catch(e){setStatus("Delete failed ("+e.code+").")}}

@@ -4,8 +4,8 @@
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#06132a",
- "theme_color": "#06132a",
+ "background_color": "#05062a",
+ "theme_color": "#05062a",
  "description": "Simulator training planner for AW139, H145 and H160 crews.",
  "icons": [
   {
