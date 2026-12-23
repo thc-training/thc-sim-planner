@@ -104,36 +104,36 @@ body.locked #lockv{display:flex}body.locked .shell{visibility:hidden}
 html.noanim .lkbg *{animation:none!important}html.noanim .lkbg .sk,html.noanim .lkbg .pt{display:none}
 </style>
 <style>
-#lockv.lw{background:radial-gradient(120% 120% at 0% 100%,#6f9cf0 0%,#3f5fb4 35%,#27397a 70%,#1c2a5e 100%)!important;padding:24px}
+#lockv.lw{background:radial-gradient(circle at 62% 128%,#1f3f8f 0,#173276 30%,rgba(23,50,118,0) 52%),radial-gradient(circle at 115% 125%,#2a4fa8 0,#1b3a86 18%,rgba(27,58,134,0) 34%),radial-gradient(60% 50% at 50% 0%,rgba(37,99,235,.22),transparent 70%),#030a22!important;padding:24px}
 #lockv.lw::before,#lockv.lw::after{display:none}
 .lwin{position:relative;width:min(1080px,100%);height:min(620px,calc(100vh - 48px));border-radius:22px;overflow:hidden;display:grid;grid-template-columns:minmax(280px,380px) 1fr;grid-template-rows:auto 1fr;color:#eef3ff;font-family:Inter,system-ui,sans-serif;
- background:radial-gradient(60% 80% at 58% 45%,#123a7a 0%,#0b2350 35%,#050d2a 70%,#030716 100%);box-shadow:0 40px 90px rgba(5,10,40,.55),0 0 0 1px rgba(255,255,255,.06);animation:lkIn .7s cubic-bezier(.2,.8,.2,1)}
+ background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015)),radial-gradient(60% 80% at 60% 45%,rgba(30,64,175,.45) 0%,rgba(8,20,60,.2) 60%,transparent 100%),rgba(5,12,40,.7);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(165,190,255,.28);box-shadow:inset 0 0 40px rgba(147,180,255,.08),0 40px 90px rgba(2,6,30,.6);animation:lkIn .7s cubic-bezier(.2,.8,.2,1)}
 .lwtop{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:26px 34px 0;z-index:2}
-.lwlogo{display:flex;align-items:center;gap:10px;font:600 17px Inter,system-ui;color:#7cc4ff}
+.lwlogo{display:flex;align-items:center;gap:10px;font:600 17px Inter,system-ui;color:#fff}
 .lwlogo i{width:30px;height:22px;position:relative}.lwlogo i::before,.lwlogo i::after{content:"";position:absolute;top:0;width:18px;height:22px;transform:skewX(-28deg);border-radius:4px}
-.lwlogo i::before{left:2px;background:linear-gradient(160deg,#7cc4ff,#2f7de1)}.lwlogo i::after{left:12px;background:linear-gradient(160deg,#4aa3ff,#1d4fb8);opacity:.85}
+.lwlogo i::before{left:2px;background:linear-gradient(160deg,#c7d6ff,#5b7cff)}.lwlogo i::after{left:12px;background:linear-gradient(160deg,#5b7cff,#3b4fd8);opacity:.85}
 .lwdate{font:500 12px Inter,system-ui;letter-spacing:.08em;text-transform:uppercase;color:#c9d6f5}
 .lwl{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 36px 30px;z-index:2}
-.lwav{width:62px;height:62px;border-radius:50%;background:#58b6f0;display:flex;align-items:center;justify-content:center;margin-bottom:26px;box-shadow:0 8px 24px rgba(88,182,240,.35)}
+.lwav{width:66px;height:66px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.05));border:1px solid rgba(190,210,255,.55);display:flex;align-items:center;justify-content:center;margin-bottom:26px;box-shadow:inset 0 0 16px rgba(160,190,255,.3),0 10px 30px rgba(20,30,120,.5)}
 .lwl form{width:100%;max-width:250px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;text-align:center;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none}
 .lwl .lkf{margin-bottom:14px}.lwl .lkf label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.lwl .lki input{height:44px;border-radius:999px!important;background:rgba(255,255,255,.02)!important;border:1px solid rgba(140,170,230,.45)!important;padding:0 44px 0 18px;font-size:14px;color:#fff}
+.lwl .lki input{height:46px;border-radius:14px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(165,190,255,.30)!important;padding:0 44px 0 18px;font-size:14px;color:#fff}
 .lwl .lki input::placeholder{color:#9fb0d6}
-.lwl .lki input:focus{border-color:#58b6f0!important;box-shadow:0 0 0 3px rgba(88,182,240,.2)}
-#lockv .lwl .lkgo{width:150px;height:44px;margin-top:16px;border-radius:999px!important;background:linear-gradient(90deg,#4aa8dd,#6cc3ee)!important;border:0!important;color:#fff!important;font:600 14px Inter,system-ui;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 10px 26px rgba(76,170,225,.35)!important}
+.lwl .lki input:focus{border-color:#9db7ff!important;box-shadow:0 0 0 3px rgba(157,183,255,.22)}
+#lockv .lwl .lkgo{width:100%;height:46px;margin-top:10px;border-radius:14px!important;background:linear-gradient(160deg,#5b7cff,#2f56e0)!important;border:1px solid rgba(200,215,255,.45)!important;color:#fff!important;font:600 14px Inter,system-ui;letter-spacing:.04em;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 26px rgba(59,79,216,.45)!important}
 .lwl .lkerr{margin-top:12px}.lwl .lkfoot{margin-top:14px;color:#9fb0d6;font-size:12px}
 .lwl #lksub{display:none}
 .lwr{position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 0 40px 5%;z-index:3}
-.lwr h2{margin:0;font:800 clamp(40px,5.6vw,76px)/1.08 Inter,system-ui;letter-spacing:.01em;text-transform:uppercase;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.35)}
-.lwr #lkt{margin:16px 0 0;font:500 22px Inter,system-ui;color:#c9d6f5}.lwr #lkt em{font-style:normal;color:#d9e85a}
-.lwsh{position:absolute;pointer-events:none;z-index:1;background:linear-gradient(225deg,#2a2a12 0%,#8f9a2a 45%,#dfe55a 100%);border-radius:44px}
-.lwsh.s1{width:400px;height:400px;right:-250px;top:50%;margin-top:-200px;transform:rotate(45deg);animation:lwF1 9s ease-in-out infinite}
-.lwsh.s2{width:240px;height:240px;left:calc(380px + 3%);bottom:-170px;transform:rotate(45deg);border-radius:34px;background:linear-gradient(135deg,#e6ec60,#b9c23a);animation:lwF2 11s ease-in-out infinite}
-.lwsh.s3{width:70px;height:70px;right:24%;top:14%;transform:rotate(45deg);border-radius:16px;opacity:.35;background:linear-gradient(135deg,#e6ec60,#58b6f0);animation:lwF2 13s ease-in-out infinite reverse}
-@keyframes lwF1{0%,100%{transform:rotate(45deg) translate(0,0)}50%{transform:rotate(49deg) translate(-14px,10px)}}
-@keyframes lwF2{0%,100%{transform:rotate(45deg) translate(0,0)}50%{transform:rotate(41deg) translate(10px,-12px)}}
+.lwr h2{margin:0;font:300 clamp(40px,5.4vw,72px)/1.05 Inter,system-ui;letter-spacing:-.03em;color:#fff}.lwr h2 b{font-weight:700;background:linear-gradient(90deg,#c7d6ff,#7c9bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lwr #lkt{margin:16px 0 0;font:500 22px Inter,system-ui;color:#c9d6f5}.lwr #lkt em{font-style:normal;color:#9db7ff}
+.lwsh{position:absolute;pointer-events:none;z-index:1;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(199,214,255,.55),rgba(91,124,255,.35) 35%,rgba(30,58,160,.25) 70%,rgba(10,20,70,.2));border:1px solid rgba(190,210,255,.35);box-shadow:inset -20px -30px 60px rgba(5,10,40,.45),inset 10px 10px 30px rgba(255,255,255,.12),0 0 60px rgba(70,110,255,.25)}
+.lwsh.s1{width:420px;height:420px;right:-170px;top:50%;margin-top:-210px;animation:lwF1 12s ease-in-out infinite}.lwsh.s1::after{content:"";position:absolute;inset:-46px;border-radius:50%;border:1px dashed rgba(165,190,255,.28);animation:hSpin2 60s linear infinite}@keyframes hSpin2{to{transform:rotate(360deg)}}
+.lwsh.s2{width:200px;height:200px;left:calc(380px + 6%);bottom:-110px;animation:lwF2 14s ease-in-out infinite}
+.lwsh.s3{width:56px;height:56px;right:30%;top:15%;opacity:.8;animation:lwF2 10s ease-in-out infinite reverse}
+@keyframes lwF1{0%,100%{transform:translate(0,0)}50%{transform:translate(-16px,12px)}}
+@keyframes lwF2{0%,100%{transform:translate(0,0)}50%{transform:translate(12px,-14px)}}
 .lwglow{position:absolute;left:40%;top:30%;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(60,130,255,.35),transparent 65%);filter:blur(10px);animation:hzP 6s ease-in-out infinite;pointer-events:none}
-@media (max-width:760px){.lwin{grid-template-columns:1fr;grid-template-rows:auto auto 1fr;height:auto;min-height:calc(100vh - 48px)}.lwr{order:-1;grid-row:2;padding:30px 30px 0;justify-content:flex-start}.lwl{grid-row:3;padding-top:24px}.lwr h2{font-size:46px}.lwsh.s1{width:260px;height:260px;right:-150px;top:120px;margin-top:0}.lwsh.s2{left:auto;right:12%;width:160px;height:160px;bottom:-120px}.lwdate{display:none}.lwsh.s3{display:none}}
+@media (max-width:760px){.lwin{grid-template-columns:1fr;grid-template-rows:auto auto 1fr;height:auto;min-height:calc(100vh - 48px)}.lwr{order:-1;grid-row:2;padding:30px 30px 0;justify-content:flex-start}.lwl{grid-row:3;padding-top:24px}.lwr h2{font-size:46px}.lwsh.s1{width:240px;height:240px;right:-120px;top:110px;margin-top:0}.lwsh.s2{left:auto;right:10%;width:140px;height:140px;bottom:-80px}.lwdate{display:none}.lwsh.s3{display:none}}
 @media (prefers-reduced-motion:reduce){.lwsh,.lwglow{animation:none!important}}
 html.noanim .lwsh,html.noanim .lwglow{animation:none!important}
 </style>
@@ -146,7 +146,7 @@ html.noanim .lwsh,html.noanim .lwglow{animation:none!important}
 <div class="lkf" id="lkpw2f" hidden><label for="lkpw2">Confirm password</label><div class="lki"><input id="lkpw2" type="password" autocomplete="new-password" placeholder="Confirm password"></div></div>
 <button class="lkgo" id="lkgo" type="submit">Login</button><div class="lkerr" id="lkerr" aria-live="polite"></div>
 <div class="lkfoot" id="lkfoot">Forgot your password? <a id="lkforgot">Help</a></div></form></div>
-<div class="lwr"><i class="lwglow" aria-hidden="true"></i><h2 id="lkbig">Welcome<br>back.</h2><p id="lkt"></p></div>
+<div class="lwr"><i class="lwglow" aria-hidden="true"></i><h2 id="lkbig">Welcome<br><b>back.</b></h2><p id="lkt"></p></div>
 <i class="lwsh s1" aria-hidden="true"></i><i class="lwsh s2" aria-hidden="true"></i><i class="lwsh s3" aria-hidden="true"></i>
 </div></div>
 <div class="shell">
@@ -2750,7 +2750,7 @@ render();
   $l("lkpw").autocomplete=m==="setup"?"new-password":"current-password";
   $l("lkt").innerHTML=m==="setup"?"Create your <em>password</em>":((()=>{let n=(L&&L.name)||"";try{n=localStorage.getItem("simName")||n}catch(e){}return n?`Hello, <em>${n.replace(/[&<>"]/g,"")}</em>`:"Hello<em>!</em>"})());
   $l("lksub").textContent=m==="setup"?"Protect Sim Planner on this device with a password":"Enter your password to continue";
-  $l("lkgo").textContent=m==="setup"?"Save":"Login";$l("lkbig").innerHTML=m==="setup"?"Welcome.":"Welcome<br>back.";try{$l("lwdate").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){}$l("lkfoot").hidden=m==="setup";
+  $l("lkgo").textContent=m==="setup"?"Save":"Login";$l("lkbig").innerHTML=m==="setup"?"Let's get<br><b>started.</b>":"Welcome<br><b>back.</b>";try{$l("lwdate").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){}$l("lkfoot").hidden=m==="setup";
   setTimeout(()=>(m==="setup"?$l("lkname"):$l("lkpw")).focus(),60)}
  function unlock(){document.body.classList.remove("locked");try{sessionStorage.setItem(SK,"1")}catch(e){}$l("lockbtn").hidden=!get();arm()}
  window.simLock=()=>{if(!get())return;try{sessionStorage.removeItem(SK)}catch(e){}show("login")};
