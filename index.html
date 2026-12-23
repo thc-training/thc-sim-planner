@@ -1010,16 +1010,6 @@ html.glass #gtoast{background:rgba(7,16,48,.95);-webkit-backdrop-filter:blur(20p
 @media (max-width:760px){#lknotes{margin-top:14px;gap:8px}.lkn{padding:9px 12px}.lkn:nth-child(n+4){display:none}}
 @media (prefers-reduced-motion:reduce){.lkn{animation:none;opacity:1;transform:none}}
 </style>
-<style>
-#brk{position:fixed;left:50%;bottom:28px;z-index:85;transform:translateX(-50%);width:min(420px,calc(100vw - 32px));display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:20px;background:var(--panel);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.4);animation:brIn .55s cubic-bezier(.2,.8,.2,1)}
-html.glass #brk{background:rgba(7,16,48,.95);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-color:rgba(165,190,255,.4);box-shadow:inset 0 0 20px rgba(147,180,255,.1),0 24px 60px rgba(0,0,0,.5)}
-#brk .bi{font-size:30px;animation:brSteam 2.4s ease-in-out infinite}
-#brk b{display:block;font:500 15px Inter}#brk small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
-#brk .bb{display:flex;gap:6px;margin-top:10px}#brk .bb button{font-size:12px;padding:6px 12px}
-@keyframes brIn{from{opacity:0;transform:translate(-50%,30px)}to{opacity:1;transform:translateX(-50%)}}
-@keyframes brSteam{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){#brk,#brk .bi{animation:none}}
-</style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
@@ -2554,27 +2544,6 @@ function lockNotes(){const box=document.getElementById("lknotes");if(!box)return
 window.lockNotes=lockNotes;
 setTimeout(()=>{if(document.body.classList.contains("locked"))lockNotes()},900);
 document.addEventListener("change",e=>{if(e.target.matches("[data-lknotes]")){try{localStorage.setItem("lkNotesOff",e.target.checked?"0":"1")}catch(err){}toast(e.target.checked?"Lock screen will show a notification summary":"Lock screen notifications turned off")}});
-
-const BRK={get min(){const v=localStorage.getItem("brkMin");return v===null?60:+v},get desk(){return localStorage.getItem("brkDesk")==="1"}};
-let brkStart=Date.now(),brkSnooze=0,brkHidden=0;
-const BRKTIPS=["Stand up, stretch and look away from the screen for a minute.","Grab some water and rest your eyes.","Take a short walk – your next booking will still be here.","Relax your shoulders and take a few deep breaths.","Look at something far away for 20 seconds to rest your eyes."];
-function brkShow(){if(document.getElementById("brk")||document.body.classList.contains("locked"))return;const mins=Math.round((Date.now()-brkStart)/60000);const nm=userName();const tip=BRKTIPS[Math.floor(Math.random()*BRKTIPS.length)];
- const d=document.createElement("div");d.id="brk";d.setAttribute("role","alertdialog");d.setAttribute("aria-label","Break reminder");
- d.innerHTML=`<span class="bi" aria-hidden="true">☕</span><div><b>Time for a short break${nm?", "+esc(nm):""}</b><small>You've been working for ${mins>=60?Math.floor(mins/60)+" h"+(mins%60?" "+mins%60+" min":""):mins+" min"}. ${tip}</small><div class="bb"><button class="primary" data-brk="done">Taking a break</button><button data-brk="snooze">Remind me in 10 min</button><button data-brk="off">Turn off</button></div></div>`;
- document.body.appendChild(d);try{logEvt&&0}catch(e){}
- if(BRK.desk&&"Notification"in window&&Notification.permission==="granted"&&document.hidden){try{new Notification("Time for a short break ☕",{body:`You've been working for ${mins} min. ${tip}`,tag:"simbreak"})}catch(e){}}}
-function brkTick(){const m=BRK.min;if(!m)return;if(document.body.classList.contains("locked"))return;const now=Date.now();if(brkSnooze&&now<brkSnooze)return;if(now-brkStart>=m*60000&&(!brkSnooze||now>=brkSnooze))brkShow()}
-setInterval(brkTick,30000);window.__brk={set start(v){brkStart=v},tick:()=>brkTick()};
-document.addEventListener("visibilitychange",()=>{if(document.hidden)brkHidden=Date.now();else if(brkHidden&&Date.now()-brkHidden>5*60000){brkStart=Date.now();brkSnooze=0;const b=document.getElementById("brk");if(b)b.remove()}});
-window.addEventListener("simunlocked",()=>{brkStart=Date.now();brkSnooze=0});
-document.addEventListener("click",e=>{if(e.target.closest("[data-brktest]")){brkShow();return}});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-brk]");if(!b)return;const a=b.dataset.brk,box=document.getElementById("brk");if(box)box.remove();
- if(a==="done"){brkStart=Date.now();brkSnooze=0;toast("Enjoy your break ☕ – next reminder in "+BRK.min+" min")}
- else if(a==="snooze"){brkSnooze=Date.now()+10*60000;toast("OK – I'll remind you again in 10 minutes")}
- else if(a==="off"){try{localStorage.setItem("brkMin","0")}catch(err){}toast("Break reminders turned off – turn them on again in Setup");if(view==="settings")render()}});
-document.addEventListener("change",async e=>{const t=e.target;
- if(t.matches("[data-brkmin]")){try{localStorage.setItem("brkMin",t.value)}catch(err){}brkStart=Date.now();brkSnooze=0;toast(+t.value?`Break reminder every ${t.value} min`:"Break reminders turned off")}
- if(t.matches("[data-brkdesk]")){if(t.checked&&"Notification"in window&&Notification.permission!=="granted"){let r="denied";try{r=await Notification.requestPermission()}catch(err){}if(r!=="granted"){t.checked=false;toast("The browser did not allow notifications");return}}try{localStorage.setItem("brkDesk",t.checked?"1":"0")}catch(err){}toast(t.checked?"You'll also get a desktop notification when the app is in the background":"Desktop notifications off")}});
 const userName=()=>{try{return localStorage.getItem("simName")||((window.simLockState&&simLockState())||{}).name||""}catch(e){return""}};
 function greetWord(){const h=new Date().getHours();return h<5?"Good evening":h<12?"Good morning":h<17?"Good afternoon":"Good evening"}
 function greetIcon(){const h=new Date().getHours();return h>=5&&h<17?"☀️":"🌙"}
@@ -2841,9 +2810,7 @@ document.addEventListener("click",e=>{if(e.target.id!=="rmauto")return;const lis
 /* ---------- settings ---------- */
 function settings(){
  const F=FL();
- $("#view").innerHTML=`<div class="sec"><h3>Break reminder ☕</h3><div class="f"><label>Remind me to take a break every<select data-brkmin="1">${[0,30,45,60,90,120].map(m=>`<option value="${m}" ${BRK.min===m?"selected":""}>${m?(m>=60?(m/60)+" hour"+(m>60?"s":""):m+" min"):"Off"}</option>`).join("")}</select></label></div>
-<div class="row" style="margin-top:8px"><label><input type="checkbox" data-brkdesk="1" ${BRK.desk?"checked":""}> Also show a desktop notification when the app is in the background</label></div>
-<p class="note" style="margin-top:8px">The timer starts when you open or unlock the app. Being away from the app for 5 minutes or more counts as a break.</p><div class="row" style="margin-top:8px"><button data-brktest="1">Show a test reminder</button></div></div><div class="sec" id="secsec"><h3>Login &amp; security</h3>${(()=>{const L=window.simLockState&&simLockState();return L?`<p>Password login is <b>on</b> for this browser${L.name?` (${esc(L.name)})`:""}. The app asks for it each time you open it.</p>
+ $("#view").innerHTML=`<div class="sec" id="secsec"><h3>Login &amp; security</h3>${(()=>{const L=window.simLockState&&simLockState();return L?`<p>Password login is <b>on</b> for this browser${L.name?` (${esc(L.name)})`:""}. The app asks for it each time you open it.</p>
 <div class="f"><label>Lock automatically after<select data-lkidle="1">${[0,5,10,15,30,60].map(m=>`<option value="${m}" ${(+L.idle||0)===m?"selected":""}>${m?m+" min without use":"Never"}</option>`).join("")}</select></label></div>
 <div class="row" style="margin-top:10px"><button class="primary" data-lkdo="change">Change password</button><button data-lkdo="lock">🔒 Lock now</button><button class="danger" data-lkdo="off">Turn off password</button></div>`:`<p>No password set. Anyone who opens this browser can see the planner.</p><button class="primary" data-lkdo="change">Set a password</button>`})()}
 <div class="f" style="margin-top:10px"><label>Name on the login screen ("Hello, …")<input data-simname="1" maxlength="40" value="${esc(localStorage.getItem("simName")||((window.simLockState&&simLockState())||{}).name||"")}" placeholder="Your name"></label></div><div class="row" style="margin-top:10px"><label><input type="checkbox" data-lknotes="1" ${localStorage.getItem("lkNotesOff")==="1"?"":"checked"}> Show notification summary on the lock screen (counts only, no names)</label></div><div class="row" style="margin-top:6px"><label><input type="checkbox" data-noanim="1" ${localStorage.getItem("noAnim")==="1"?"checked":""}> Turn off background animation</label></div>
