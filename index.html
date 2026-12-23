@@ -2414,6 +2414,7 @@ document.addEventListener("click",e=>{const g=e.target.closest("[data-pfgo]");if
 $("#view").addEventListener("change",e=>{if(e.target.id==="psel"){profileId=e.target.value;profile()}});
 try{if(localStorage.getItem("noAnim")==="1")document.documentElement.classList.add("noanim")}catch(e){}
 document.addEventListener("change",e=>{const t=e.target;if(t.matches("[data-lkidle]")){simLockIdle(t.value);toast("Auto-lock updated")}
+ if(t.matches("[data-simname]")){try{localStorage.setItem("simName",t.value.trim())}catch(err){}toast("Name saved – the login screen will say Hello, "+esc(t.value.trim()||"…"))}
  if(t.matches("[data-noanim]")){try{localStorage.setItem("noAnim",t.checked?"1":"0")}catch(err){}document.documentElement.classList.toggle("noanim",t.checked)}});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-lkdo]");if(!b)return;const a=b.dataset.lkdo;
  if(a==="lock")return simLock();
@@ -2635,7 +2636,7 @@ function settings(){
  $("#view").innerHTML=`<div class="sec" id="secsec"><h3>Login &amp; security</h3>${(()=>{const L=window.simLockState&&simLockState();return L?`<p>Password login is <b>on</b> for this browser${L.name?` (${esc(L.name)})`:""}. The app asks for it each time you open it.</p>
 <div class="f"><label>Lock automatically after<select data-lkidle="1">${[0,5,10,15,30,60].map(m=>`<option value="${m}" ${(+L.idle||0)===m?"selected":""}>${m?m+" min without use":"Never"}</option>`).join("")}</select></label></div>
 <div class="row" style="margin-top:10px"><button class="primary" data-lkdo="change">Change password</button><button data-lkdo="lock">🔒 Lock now</button><button class="danger" data-lkdo="off">Turn off password</button></div>`:`<p>No password set. Anyone who opens this browser can see the planner.</p><button class="primary" data-lkdo="change">Set a password</button>`})()}
-<div class="row" style="margin-top:10px"><label><input type="checkbox" data-noanim="1" ${localStorage.getItem("noAnim")==="1"?"checked":""}> Turn off background animation</label></div>
+<div class="f" style="margin-top:10px"><label>Name on the login screen ("Hello, …")<input data-simname="1" maxlength="40" value="${esc(localStorage.getItem("simName")||((window.simLockState&&simLockState())||{}).name||"")}" placeholder="Your name"></label></div><div class="row" style="margin-top:10px"><label><input type="checkbox" data-noanim="1" ${localStorage.getItem("noAnim")==="1"?"checked":""}> Turn off background animation</label></div>
 <p class="note" style="margin-top:8px">The password is checked in this browser and stored only as a secure hash. It stops other people using this computer from opening the planner; each device (e.g. your phone) has its own password.</p></div><div class="sec"><h3>Welcome package</h3><div class="f"><div style="grid-column:1/-1"><p class="note" style="margin:0 0 6px"><b>Training centres</b> – rename, add or remove. Renaming also updates bookings that use the old name.</p>
  <div id="cenlist">${centres().map((c,i)=>`<div class="row" style="margin-bottom:6px"><input class="cenname" data-i="${i}" value="${esc(c)}" style="flex:1;min-width:260px"><button class="sm" data-censave="${i}">Save name</button><button class="sm danger" data-cendel="${i}">✕</button></div>`).join("")}</div>
  <div class="row"><input id="cennew" placeholder="New training centre (name – city)" style="flex:1;min-width:260px"><button class="sm primary" data-cenadd="1">+ Add centre</button></div></div>
@@ -2683,9 +2684,9 @@ render();
  async function hash(pw,salt){const km=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);return hex(await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:150000,hash:"SHA-256"},km,256))}
  const $l=id=>document.getElementById(id);let mode="login",idleT=null;
  function show(m){mode=m;const L=get();document.body.classList.add("locked");
-  $l("lknamef").hidden=m!=="setup";$l("lkpw2f").hidden=m!=="setup";$l("lkerr").textContent="";$l("lkpw").value="";$l("lkpw2").value="";
+  $l("lknamef").hidden=m!=="setup";try{$l("lkname").value=localStorage.getItem("simName")||(L&&L.name)||""}catch(e){}$l("lkpw2f").hidden=m!=="setup";$l("lkerr").textContent="";$l("lkpw").value="";$l("lkpw2").value="";
   $l("lkpw").autocomplete=m==="setup"?"new-password":"current-password";
-  $l("lkt").innerHTML=m==="setup"?"Create <em>password</em>":(L&&L.name?`Hello, <em>${L.name.replace(/[&<>"]/g,"")}</em>`:"Sim <em>Planner</em>");
+  $l("lkt").innerHTML=m==="setup"?"Create <em>password</em>":((()=>{let n=(L&&L.name)||"";try{n=localStorage.getItem("simName")||n}catch(e){}return n?`Hello, <em>${n.replace(/[&<>"]/g,"")}</em>`:"Hello<em>!</em>"})());
   $l("lksub").textContent=m==="setup"?"Protect Sim Planner on this device with a password":"Enter your password to continue";
   $l("lkgo").textContent=m==="setup"?"Save and open":"Sign in";$l("lkfoot").hidden=m==="setup";
   setTimeout(()=>(m==="setup"?$l("lkname"):$l("lkpw")).focus(),60)}
@@ -2703,7 +2704,7 @@ render();
  const fail=t=>{$l("lkerr").textContent=t;const f=$l("lkform");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake")};
  $l("lkform").onsubmit=async e=>{e.preventDefault();const pw=$l("lkpw").value;
   if(mode==="setup"){if(pw.length<6)return fail("Use at least 6 characters.");if(pw!==$l("lkpw2").value)return fail("The two passwords don't match.");
-   const salt=hex(crypto.getRandomValues(new Uint8Array(16)));const old=get()||{};localStorage.setItem(K,JSON.stringify({h:await hash(pw,salt),salt,name:$l("lkname").value.trim(),idle:old.idle||15}));unlock();window.dispatchEvent(new Event("simlockchange"));return}
+   const salt=hex(crypto.getRandomValues(new Uint8Array(16)));const old=get()||{};const nm=$l("lkname").value.trim();try{localStorage.setItem("simName",nm)}catch(e){}localStorage.setItem(K,JSON.stringify({h:await hash(pw,salt),salt,name:nm,idle:old.idle||15}));unlock();window.dispatchEvent(new Event("simlockchange"));return}
   const L=get();if(!L)return unlock();$l("lkgo").disabled=true;const ok=await hash(pw,L.salt)===L.h;$l("lkgo").disabled=false;
   if(ok)unlock();else{fail("Wrong password. Try again.");$l("lkpw").select()}};
  const L=get();let open=false;try{open=sessionStorage.getItem(SK)==="1"}catch(e){}
