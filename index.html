@@ -51,7 +51,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
  <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12h18M12 3v18"/><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="3"/></svg></div><div><b>Sim Planner</b><small>Training scheduler</small></div></div>
  <div class="slabel">Fleet</div><div id="fleets" aria-label="Fleet"></div>
  <div class="slabel">Menu</div><nav id="nav" aria-label="Main"></nav>
- <div class="sfoot"><div id="syncinfo"></div><button id="themebtn" class="ghost" aria-label="Switch light or dark theme"></button></div>
+ <div class="sfoot"><div id="syncinfo"></div><button id="briefbtn" data-brief="1">☀ Daily brief</button><button id="themebtn" class="ghost" aria-label="Switch light or dark theme"></button></div>
 </aside>
 <div class="mainwrap">
 <header class="topbar"><button class="ghost menubtn" id="menubtn" aria-label="Menu">☰</button><div class="ptitle"><h1 id="ptitle"></h1><p id="psub"></p></div><div class="kpis" id="kpis"></div></header>
@@ -651,6 +651,15 @@ html[data-theme=dark] .upc.bad{background:#3b1219}html[data-theme=dark] .upnote{
 .gtrack{cursor:pointer}.phed input,.phed select{min-height:32px;font-size:13px;width:100%}.phed td{padding:4px!important}.phed td:first-child{min-width:160px}.phed td:nth-child(2),.phed td:nth-child(3){min-width:135px}.phed td:nth-child(4){min-width:150px}.phed td:nth-child(5){min-width:125px}.phed td:nth-child(6){min-width:140px}
 .gtoday{position:absolute;top:0;bottom:0;width:2px;background:#dc2626;opacity:.75;z-index:1}
 @media(max-width:1100px){.udg{grid-template-columns:1fr}.ghead,.grow{grid-template-columns:170px 1fr}}
+</style>
+<style>
+#briefbtn{width:100%;margin-bottom:8px;background:#1f8a5f!important;border-color:#1f8a5f!important;color:#fff!important;font-weight:700}
+.bfsum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.bfsum div{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;color:var(--mute)}.bfsum b{display:block;font-size:24px;color:var(--ink)}.bfsum .bad b{color:#dc2626}
+.bfw{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:8px;padding:7px 10px;margin:6px 0;font-size:13px}
+.bff{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}.bff summary{cursor:pointer;padding:4px 0}
+.bfs{margin:8px 0}.bfs h4{margin:0 0 4px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}.bfs h4 span{background:var(--panel2);border-radius:9px;padding:0 7px;margin-left:4px}
+.bfs.x h4{color:#b91c1c}.bfs.w h4{color:#b45309}.bfs ul{margin:0;padding-left:18px}.bfs li{margin:3px 0}.bfs li small{color:var(--mute)}.bfs li .sm{margin-left:6px;min-height:24px;padding:0 8px}
+html[data-theme=dark] .bfw{background:#2a1d06;border-color:#7c2d12;color:#fcd9a0}
 </style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
@@ -1406,6 +1415,59 @@ function manualDlg(pid){const p=pid?pById(pid):null;
   D={id:newId(),fleet:fl,week:w,kind,label,pilot:pid||"",pilotName:"",status:"PLANNED",source:"manual",custom:true,days};D._new=true;fleet=prevFleet;
   $("#dlgT").textContent=`${fl} ${label} · custom slot · week of ${nice(w)}`;drawDlg("")}}
 document.addEventListener("click",e=>{const m=e.target.closest("[data-manual]");if(m){manualDlg(m.dataset.manual==="1"?null:m.dataset.manual)}});
+/* ---------- Daily brief (built-in agent, runs locally) ---------- */
+function buildBrief(){const f0=fleet,d0=dRange;const out={fleets:[],tr:null,warn:[]};const wk0=add(today,-pd(today).getDay()),wk1=add(wk0,6),in14=add(today,14);
+ const used=[...new Set(P.filter(p=>!p.inactive).flatMap(fleetsOf))].filter(f=>FLEETS.includes(f));
+ try{for(const f of used){fleet=f;dRange=2;const items=dueItems();dRange=d0;
+  const exp=items.filter(isExpd),open=items.filter(x=>!isExpd(x)&&x.st.st!=="SCHED");
+  const wk=FB().filter(b=>booked_(b)&&b.status!=="CANCELLED"&&b.days.some(x=>x.d&&x.d>=wk0&&x.d<=wk1)).sort((a,b)=>first(a)<first(b)?-1:1);
+  const plan=FB().filter(b=>b.status==="PLANNED"&&booked_(b)&&first(b)>=today&&first(b)<=in14);
+  const clash=FB().filter(b=>booked_(b)&&isOpenSt(b)&&first(b)>=today&&first(b)<=add(today,30)&&offDays(b)>0);
+  const short=[];for(let i=0;i<3;i++){const key=ym(0,nowN+i);const k=`${key.y}-${String(key.m+1).padStart(2,"0")}`;dRange=12;const due=dueItems().filter(x=>(i===0?x.m<=nowN:x.m===nowN+i)&&x.st.st!=="SCHED"&&!NVL[x.k]).length;dRange=d0;
+   const free=weeks().filter(w=>w.slice(0,7)===k).reduce((s,w)=>s+Math.max(0,capOf(w,"REC")-FB().filter(b=>b.week===w&&b.kind==="REC"&&booked_(b)).length)+Math.max(0,capOf(w,"PC")-FB().filter(b=>b.week===w&&b.kind==="PC"&&booked_(b)).length),0);
+   if(due>free)short.push({m:MON[key.m]+" "+key.y,due,free})}
+  out.fleets.push({f,exp,open,wk,plan,clash,short})}}finally{fleet=f0;dRange=d0}
+ try{const L=upAll();if(L.length){const Q=upQueue(L);out.tr={gs:L.filter(r=>r.stage==="GS"),wsim:L.filter(r=>r.stage==="WSIM"),sim:L.filter(r=>r.stage==="SIM"),next:Q.pairs[0]||null,ev:upEvents(L).filter(e=>e.d>=today&&e.d<=add(today,7))}}}catch(e){}
+ const bl=bkLast();if(canBk&&(!bl||bl.day<add(today,-2)))out.warn.push(bl?`Last backup was ${nice(bl.day)} – open Setup → Back up now`:"Automatic daily backup is not set up (Setup → Automatic daily backup)");
+ return out}
+function briefText(b){const L=[`SIM PLANNER – DAILY BRIEF – ${nice(today)}`,""];
+ for(const x of b.fleets){L.push(`== ${x.f} ==`);
+  L.push(`Expired (${x.exp.length})`+(x.exp.length?": "+x.exp.map(i=>`${i.p.name} – ${lbl(i.k)}${i.st.st==="SCHED"?" (booked)":""}`).join("; "):""));
+  L.push(`Due this & next month, not booked (${x.open.length})`+(x.open.length?": "+x.open.map(i=>`${i.p.name} – ${lbl(i.k)} (due ${ymTxt(i.st.nd.due)})`).join("; "):""));
+  L.push(`This week's training (${x.wk.length})`+(x.wk.length?": "+x.wk.map(bk=>`${nameOf(bk)} ${kindName(bk)} ${span(bk)} [${bk.status.toLowerCase()}]`).join("; "):""));
+  if(x.plan.length)L.push(`Still only planned – confirm (${x.plan.length}): `+x.plan.map(bk=>`${nameOf(bk)} ${span(bk)}`).join("; "));
+  if(x.clash.length)L.push(`Rotation clashes (${x.clash.length}): `+x.clash.map(bk=>`${nameOf(bk)} ${span(bk)}`).join("; "));
+  for(const s of x.short)L.push(`Slot shortfall ${s.m}: ${s.due} to schedule, ${s.free} free slots`);L.push("")}
+ if(b.tr){L.push("== Initial TR ==",`Ground school ${b.tr.gs.length} · awaiting sim ${b.tr.wsim.length} · sim phase ${b.tr.sim.length}`);if(b.tr.next)L.push(`Next sim pair: ${[b.tr.next.a,b.tr.next.b].filter(Boolean).map(r=>r.name).join(" & ")} (≈ ${nice(b.tr.next.s)})`);for(const e of b.tr.ev)L.push(`${nice(e.d)}: ${e.r.name} – ${e.t}`);L.push("")}
+ for(const w of b.warn)L.push("! "+w);return L.join("\n")}
+const lbl=k=>NVL[k]||(k==="REC"?"Recurrent":"PC");
+function openBrief(){const b=buildBrief();window._brief=b;const nExp=b.fleets.reduce((s,x)=>s+x.exp.length,0),nOpen=b.fleets.reduce((s,x)=>s+x.open.length,0);
+ const sec=(t,n,body,cls="")=>`<div class="bfs ${cls}"><h4>${t} <span>${n}</span></h4>${body}</div>`;
+ const pl=(a,fn)=>a.length?`<ul>${a.map(fn).join("")}</ul>`:'<p class="note">✔ None</p>';
+ const bk=(i,f)=>i.st.st==="SCHED"?'<span class="pill C">booked</span>':`<button class="sm primary" data-bbook="${esc(i.p.id)}" data-bfl="${f}" data-bk="${i.k}">Book</button>`;
+ $("#dlgT").textContent=`Daily brief · ${nice(today)}`;
+ $("#dlgB").innerHTML=`<div class="bfsum"><div class="${nExp?"bad":""}"><b>${nExp}</b>expired</div><div><b>${nOpen}</b>due & not booked (this + next month)</div><div><b>${b.fleets.reduce((s,x)=>s+x.wk.length,0)}</b>training this week</div><div><b>${b.fleets.reduce((s,x)=>s+x.plan.length,0)}</b>to confirm</div></div>
+ ${b.warn.map(w=>`<p class="bfw">⚠ ${esc(w)}</p>`).join("")}
+ ${b.fleets.map(x=>`<details class="bff" ${x.exp.length||x.open.length?"open":""}><summary><b>${x.f}</b> · ${x.exp.length} expired · ${x.open.length} to book · ${x.wk.length} this week${x.short.length?` · <span class="red">slot shortfall</span>`:""}</summary>
+  ${sec("Expired",x.exp.length,pl(x.exp,i=>`<li><b>${esc(i.p.name)}</b> – ${esc(lbl(i.k))} <small>since ${esc(expSince(i))}</small> ${bk(i,x.f)}</li>`),"x")}
+  ${sec("Due this & next month – not booked",x.open.length,pl(x.open,i=>`<li><b>${esc(i.p.name)}</b> – ${esc(lbl(i.k))} <small>due ${ymTxt(i.st.nd.due)}${i.st.nd.exp?` · expires ${nice(i.st.nd.exp)}`:` · grace ${ymTxt(i.st.nd.grace)}`}</small> ${bk(i,x.f)}</li>`),"w")}
+  ${sec("This week",x.wk.length,pl(x.wk,b=>`<li><b>${esc(nameOf(b))}</b> – ${esc(kindName(b))} <small>${esc(span(b))}</small> ${stPill(b.status)}</li>`))}
+  ${x.plan.length?sec("Still only planned (next 14 days) – confirm",x.plan.length,pl(x.plan,b=>`<li><b>${esc(nameOf(b))}</b> <small>${esc(span(b))}</small> <button class="sm" data-bopen="${esc(b.id)}" data-bfl="${x.f}">Open</button></li>`)):""}
+  ${x.clash.length?sec("Rotation clashes (next 30 days)",x.clash.length,pl(x.clash,b=>`<li><b>${esc(nameOf(b))}</b> <small>${esc(span(b))}</small> ${rotTag(b)}</li>`),"x"):""}
+  ${x.short.map(s=>`<p class="bfw">⚠ ${s.m}: ${s.due} pilots to schedule but only ${s.free} free slots</p>`).join("")}</details>`).join("")}
+ ${b.tr?`<details class="bff" open><summary><b>Initial TR</b> · ${b.tr.gs.length} ground school · ${b.tr.wsim.length} awaiting sim · ${b.tr.sim.length} in sim</summary>
+  ${b.tr.next?`<p>Next sim pair: <b>${[b.tr.next.a,b.tr.next.b].filter(Boolean).map(r=>esc(r.name)).join(" & ")}</b> <small class="note">≈ ${nice(b.tr.next.s)}</small></p>`:""}
+  ${sec("Next 7 days",b.tr.ev.length,pl(b.tr.ev,e=>`<li>${nice(e.d)} – <b>${esc(e.r.name)}</b> <small>${esc(e.t)}</small></li>`))}</details>`:""}
+ <div class="row" style="margin-top:12px;gap:8px"><button class="primary" data-bcopy="1">📋 Copy brief</button><button data-bmail="1">✉ Email to myself</button><label class="note" style="margin-left:auto"><input type="checkbox" id="bauto" ${localStorage.getItem("briefAuto")!=="0"?"checked":""}> Show automatically once a day</label></div>`;
+ $("#dlg").showModal();try{localStorage.setItem("briefDay",today)}catch(e){}}
+document.addEventListener("click",e=>{const t=e.target;
+ if(t.closest("[data-brief]")){openBrief();return}
+ const bb=t.closest("[data-bbook]");if(bb){$("#dlg").close();fleet=bb.dataset.bfl;try{localStorage.setItem("fleet",fleet)}catch(err){}render();setTimeout(()=>bookFor(bb.dataset.bbook,bb.dataset.bk),50);return}
+ const bo=t.closest("[data-bopen]");if(bo){$("#dlg").close();fleet=bo.dataset.bfl;render();setTimeout(()=>openPanel(bo.dataset.bopen),50);return}
+ if(t.closest("[data-bcopy]")){navigator.clipboard.writeText(briefText(window._brief)).then(()=>toast("Brief copied – paste it into Teams or email"));return}
+ if(t.closest("[data-bmail]")){const txt=briefText(window._brief);location.href=`mailto:?subject=${encodeURIComponent("Sim Planner – daily brief "+nice(today))}&body=${encodeURIComponent(txt.slice(0,1800))}`;return}});
+document.addEventListener("change",e=>{if(e.target.id==="bauto")try{localStorage.setItem("briefAuto",e.target.checked?"1":"0")}catch(err){}});
+setTimeout(()=>{try{if(P.length&&localStorage.getItem("briefAuto")!=="0"&&localStorage.getItem("briefDay")!==today&&!$("#dlg").open)openBrief()}catch(e){}},2500);
 
 function render(){
  kpis();
