@@ -781,57 +781,64 @@ html.crimson .pill.C,html.crimson .sbadge.C{color:#ff2d6b!important;background:r
 </style>
 <style>
 /* ===== GLASS theme ===== */
-html.glass{--bg:#0a0f2a;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.12);--ink:#f1f5ff;--mute:#a5b0d4;--acc:#38bdf8;--accink:#7dd3fc;--off:rgba(255,255,255,.07);--hdr:transparent;--side:transparent;--sideink:#c7cff0}
-html.glass body{background:#0a0f2a!important;color:var(--ink)}
+html.glass{--bg:#06132a;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.12);--ink:#f1f5ff;--mute:#a5b0d4;--acc:#38bdf8;--accink:#5eead4;--off:rgba(255,255,255,.07);--hdr:transparent;--side:transparent;--sideink:#c7cff0}
+html.glass body{background:#06132a!important;color:var(--ink)}
 html.glass body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:
- radial-gradient(38% 42% at 12% 18%,rgba(124,58,237,.55),transparent 70%),
- radial-gradient(34% 40% at 88% 12%,rgba(6,182,212,.45),transparent 70%),
- radial-gradient(40% 45% at 75% 85%,rgba(236,72,153,.35),transparent 70%),
- radial-gradient(36% 40% at 25% 90%,rgba(59,130,246,.45),transparent 70%),#0a0f2a;filter:blur(30px)}
-html.glass .side{background:rgba(255,255,255,.05)!important;-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 40px rgba(2,6,23,.35)!important;border-width:0 1px 0 0!important}
+ radial-gradient(38% 42% at 12% 18%,rgba(20,184,166,.35),transparent 70%),
+ radial-gradient(34% 40% at 88% 12%,rgba(34,211,238,.40),transparent 70%),
+ radial-gradient(40% 45% at 75% 85%,rgba(13,148,136,.40),transparent 70%),
+ radial-gradient(36% 40% at 25% 90%,rgba(30,64,175,.45),transparent 70%),#06132a;filter:blur(30px)}
+html.glass .side{background:rgba(255,255,255,.05)!important;-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(94,234,212,.20)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 40px rgba(2,6,23,.35)!important;border-width:0 1px 0 0!important}
 html.glass header.topbar{background:rgba(10,15,42,.35)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.10)!important}
-html.glass .sec,html.glass .xw,html.glass .tbl,html.glass .card,html.glass .abcol,html.glass .upcol,html.glass .gt,html.glass .uqr,html.glass .bff,html.glass .hc,html.glass .kc,html.glass .abkc,html.glass .upkc{background:rgba(255,255,255,.065)!important;-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 40px rgba(2,6,23,.35)!important;border-radius:20px!important}
+html.glass .sec,html.glass .xw,html.glass .tbl,html.glass .card,html.glass .abcol,html.glass .upcol,html.glass .gt,html.glass .uqr,html.glass .bff,html.glass .hc,html.glass .kc,html.glass .abkc,html.glass .upkc{background:rgba(255,255,255,.065)!important;-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(94,234,212,.20)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 40px rgba(2,6,23,.35)!important;border-radius:20px!important}
 html.glass .abkc,html.glass .kc,html.glass .upkc,html.glass .hc{border-radius:18px!important;padding:16px 20px!important}
 html.glass .abkc b,html.glass .kc b,html.glass .upkc b,html.glass .hc b{font-size:32px!important;font-weight:500!important;letter-spacing:-.03em;color:#fff!important}
-html.glass .abkc.bad,html.glass .kc.bad{background:linear-gradient(135deg,rgba(251,113,133,.28),rgba(255,255,255,.05))!important;border-color:rgba(251,113,133,.45)!important}
-html.glass .abkc.warn,html.glass .kc.warn{background:linear-gradient(135deg,rgba(251,191,36,.22),rgba(255,255,255,.05))!important;border-color:rgba(251,191,36,.40)!important}
+html.glass .abkc.bad,html.glass .kc.bad,html.glass .kc:nth-child(3),html.glass .abkc:nth-child(3){background:linear-gradient(135deg,rgba(225,72,104,.40),rgba(136,19,55,.26))!important;border-color:rgba(253,164,175,.38)!important}
+html.glass .abkc.warn,html.glass .kc.warn,html.glass .kc:nth-child(2),html.glass .abkc:nth-child(2){background:linear-gradient(135deg,rgba(163,190,60,.38),rgba(77,124,15,.22))!important;border-color:rgba(190,242,100,.35)!important}
+html.glass .kc:nth-child(4),html.glass .abkc:nth-child(4),html.glass .upkc:nth-child(3){background:linear-gradient(135deg,rgba(139,92,246,.36),rgba(76,29,149,.24))!important;border-color:rgba(196,181,253,.35)!important}
+html.glass .kc:nth-child(5),html.glass .upkc:nth-child(4){background:linear-gradient(135deg,rgba(45,212,191,.32),rgba(15,118,110,.22))!important;border-color:rgba(94,234,212,.40)!important}
 html.glass .abkc.good{background:linear-gradient(135deg,rgba(52,211,153,.22),rgba(255,255,255,.05))!important;border-color:rgba(52,211,153,.40)!important}
-html.glass .abkc:first-child,html.glass .kc:first-child,html.glass .upkc:first-child{background:linear-gradient(135deg,rgba(56,189,248,.30),rgba(139,92,246,.22))!important;border-color:rgba(125,211,252,.45)!important}
+html.glass .abkc:first-child,html.glass .kc:first-child,html.glass .upkc:first-child{background:linear-gradient(135deg,rgba(59,130,246,.40),rgba(30,58,138,.30))!important;border-color:rgba(147,197,253,.40)!important}
 html.glass .kc i,html.glass .abkc i,html.glass .upkc i{color:#c7cff0!important}
-html.glass .kc.on{border-color:#7dd3fc!important;box-shadow:0 0 0 1px #7dd3fc,0 12px 40px rgba(56,189,248,.25)!important}
+html.glass .kc.on{border-color:#5eead4!important;box-shadow:0 0 0 1px #5eead4,0 12px 40px rgba(45,212,191,.25)!important}
 html.glass .ptitle h1{font:600 26px/1.1 Inter!important;letter-spacing:-.02em;color:#fff}
-html.glass .ptitle h1 em{font-style:normal;background:linear-gradient(90deg,#7dd3fc,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.glass .ptitle h1 em{font-style:normal;background:linear-gradient(90deg,#5eead4,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
 html.glass .ptitle p{color:#a5b0d4}
-html.glass .brand .mark{background:linear-gradient(135deg,#38bdf8,#8b5cf6);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(99,102,241,.45)}
+html.glass .brand .mark{background:linear-gradient(135deg,#22d3ee,#14b8a6);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 24px rgba(20,184,166,.45)}
 html.glass .brand b{color:#fff}
 html.glass nav#nav button{color:#c7cff0!important;border-radius:12px}
 html.glass nav#nav button:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
 html.glass nav#nav button[aria-current=true]{background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
 html.glass #fleets,html.glass .grp2{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:12px}
-html.glass #fleets button[aria-pressed=true],html.glass .grp2 button[aria-pressed=true],html.glass .chips button[aria-pressed=true]{background:rgba(255,255,255,.9)!important;color:#0a0f2a!important;border-color:transparent!important}
+html.glass #fleets button[aria-pressed=true],html.glass .grp2 button[aria-pressed=true],html.glass .chips button[aria-pressed=true]{background:rgba(255,255,255,.9)!important;color:#06132a!important;border-color:transparent!important}
 html.glass button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#eef2ff;border-radius:10px}
 html.glass button:hover{background:rgba(255,255,255,.13)}
-html.glass button.primary,html.glass .btnfake.primary,html.glass #briefbtn{background:linear-gradient(135deg,#38bdf8,#8b5cf6)!important;border:1px solid rgba(255,255,255,.3)!important;color:#fff!important;box-shadow:0 8px 24px rgba(99,102,241,.4)!important}
+html.glass button.primary,html.glass .btnfake.primary,html.glass #briefbtn{background:linear-gradient(135deg,#22d3ee,#14b8a6)!important;border:1px solid rgba(255,255,255,.3)!important;color:#fff!important;box-shadow:0 8px 24px rgba(20,184,166,.40)!important}
 html.glass button.danger{color:#fda4af;border-color:rgba(251,113,133,.4)}
 html.glass input,html.glass select,html.glass textarea{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.16)!important;color:#f1f5ff!important;border-radius:10px}
 html.glass select option{background:#141a3a;color:#fff}
-html.glass input:focus,html.glass select:focus,html.glass textarea:focus{border-color:#7dd3fc!important;outline:none;box-shadow:0 0 0 3px rgba(125,211,252,.2)}
+html.glass input:focus,html.glass select:focus,html.glass textarea:focus{border-color:#5eead4!important;outline:none;box-shadow:0 0 0 3px rgba(94,234,212,.22)}
 html.glass th{background:rgba(255,255,255,.04)!important;color:#a5b0d4!important;border-bottom:1px solid rgba(255,255,255,.10)!important}
 html.glass td{border-bottom-color:rgba(255,255,255,.07)!important}
 html.glass tbody tr:hover td{background:rgba(255,255,255,.04)!important}
-html.glass .lnk,html.glass td a,html.glass a{color:#7dd3fc}
-html.glass .av{background:linear-gradient(135deg,rgba(56,189,248,.35),rgba(139,92,246,.35));color:#fff;border:1px solid rgba(255,255,255,.2)}
+html.glass .lnk,html.glass td a,html.glass a{color:#5eead4}
+html.glass .av{background:linear-gradient(135deg,rgba(45,212,191,.35),rgba(30,64,175,.35));color:#fff;border:1px solid rgba(255,255,255,.2)}
 html.glass .pill,html.glass .sbadge{background:rgba(255,255,255,.06)!important;border:1px solid currentColor}
-html.glass .pill.C,html.glass .sbadge.C{color:#6ee7b7!important}html.glass .pill.P,html.glass .sbadge.P{color:#fcd34d!important}html.glass .pill.X,html.glass .sbadge.X{color:#fda4af!important}html.glass .pill.D{color:#7dd3fc!important}
+html.glass .pill.C,html.glass .sbadge.C{color:#6ee7b7!important}html.glass .pill.P,html.glass .sbadge.P{color:#fcd34d!important}html.glass .pill.X,html.glass .sbadge.X{color:#fda4af!important}html.glass .pill.D{color:#5eead4!important}
 html.glass dialog{background:rgba(20,26,60,.72)!important;-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.18)!important;border-radius:22px!important;color:#f1f5ff;box-shadow:0 30px 80px rgba(2,6,23,.6)!important}
 html.glass dialog::backdrop{background:rgba(5,8,25,.45);backdrop-filter:blur(4px)}
 html.glass .nvban{border-color:rgba(196,181,253,.45)!important}
 html.glass .upnote,html.glass .bfw,html.glass #linkbar{background:rgba(251,191,36,.12)!important;border-color:rgba(251,191,36,.35)!important;color:#fde68a!important}
 html.glass .ht,html.glass .yt,html.glass .upbar,html.glass .ibar{background:rgba(255,255,255,.10)!important;border-radius:999px}
-html.glass .ibar em,html.glass .meter em{background:linear-gradient(90deg,#38bdf8,#8b5cf6)!important}
-html.glass .yr.now{box-shadow:inset 3px 0 0 #7dd3fc}
+html.glass .ibar em,html.glass .meter em{background:linear-gradient(90deg,#22d3ee,#14b8a6)!important}
+html.glass .yr.now{box-shadow:inset 3px 0 0 #5eead4}
 html.glass .stbig button.on.C{background:#34d399!important;color:#022c22!important}html.glass .stbig button.on.P{background:#fbbf24!important;color:#2a1a00!important}
 html.glass ::-webkit-scrollbar{width:10px;height:10px}html.glass ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:10px}
+html.glass .brand .mark{border-radius:50%!important}
+html.glass button.primary,html.glass #briefbtn{border-radius:12px!important}
+html.glass .sec h3::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 8px #2dd4bf;margin-right:8px;vertical-align:middle}
+html.glass nav#nav button[aria-current=true]{border-color:rgba(94,234,212,.35)!important;background:rgba(45,212,191,.14)!important}
+html.glass nav#nav button[aria-current=true] svg{color:#5eead4}
 </style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
@@ -1877,7 +1884,7 @@ function nvisCell(p){const v=nvisInfo(p);if(!v)return'<span class="note">—</sp
 async function quickBookNV(pid,k,w){const p=pById(pid);const lab=k==="NVE"?"NVIS EP":"NVIS REC";const b={id:newId(),fleet:"AW139",week:w,kind:"OTHER",label:lab,pilot:pid,pilotName:"",status:"PLANNED",source:"app",days:[{t:k==="NVE"?"NVIS REC EP (1 h, SIM)":"NVIS REC – GS 1 h · NP 2 h · EP 1 h",d:add(w,3)}]};await saveBooking(b);toast(`Booked <b>${esc(p.name)}</b> · ${NVL[k]} · week of ${nice(w)}`,()=>delBooking(b.id))}
 
 /* ---------- dashboard with charts ---------- */
-const isCr=()=>document.documentElement.classList.contains("crimson");const isGl=()=>document.documentElement.classList.contains("glass");const CC={get sched(){return isGl()?"#38bdf8":isCr()?"#ff1f5a":isDeck()?"#34d399":"#16a34a"},get need(){return isGl()?"rgba(255,255,255,.22)":isCr()?"#55555f":isDeck()?"#f5a524":"#d97706"},get over(){return isGl()?"#fb7185":isCr()?"#ff9a3d":isDeck()?"#fb5a6e":"#dc2626"},get done(){return isGl()?"#c4b5fd":isCr()?"#e9e9ee":isDeck()?"#3dd6f5":"#2563eb"},track:"var(--off)",ink:"var(--ink)",mute:"var(--mute)"};
+const isCr=()=>document.documentElement.classList.contains("crimson");const isGl=()=>document.documentElement.classList.contains("glass");const CC={get sched(){return isGl()?"#2dd4bf":isCr()?"#ff1f5a":isDeck()?"#34d399":"#16a34a"},get need(){return isGl()?"rgba(255,255,255,.22)":isCr()?"#55555f":isDeck()?"#f5a524":"#d97706"},get over(){return isGl()?"#fb7185":isCr()?"#ff9a3d":isDeck()?"#fb5a6e":"#dc2626"},get done(){return isGl()?"#c4b5fd":isCr()?"#e9e9ee":isDeck()?"#3dd6f5":"#2563eb"},track:"var(--off)",ink:"var(--ink)",mute:"var(--mute)"};
 const avatar=(name,sz)=>{const ini=String(name||"?").split(/\s+/).filter(Boolean);const t=((ini[0]||"?")[0]+(ini.length>1?ini[ini.length-1][0]:"")).toUpperCase();return`<span class="av${sz?" "+sz:""}" aria-hidden="true">${esc(t)}</span>`};
 const isDeck=()=>document.documentElement.dataset.theme==="deck";
 function tipAttr(t){return` data-tip="${esc(t)}"`}
