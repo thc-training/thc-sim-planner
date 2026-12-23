@@ -157,7 +157,7 @@ html.noanim .lwsh,html.noanim .lwglow{animation:none!important}
  <div class="sfoot"><div id="syncinfo"></div><button id="briefbtn" data-brief="1">☀ Daily brief</button><button id="themebtn" class="ghost" aria-label="Switch light or dark theme"></button><button id="lockbtn" class="ghost" aria-label="Lock app" hidden>🔒 Lock</button></div>
 </aside>
 <div class="mainwrap">
-<header class="topbar"><button class="ghost menubtn" id="menubtn" aria-label="Menu">☰</button><div class="ptitle"><h1 id="ptitle"></h1><p id="psub"></p></div><div class="kpis" id="kpis"></div></header>
+<header class="topbar"><button class="ghost menubtn" id="menubtn" aria-label="Menu">☰</button><div class="ptitle"><h1 id="ptitle"></h1><p id="psub"></p></div><button id="bellbtn" class="ghost" aria-label="Notifications" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span id="bellct" hidden></span></button><div id="npanel" hidden role="dialog" aria-label="Notifications"></div><div class="kpis" id="kpis"></div></header>
 <main>
 <div id="linkbar" hidden></div><div id="bkbar" hidden></div>
 <div id="status">Loading your planner…</div>
@@ -962,6 +962,42 @@ html.glass .pw.bad{border-color:rgba(253,164,175,.55)!important}html.glass .pw.w
 .pdots span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--mute)}
 .pdots i{width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(200,215,255,.6);display:flex;align-items:center;justify-content:center;font-size:9px;font-style:normal;color:#0a0f3a}
 .pdots i.ok{background:#c7d6ff;border-color:#c7d6ff}.pdots i.w{background:#fde68a;border-color:#fde68a}.pdots i.x{background:#fda4af;border-color:#fda4af}
+</style>
+<style>
+#bellbtn{position:relative;margin-left:auto;width:42px;height:42px;border-radius:14px!important;display:flex;align-items:center;justify-content:center;padding:0!important;flex:none}
+header.topbar{position:relative}
+#bellct{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#ff5b6e;color:#fff;font:600 11px/19px Inter;text-align:center;box-shadow:0 0 0 2px var(--bg),0 0 12px rgba(255,91,110,.6)}
+#bellbtn.ring svg{animation:bellR 1.2s ease 2}
+@keyframes bellR{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}}
+#npanel{position:absolute;right:16px;top:calc(100% + 8px);width:min(400px,calc(100vw - 32px));max-height:min(560px,70vh);overflow:auto;z-index:60;border-radius:20px;padding:6px 0 8px;background:var(--panel);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.35);animation:npIn .18s ease-out}
+html.glass #npanel{background:rgba(7,16,48,.97);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);border-color:rgba(165,190,255,.3)}
+@keyframes npIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.nph{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 8px}.nph b{font:600 15px Inter}.nph button{font-size:12px;padding:4px 10px}
+.npt{display:flex;gap:6px;padding:0 16px 8px}.npt button{font-size:12px;padding:3px 10px;border-radius:999px!important}
+.npi{display:flex;gap:12px;padding:10px 16px;cursor:pointer;position:relative;align-items:flex-start}
+.npi:hover{background:rgba(255,255,255,.05)}
+.npi.new::after{content:"";position:absolute;right:14px;top:16px;width:8px;height:8px;border-radius:50%;background:#7c9bff;box-shadow:0 0 8px #7c9bff}
+.npic{width:34px;height:34px;flex:none;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:15px;border:1px solid var(--line)}
+.npi.bad .npic{background:rgba(251,113,133,.15);border-color:rgba(251,113,133,.4)}.npi.warn .npic{background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.4)}.npi.info .npic{background:rgba(124,155,255,.15);border-color:rgba(124,155,255,.4)}.npi.ok .npic{background:rgba(74,222,128,.14);border-color:rgba(74,222,128,.4)}
+.npx{min-width:0;padding-right:16px}.npx b{display:block;font-weight:500;font-size:13.5px;line-height:1.35}.npx small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.npg{padding:10px 16px 2px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.npe{padding:30px 16px;text-align:center;color:var(--mute);font-size:13px}
+.greet{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:20px 24px!important;margin-bottom:16px}
+.greet h2{margin:0;font:500 24px Inter;letter-spacing:-.02em}.greet h2 em{font-style:normal;color:var(--accink)}
+.greet p{margin:4px 0 0;color:var(--mute);font-size:13.5px}
+.greet .gch{display:flex;gap:8px;flex-wrap:wrap}
+.greet .gch button{display:flex;align-items:center;gap:8px;border-radius:14px!important;padding:8px 14px;font-size:13px}
+.greet .gch b{font:600 18px Inter}
+.greet .gch .bad b{color:#fda4af}.greet .gch .warn b{color:#fde68a}.greet .gch .info b{color:#b9cbff}.greet .gch .ok b{color:#86efac}
+html:not(.glass) .greet .gch .bad b{color:#dc2626}html:not(.glass) .greet .gch .warn b{color:#b45309}html:not(.glass) .greet .gch .info b{color:#2563eb}html:not(.glass) .greet .gch .ok b{color:#16a34a}
+.gwave{display:inline-block;transform-origin:70% 70%;animation:gw 2s ease 1}
+@keyframes gw{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(14deg)}20%,40%{transform:rotate(-8deg)}}
+#gtoast{position:fixed;right:20px;top:84px;z-index:80;width:min(360px,calc(100vw - 40px));display:flex;gap:12px;padding:14px 16px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.35);animation:gtIn .5s cubic-bezier(.2,.8,.2,1)}
+html.glass #gtoast{background:rgba(7,16,48,.95);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-color:rgba(165,190,255,.35)}
+#gtoast b{display:block;font-weight:500}#gtoast small{color:var(--mute);font-size:12.5px}#gtoast .gi{font-size:22px}
+#gtoast.out{animation:gtOut .4s ease forwards}
+@keyframes gtIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}@keyframes gtOut{to{opacity:0;transform:translateX(30px)}}
+@media (prefers-reduced-motion:reduce){#bellbtn.ring svg,.gwave,#gtoast,#npanel{animation:none!important}}
 </style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
@@ -1906,7 +1942,7 @@ function render(){
  const pt=PT[view]||PT.due;{const w=String(pt[0]).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).split(" ");$("#ptitle").innerHTML=w.length>1?w.slice(0,-1).join(" ")+" <em>"+w[w.length-1]+"</em>":"<em>"+w[0]+"</em>"}$("#psub").textContent=pt[1];document.title=pt[0]+" · Sim Planner";
  sideInfo();document.body.classList.remove("navopen");
  if(!P.length&&!["settings","clients","upgrades","instr","currency"].includes(view)){$("#view").innerHTML=`<div class="sec"><h3>Welcome – load your data</h3><p>This planner keeps everything in this browser. Go to <b>Settings → Import backup</b> and choose your backup file, then import your slot booking workbook.</p><button class="primary" id="gotoset">Open Settings</button></div>`;return}
- ({home:homeDash,due:dueList,sched,dash,slots,booked,crew,pilot:profile,rotation,settings,clients,upgrades,instr:instructors,currency:currencyView}[view]||homeDash)();
+ ({home:homeDash,due:dueList,sched,dash,slots,booked,crew,pilot:profile,rotation,settings,clients,upgrades,instr:instructors,currency:currencyView}[view]||homeDash)();try{if(view==="home")greetCard();nUpdate()}catch(e){console.warn(e)}
 }
 $("#fleets").addEventListener("click",e=>{const b=e.target.closest("[data-fleet]");if(!b)return;fleet=b.dataset.fleet;try{localStorage.setItem("fleet",fleet)}catch(err){}month=null;render()});
 $("#nav").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;slotsScrolled=false;go(t.dataset.tab)});
@@ -2473,6 +2509,51 @@ function pilotWidgets(p,bs){
  <div class="pfacts"><button class="primary" data-bookfor="${esc(p.id)}" data-bk="${firstDue}">${ic.book}Book</button><button data-pfgo="pfhist">${ic.hist}History</button><button data-pfgo="pfedit">${ic.edit}Edit</button><button data-goback="1">${ic.back}Back</button></div></div>
  <div class="pwg">${w}</div></div>`}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-pfgo]");if(!g)return;const el=document.getElementById(g.dataset.pfgo);if(!el)return;if(el.tagName==="DETAILS"){el.open=true;window._pfOpen=profileId}el.scrollIntoView({behavior:"smooth",block:"start"})});
+
+const userName=()=>{try{return localStorage.getItem("simName")||((window.simLockState&&simLockState())||{}).name||""}catch(e){return""}};
+function greetWord(){const h=new Date().getHours();return h<5?"Good evening":h<12?"Good morning":h<17?"Good afternoon":"Good evening"}
+function greetIcon(){const h=new Date().getHours();return h>=5&&h<17?"☀️":"🌙"}
+let NT=[],nTab="all";
+function nBuild(){const out=[];let b;try{b=buildBrief()}catch(e){return out}
+ for(const x of b.fleets){
+  for(const i of x.exp)out.push({id:`exp|${x.f}|${i.p.id}|${i.k}`,lv:"bad",ic:"⛔",t:`${i.p.name} – ${lbl(i.k)} expired`,s:`${x.f}${i.st.st==="SCHED"?" · already booked":" · not booked yet"}`,go:"pilot:"+i.p.id,g:"Action needed"});
+  for(const bk of x.plan)out.push({id:`plan|${bk.id}`,lv:"warn",ic:"📝",t:`Confirm ${nameOf(bk)} – ${kindName(bk)}`,s:`${x.f} · ${span(bk)} · still planned`,go:"bk:"+bk.id,g:"Action needed"});
+  for(const bk of x.clash)out.push({id:`clash|${bk.id}`,lv:"warn",ic:"🔁",t:`${nameOf(bk)} is ON rotation during training`,s:`${x.f} · ${span(bk)}`,go:"bk:"+bk.id,g:"Action needed"});
+  for(const sh of x.short)out.push({id:`short|${x.f}|${sh.m}`,lv:"warn",ic:"📉",t:`Not enough slots in ${sh.m}`,s:`${x.f} · ${sh.due} to schedule, ${sh.free} free slots`,go:"tab:home",g:"Planning"});
+  if(x.open.length)out.push({id:`open|${x.f}|${today.slice(0,7)}|${x.open.length}`,lv:"info",ic:"📅",t:`${x.open.length} ${x.f} trainings due soon, not booked`,s:x.open.slice(0,3).map(i=>i.p.name).join(", ")+(x.open.length>3?` +${x.open.length-3} more`:""),go:"tabf:due:"+x.f,g:"Planning"});
+  for(const bk of x.wk.filter(bk=>first(bk)>=today&&first(bk)<=add(today,7)))out.push({id:`wk|${bk.id}`,lv:"ok",ic:"✈️",t:`${nameOf(bk)} – ${kindName(bk)}`,s:`${x.f} · starts ${nice(first(bk))}`,go:"bk:"+bk.id,g:"Coming up"})}
+ for(const c of b.cur||[])out.push({id:`cur|${c.p.id}|${c.k}|${c.d}`,lv:c.x?"bad":"warn",ic:"🪪",t:`${c.p.name} – ${c.n} ${c.x?"expired":"expires"} ${nice(c.d)}`,s:"Crew currency",go:"pilot:"+c.p.id,g:c.x?"Action needed":"Coming up"});
+ for(const c of b.clash||[])try{out.push({id:`ins|${c.name||c.i||""}|${c.d||""}`,lv:"warn",ic:"👥",t:`Instructor clash${c.name?": "+c.name:""}`,s:c.d?nice(c.d):"",go:"tab:instr",g:"Action needed"})}catch(e){}
+ if(b.tr){for(const e of b.tr.ev||[])out.push({id:`tr|${e.r.name}|${e.d}|${e.t}`,lv:"info",ic:"🎓",t:`${e.r.name} – ${e.t}`,s:`Initial TR · ${nice(e.d)}`,go:"tab:upgrades",g:"Coming up"})}
+ for(const w of b.warn)out.push({id:`bk|${today}|${w.slice(0,20)}`,lv:"warn",ic:"💾",t:w,s:"Backup",go:"tab:settings",g:"Action needed"});
+ return out}
+const nSeen=()=>{try{return new Set(JSON.parse(localStorage.getItem("ntSeen")||"[]"))}catch(e){return new Set()}};
+function nUpdate(){NT=nBuild();const seen=nSeen();const n=NT.filter(x=>!seen.has(x.id)).length;const c=$("#bellct");if(!c)return;c.hidden=!n;c.textContent=n>99?"99+":n;if(!$("#npanel").hidden)nRender()}
+function nRender(){const seen=nSeen();const L=NT.filter(x=>nTab==="all"||(nTab==="new"&&!seen.has(x.id))||(nTab==="act"&&x.g==="Action needed"));const nNew=NT.filter(x=>!seen.has(x.id)).length;
+ const grp={};for(const x of L)(grp[x.g]=grp[x.g]||[]).push(x);
+ $("#npanel").innerHTML=`<div class="nph"><b>Notifications</b><button data-nall="1">Mark all read</button></div><div class="npt">${[["all","All "+NT.length],["new","New "+nNew],["act","Action needed"]].map(([k,l])=>`<button aria-pressed="${nTab===k}" data-ntab="${k}" class="${nTab===k?"primary":""}">${l}</button>`).join("")}</div>`+
+ (L.length?["Action needed","Planning","Coming up"].filter(g=>grp[g]).map(g=>`<div class="npg">${g}</div>`+grp[g].map(x=>`<div class="npi ${x.lv} ${seen.has(x.id)?"":"new"}" role="button" tabindex="0" data-nid="${esc(x.id)}"><span class="npic">${x.ic}</span><span class="npx"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></div>`).join("")).join(""):`<div class="npe">✨ You're all caught up.</div>`)}
+function nMark(ids){const s=nSeen();ids.forEach(i=>s.add(i));const keep=new Set(NT.map(x=>x.id));try{localStorage.setItem("ntSeen",JSON.stringify([...s].filter(i=>keep.has(i))))}catch(e){}}
+function nGo(x){const[t,a,b2]=x.go.split(":");$("#npanel").hidden=true;$("#bellbtn").setAttribute("aria-expanded","false");
+ if(t==="pilot")openProfile(a);else if(t==="bk")openPanel(a);else if(t==="tabf"){if(typeof setFleet==="function")try{setFleet(b2)}catch(e){}go(a)}else go(a)}
+document.addEventListener("click",e=>{const bb=e.target.closest("#bellbtn");const P_=$("#npanel");
+ if(bb){const gt=document.getElementById("gtoast");if(gt)gt.remove();bb.classList.remove("ring");P_.hidden=!P_.hidden;bb.setAttribute("aria-expanded",String(!P_.hidden));if(!P_.hidden){NT=nBuild();nRender()}return}
+ if(e.target.closest("[data-nall]")){nMark(NT.map(x=>x.id));nRender();nUpdate();return}
+ const tb=e.target.closest("[data-ntab]");if(tb){nTab=tb.dataset.ntab;nRender();return}
+ const it=e.target.closest("[data-nid]");if(it){const x=NT.find(n=>n.id===it.dataset.nid);if(x){nMark([x.id]);nUpdate();nGo(x)}return}
+ const gc=e.target.closest("[data-gch]");if(gc){const v=gc.dataset.gch;if(v==="bell"){$("#bellbtn").click()}else go(v);return}
+ if(P_&&!P_.hidden&&!e.target.closest("#npanel"))P_.hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#npanel").hidden){$("#npanel").hidden=true;$("#bellbtn").focus()}if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-nid]")){e.preventDefault();e.target.click()}});
+function greetCard(){const nm=userName();const seen=nSeen();const act=NT.filter(x=>x.g==="Action needed").length,exp=NT.filter(x=>x.id.startsWith("exp|")).length,wk=NT.filter(x=>x.id.startsWith("wk|")).length,nw=NT.filter(x=>!seen.has(x.id)).length;
+ const sum=act?`You have <b>${act}</b> item${act>1?"s":""} that need${act>1?"":"s"} attention today.`:"Everything is on track today. ✨";
+ $("#view").insertAdjacentHTML("afterbegin",`<div class="sec greet"><div><h2>${greetWord()}${nm?`, <em>${esc(nm)}</em>`:""} <span class="gwave">${greetIcon()}</span></h2><p>${new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})} · ${sum}</p></div>
+ <div class="gch"><button class="${exp?"bad":"ok"}" data-gch="due"><b>${exp}</b>expired</button><button class="${act?"warn":"ok"}" data-gch="bell"><b>${act}</b>to action</button><button class="info" data-gch="bell"><b>${wk}</b>starting this week</button><button class="info" data-gch="bell"><b>${nw}</b>new alerts</button></div></div>`)}
+function greetToast(){try{if(sessionStorage.getItem("greeted"))return;sessionStorage.setItem("greeted","1")}catch(e){}
+ NT=nBuild();const seen=nSeen();const nw=NT.filter(x=>!seen.has(x.id)).length;const nm=userName();
+ const t=document.createElement("div");t.id="gtoast";t.setAttribute("role","status");t.innerHTML=`<span class="gi">${greetIcon()}</span><div><b>${greetWord()}${nm?", "+esc(nm):""}!</b><small>${nw?`You have ${nw} new notification${nw>1?"s":""}. Tap the bell to see them.`:"No new notifications – all caught up."}</small></div>`;
+ document.body.appendChild(t);if(nw)$("#bellbtn").classList.add("ring");setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),450)},5500);t.onclick=()=>{t.remove();$("#bellbtn").click()}}
+window.addEventListener("simunlocked",()=>setTimeout(greetToast,400));
+setTimeout(()=>{if(!document.body.classList.contains("locked"))greetToast()},1800);
 $("#view").addEventListener("change",e=>{if(e.target.id==="psel"){profileId=e.target.value;profile()}});
 try{if(localStorage.getItem("noAnim")==="1")document.documentElement.classList.add("noanim")}catch(e){}
 document.addEventListener("change",e=>{const t=e.target;if(t.matches("[data-lkidle]")){simLockIdle(t.value);toast("Auto-lock updated")}
@@ -2752,7 +2833,7 @@ render();
   $l("lksub").textContent=m==="setup"?"Protect Sim Planner on this device with a password":"Enter your password to continue";
   $l("lkgo").textContent=m==="setup"?"Save":"Login";$l("lkbig").innerHTML=m==="setup"?"Let's get<br><b>started.</b>":"Welcome<br><b>back.</b>";try{$l("lwdate").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){}$l("lkfoot").hidden=m==="setup";
   setTimeout(()=>(m==="setup"?$l("lkname"):$l("lkpw")).focus(),60)}
- function unlock(){document.body.classList.remove("locked");try{sessionStorage.setItem(SK,"1")}catch(e){}$l("lockbtn").hidden=!get();arm()}
+ function unlock(){document.body.classList.remove("locked");try{window.dispatchEvent(new Event("simunlocked"))}catch(e){}try{sessionStorage.setItem(SK,"1")}catch(e){}$l("lockbtn").hidden=!get();arm()}
  window.simLock=()=>{if(!get())return;try{sessionStorage.removeItem(SK)}catch(e){}show("login")};
  window.simLockSetup=()=>show("setup");
  window.simLockState=get;
