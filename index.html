@@ -1062,7 +1062,7 @@ function bkHTML(){if(!canBk)return'<p class="note">Automatic backup needs <b>Mic
 function bkUI(){const box=$("#bkbox");if(box)box.innerHTML=bkHTML();const bar=$("#bkbar");if(!bar)return;const show=bkState.status==="needs"&&bkLast()?.day!==today;bar.hidden=!show;bar.innerHTML=show?`<span>💾 Today's backup is waiting – allow the app to update <b>${esc(BKH?BKH.name:"your backup file")}</b></span><button data-bknow="1">Back up now</button>`:""}
 document.addEventListener("click",e=>{if(e.target.closest("[data-bkchoose]"))bkChoose();else if(e.target.closest("[data-bknow]"))bkRun(true);else if(e.target.closest("[data-bkoff]"))bkOff()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)bkRun(false)});
-window.__bk={bkSet,bkRun,reset:()=>{BKH=null}};window.__t={dbg:()=>{const d0=dRange;dRange=6;const a=dueItems();dRange=d0;return a.map(x=>[x.p.name,x.k,x.st.st,x.st.nd&&x.st.nd.due])},plan:(id,k)=>planState(pById(id),k),setFleet:f=>{fleet=f},get P(){return P},nvisInfo:p=>nvisInfo(p),pById:id=>pById(id)};setInterval(()=>{if(!document.hidden)bkRun(false)},3600000);setTimeout(()=>bkRun(false),4000);
+window.__bk={bkSet,bkRun,reset:()=>{BKH=null}};window.__t={get B(){return B},dbg:()=>{const d0=dRange;dRange=6;const a=dueItems();dRange=d0;return a.map(x=>[x.p.name,x.k,x.st.st,x.st.nd&&x.st.nd.due])},plan:(id,k)=>planState(pById(id),k),setFleet:f=>{fleet=f},get P(){return P},nvisInfo:p=>nvisInfo(p),pById:id=>pById(id)};setInterval(()=>{if(!document.hidden)bkRun(false)},3600000);setTimeout(()=>bkRun(false),4000);
 
 const homeToggle=()=>`<div class="abtop"><div class="grp2"><button data-hm="year" aria-pressed="${homeMode!=="charts"}">Year plan</button><button data-hm="charts" aria-pressed="${homeMode==="charts"}">Charts</button></div></div>`;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hm]");if(!b)return;homeMode=b.dataset.hm;try{localStorage.setItem("homeMode2",homeMode)}catch(err){}render()});
@@ -1487,7 +1487,7 @@ function nvisInfo(p){const n=p.nvis;if(!n||!n.req)return null;
  const bs=B.filter(b=>b.pilot===p.id&&b.status==="COMPLETED"&&nvLab(b)&&!/^nvis$/i.test(String(b.label).trim())).map(b=>({l:nvLab(b),d:b.doneTo||lastDay(b)})).filter(x=>x.d>since).sort((a,b)=>a.d<b.d?-1:1);
  for(const x of bs){const c=ymd(x.d);
   if(x.l==="NVIS EP"){if(ep)ep=null;else if(!rec)rec={exp:eom(c+13),done:x.d};continue}
-  let nb;if(rec){const due=ymd(rec.exp)-1;nb=c<=ymd(rec.exp)?due+12:c+12}else nb=c+12;
+  let nb=c+12;
   rec={exp:eom(nb+1),done:x.d};pending="";ep=x.l==="NVIS NP"?{exp:eom(c+6),base:MON[(c+5)%12]}:null}
  const up=lab=>B.filter(b=>b.pilot===p.id&&isOpenSt(b)&&lastDay(b)>=today&&lab.includes(nvLab(b))).sort((a,b)=>first(a)<first(b)?-1:1)[0];
  const st=(nd,b)=>{if(b)return{st:"SCHED",b,nd};return{st:nowN>ymNum(nd.grace)?"OVERDUE":ymNum(nd.due)-nowN<=HOR()?"PENDING":"LATER",nd}};
@@ -1498,7 +1498,7 @@ function nvisInfo(p){const n=p.nvis;if(!n||!n.req)return null;
   else out.NVE=st({due:ym(0,g),grace:ym(0,g),exp:ep.exp},up(["NVIS EP","NVIS REC"]))}
  const near=a=>{const y=Math.floor(a/12);let bst=null;for(const yy of[y-1,y,y+1]){const v=yy*12+nbi;if(bst==null||Math.abs(v-a)<Math.abs(bst-a))bst=v}return bst};
  if(nbi>=0){out.base=NB;if(!out.NVR){let due;
-   if(rec&&rec.done){const c=ymd(rec.done),D=near(c);const S=c<=D+1?D:c;if(S!==D)out.baseNow=MON[S%12];due=S+12}
+   if(rec&&rec.done){const c=ymd(rec.done);const S=c;if(MON[S%12]!==NB)out.baseNow=MON[S%12];due=S+12}
    else if(rec&&rec.exp)due=near(ymd(rec.exp)-1);
    else{due=near(nowN);if(due+1<nowN)due+=12}
    out.NVR=st({due:ym(0,due),grace:ym(0,due+1)},up(["NVIS REC","NVIS NP"]));if(!rec)out.rec={exp:"",done:""}}
@@ -1832,6 +1832,7 @@ function drawDlg(q){
  <div class="row" style="margin-top:12px"><button class="primary" data-save="1">Save</button>${D.pilot?`<button data-prof="${esc(D.pilot)}">Open pilot profile</button>`:""}${D._new?"":`<button class="danger" data-del="1">Delete slot</button>`}${D.pilot?`<button data-share="1">Training plan for pilot</button>`:""}</div>
  <div id="share"></div>`;
 }
+document.addEventListener("toggle",e=>{if(e.target.id==="pfedit")window._pfOpen=e.target.open?profileId:null},true);
 $("#dlgX").onclick=()=>$("#dlg").close();
 $("#dlg").addEventListener("close",()=>{if(!$("#dlg").open){D=null;QK=null;PB=null}pendingRender=false;render()});
 $("#dlgB").addEventListener("input",e=>{const t=e.target;if(D&&t.id==="dlab"){D.label=t.value;return}if(D&&t.id==="donefrom"){D.doneFrom=t.value;D.autoCompleted="";return}if(D&&t.id==="doneto"){D.doneTo=t.value;D.autoCompleted="";return}if(t.id==="pq"){const v=t.value;drawDlg(v);const n=$("#pq");n.focus();n.setSelectionRange(v.length,v.length);return}
@@ -1933,7 +1934,7 @@ function profile(){
  <div class="sec"><h3>Rotation</h3><div class="f"><label>First day of any ON rotation<input type="date" data-pf="rot" value="${esc(p.rot||"")}"></label><label>ON days<input type="number" data-pf="rotOn" value="${esc(p.rotOn||"")}" placeholder="${G.on}"></label><label>OFF days<input type="number" data-pf="rotOff" value="${esc(p.rotOff||"")}" placeholder="${G.off}"></label></div>
  <p>${p.rot?`<b>${esc(nextOn(p))}</b> · ${onD(p)} ON / ${offD(p)} OFF`:'<span class="note">Not set – enter it so booking can show ON/OFF weeks.</span>'}</p></div>
  <div class="sec"><h3>Training history · ${bs.length}</h3>${bs.length?`<table class="simple"><tbody>${bs.map(b=>`<tr class="click" data-open="${esc(b.id)}"><td>${esc(fleetOf(b))} ${esc(kindName(b))}</td><td>${esc(dspan(b))}</td><td class="r">${stPill(b.status)}</td></tr>`).join("")}</tbody></table>`:'<p class="note">No training yet.</p>'}</div>
- <details class="sec"><summary><b>Edit details</b> – name, EPN, base month, fleets, email, training done elsewhere</summary>
+ <details class="sec" id="pfedit" ${window._pfOpen===profileId?"open":""}><summary><b>Edit details</b> – name, EPN, base month, NVIS, fleets, email, training done elsewhere</summary>
  <div class="f" style="margin-top:10px"><label>Name<input data-pf="name" value="${esc(p.name)}"></label><label>EPN<input data-pf="epn" value="${esc(p.epn)}"></label>
  <label>Role<select data-pf="role">${["PIC","SIC"].map(r=>`<option ${p.role===r?"selected":""}>${r}</option>`).join("")}</select></label>
  <label>Base month<select data-pf="base">${MON.map(m=>`<option ${p.base===m?"selected":""}>${m}</option>`).join("")}</select></label>
