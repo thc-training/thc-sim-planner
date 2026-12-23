@@ -103,13 +103,52 @@ body.locked #lockv{display:flex}body.locked .shell{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.lkbg *{animation:none!important}.lkbg .sk,.lkbg .pt{display:none}}
 html.noanim .lkbg *{animation:none!important}html.noanim .lkbg .sk,html.noanim .lkbg .pt{display:none}
 </style>
-<div id="lockv" role="dialog" aria-modal="true" aria-labelledby="lkt"><div class="lkbg" id="lkbg" aria-hidden="true"><i class="au a1"></i><i class="au a2"></i><i class="au a3"></i><i class="hz"></i><i class="fl"></i><i class="sk s1"></i><i class="sk s2"></i><i class="sk s3"></i><i class="sk s4"></i><i class="sk s5"></i></div><form class="lkc" id="lkform" autocomplete="off"><div class="lkm"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
-<h1 id="lkt">Sim <em>Planner</em></h1><p id="lksub">Enter your password to continue</p>
-<div class="lkf" id="lknamef" hidden><label for="lkname">Your name</label><div class="lki"><input id="lkname" maxlength="40"></div></div>
-<div class="lkf"><label for="lkpw">Password</label><div class="lki"><input id="lkpw" type="password" autocomplete="current-password" required><button type="button" id="lkeye" aria-label="Show password">👁</button></div></div>
-<div class="lkf" id="lkpw2f" hidden><label for="lkpw2">Confirm password</label><div class="lki"><input id="lkpw2" type="password" autocomplete="new-password"></div></div>
-<button class="lkgo" id="lkgo" type="submit">Sign in</button><div class="lkerr" id="lkerr" aria-live="polite"></div>
-<div class="lkfoot" id="lkfoot"><a id="lkforgot">Forgot password?</a></div></form></div>
+<style>
+#lockv.lw{background:radial-gradient(120% 120% at 0% 100%,#6f9cf0 0%,#3f5fb4 35%,#27397a 70%,#1c2a5e 100%)!important;padding:24px}
+#lockv.lw::before,#lockv.lw::after{display:none}
+.lwin{position:relative;width:min(1080px,100%);height:min(620px,calc(100vh - 48px));border-radius:22px;overflow:hidden;display:grid;grid-template-columns:minmax(280px,380px) 1fr;grid-template-rows:auto 1fr;color:#eef3ff;font-family:Inter,system-ui,sans-serif;
+ background:radial-gradient(60% 80% at 58% 45%,#123a7a 0%,#0b2350 35%,#050d2a 70%,#030716 100%);box-shadow:0 40px 90px rgba(5,10,40,.55),0 0 0 1px rgba(255,255,255,.06);animation:lkIn .7s cubic-bezier(.2,.8,.2,1)}
+.lwtop{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:26px 34px 0;z-index:2}
+.lwlogo{display:flex;align-items:center;gap:10px;font:600 17px Inter,system-ui;color:#7cc4ff}
+.lwlogo i{width:30px;height:22px;position:relative}.lwlogo i::before,.lwlogo i::after{content:"";position:absolute;top:0;width:18px;height:22px;transform:skewX(-28deg);border-radius:4px}
+.lwlogo i::before{left:2px;background:linear-gradient(160deg,#7cc4ff,#2f7de1)}.lwlogo i::after{left:12px;background:linear-gradient(160deg,#4aa3ff,#1d4fb8);opacity:.85}
+.lwdate{font:500 12px Inter,system-ui;letter-spacing:.08em;text-transform:uppercase;color:#c9d6f5}
+.lwl{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 36px 30px;z-index:2}
+.lwav{width:62px;height:62px;border-radius:50%;background:#58b6f0;display:flex;align-items:center;justify-content:center;margin-bottom:26px;box-shadow:0 8px 24px rgba(88,182,240,.35)}
+.lwl form{width:100%;max-width:250px;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;text-align:center;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none}
+.lwl .lkf{margin-bottom:14px}.lwl .lkf label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.lwl .lki input{height:44px;border-radius:999px!important;background:rgba(255,255,255,.02)!important;border:1px solid rgba(140,170,230,.45)!important;padding:0 44px 0 18px;font-size:14px;color:#fff}
+.lwl .lki input::placeholder{color:#9fb0d6}
+.lwl .lki input:focus{border-color:#58b6f0!important;box-shadow:0 0 0 3px rgba(88,182,240,.2)}
+#lockv .lwl .lkgo{width:150px;height:44px;margin-top:16px;border-radius:999px!important;background:linear-gradient(90deg,#4aa8dd,#6cc3ee)!important;border:0!important;color:#fff!important;font:600 14px Inter,system-ui;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 10px 26px rgba(76,170,225,.35)!important}
+.lwl .lkerr{margin-top:12px}.lwl .lkfoot{margin-top:14px;color:#9fb0d6;font-size:12px}
+.lwl #lksub{display:none}
+.lwr{position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 0 40px 5%;z-index:3}
+.lwr h2{margin:0;font:800 clamp(40px,5.6vw,76px)/1.08 Inter,system-ui;letter-spacing:.01em;text-transform:uppercase;color:#fff;text-shadow:0 6px 30px rgba(0,0,0,.35)}
+.lwr #lkt{margin:16px 0 0;font:500 22px Inter,system-ui;color:#c9d6f5}.lwr #lkt em{font-style:normal;color:#d9e85a}
+.lwsh{position:absolute;pointer-events:none;z-index:1;background:linear-gradient(225deg,#2a2a12 0%,#8f9a2a 45%,#dfe55a 100%);border-radius:44px}
+.lwsh.s1{width:400px;height:400px;right:-250px;top:50%;margin-top:-200px;transform:rotate(45deg);animation:lwF1 9s ease-in-out infinite}
+.lwsh.s2{width:240px;height:240px;left:calc(380px + 3%);bottom:-170px;transform:rotate(45deg);border-radius:34px;background:linear-gradient(135deg,#e6ec60,#b9c23a);animation:lwF2 11s ease-in-out infinite}
+.lwsh.s3{width:70px;height:70px;right:24%;top:14%;transform:rotate(45deg);border-radius:16px;opacity:.35;background:linear-gradient(135deg,#e6ec60,#58b6f0);animation:lwF2 13s ease-in-out infinite reverse}
+@keyframes lwF1{0%,100%{transform:rotate(45deg) translate(0,0)}50%{transform:rotate(49deg) translate(-14px,10px)}}
+@keyframes lwF2{0%,100%{transform:rotate(45deg) translate(0,0)}50%{transform:rotate(41deg) translate(10px,-12px)}}
+.lwglow{position:absolute;left:40%;top:30%;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(60,130,255,.35),transparent 65%);filter:blur(10px);animation:hzP 6s ease-in-out infinite;pointer-events:none}
+@media (max-width:760px){.lwin{grid-template-columns:1fr;grid-template-rows:auto auto 1fr;height:auto;min-height:calc(100vh - 48px)}.lwr{order:-1;grid-row:2;padding:30px 30px 0;justify-content:flex-start}.lwl{grid-row:3;padding-top:24px}.lwr h2{font-size:46px}.lwsh.s1{width:260px;height:260px;right:-150px;top:120px;margin-top:0}.lwsh.s2{left:auto;right:12%;width:160px;height:160px;bottom:-120px}.lwdate{display:none}.lwsh.s3{display:none}}
+@media (prefers-reduced-motion:reduce){.lwsh,.lwglow{animation:none!important}}
+html.noanim .lwsh,html.noanim .lwglow{animation:none!important}
+</style>
+<div id="lockv" class="lw" role="dialog" aria-modal="true" aria-labelledby="lkbig"><div class="lwin">
+<div class="lwtop"><div class="lwlogo"><i aria-hidden="true"></i>Sim Planner</div><div class="lwdate" id="lwdate"></div></div>
+<div class="lwl"><div class="lwav" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.4c1.7.6 2.8 2.2 3 4.6"/></svg></div>
+<form class="lkc" id="lkform" autocomplete="off"><p id="lksub"></p>
+<div class="lkf" id="lknamef" hidden><label for="lkname">Your name</label><div class="lki"><input id="lkname" maxlength="40" placeholder="Your name"></div></div>
+<div class="lkf"><label for="lkpw">Password</label><div class="lki"><input id="lkpw" type="password" autocomplete="current-password" required placeholder="Password"><button type="button" id="lkeye" aria-label="Show password">👁</button></div></div>
+<div class="lkf" id="lkpw2f" hidden><label for="lkpw2">Confirm password</label><div class="lki"><input id="lkpw2" type="password" autocomplete="new-password" placeholder="Confirm password"></div></div>
+<button class="lkgo" id="lkgo" type="submit">Login</button><div class="lkerr" id="lkerr" aria-live="polite"></div>
+<div class="lkfoot" id="lkfoot">Forgot your password? <a id="lkforgot">Help</a></div></form></div>
+<div class="lwr"><i class="lwglow" aria-hidden="true"></i><h2 id="lkbig">Welcome<br>back.</h2><p id="lkt"></p></div>
+<i class="lwsh s1" aria-hidden="true"></i><i class="lwsh s2" aria-hidden="true"></i><i class="lwsh s3" aria-hidden="true"></i>
+</div></div>
 <div class="shell">
 <aside class="side" id="side">
  <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12h18M12 3v18"/><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="3"/></svg></div><div><b>Sim Planner</b><small>Training scheduler</small></div></div>
@@ -2709,9 +2748,9 @@ render();
  function show(m){mode=m;const L=get();document.body.classList.add("locked");
   $l("lknamef").hidden=m!=="setup";try{$l("lkname").value=localStorage.getItem("simName")||(L&&L.name)||""}catch(e){}$l("lkpw2f").hidden=m!=="setup";$l("lkerr").textContent="";$l("lkpw").value="";$l("lkpw2").value="";
   $l("lkpw").autocomplete=m==="setup"?"new-password":"current-password";
-  $l("lkt").innerHTML=m==="setup"?"Create <em>password</em>":((()=>{let n=(L&&L.name)||"";try{n=localStorage.getItem("simName")||n}catch(e){}return n?`Hello, <em>${n.replace(/[&<>"]/g,"")}</em>`:"Hello<em>!</em>"})());
+  $l("lkt").innerHTML=m==="setup"?"Create your <em>password</em>":((()=>{let n=(L&&L.name)||"";try{n=localStorage.getItem("simName")||n}catch(e){}return n?`Hello, <em>${n.replace(/[&<>"]/g,"")}</em>`:"Hello<em>!</em>"})());
   $l("lksub").textContent=m==="setup"?"Protect Sim Planner on this device with a password":"Enter your password to continue";
-  $l("lkgo").textContent=m==="setup"?"Save and open":"Sign in";$l("lkfoot").hidden=m==="setup";
+  $l("lkgo").textContent=m==="setup"?"Save":"Login";$l("lkbig").innerHTML=m==="setup"?"Welcome.":"Welcome<br>back.";try{$l("lwdate").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){}$l("lkfoot").hidden=m==="setup";
   setTimeout(()=>(m==="setup"?$l("lkname"):$l("lkpw")).focus(),60)}
  function unlock(){document.body.classList.remove("locked");try{sessionStorage.setItem(SK,"1")}catch(e){}$l("lockbtn").hidden=!get();arm()}
  window.simLock=()=>{if(!get())return;try{sessionStorage.removeItem(SK)}catch(e){}show("login")};
