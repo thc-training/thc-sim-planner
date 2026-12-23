@@ -661,6 +661,81 @@ html[data-theme=dark] .upc.bad{background:#3b1219}html[data-theme=dark] .upnote{
 .bfs.x h4{color:#b91c1c}.bfs.w h4{color:#b45309}.bfs ul{margin:0;padding-left:18px}.bfs li{margin:3px 0}.bfs li small{color:var(--mute)}.bfs li .sm{margin-left:6px;min-height:24px;padding:0 8px}
 html[data-theme=dark] .bfw{background:#2a1d06;border-color:#7c2d12;color:#fcd9a0}
 </style>
+<style>
+/* ===== NIGHT RED theme (html.crimson + data-theme=dark) ===== */
+html.crimson{--bg:#09090b;--panel:#121215;--panel2:#18181c;--line:#26262c;--ink:#f3f3f5;--mute:#8d8d97;--acc:#ff2a62;--accink:#ff5a86;--off:#1b1b20;--hdr:#0d0d10;--side:#070709;--sideink:#b9b9c2;--grn:#2fd27a;--amb:#ffb02e;--red:#ff4d5e}
+html.crimson body{background:
+ radial-gradient(900px 420px at 55% -140px,rgba(255,42,98,.16),transparent 70%),
+ linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/48px 48px,
+ linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px) 0 0/48px 48px,#09090b!important;color:var(--ink)}
+html.crimson .side{background:linear-gradient(180deg,#0b0b0e,#070709)!important;border-right:1px solid #1d1d22}
+html.crimson .brand{border-bottom-color:#1d1d22}
+html.crimson .brand .mark{background:linear-gradient(145deg,#ff2a62,#9e0a37);color:#fff;border:0;box-shadow:0 6px 24px rgba(255,42,98,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+html.crimson .brand b{font:600 16px Inter;letter-spacing:-.01em;color:#fff}
+html.crimson .brand small,html.crimson .slabel{color:#6f6f79}
+html.crimson nav#nav button{color:#b9b9c2!important;border-radius:10px}
+html.crimson nav#nav button:hover{background:#16161a!important;color:#fff!important}
+html.crimson nav#nav button[aria-current=true]{background:linear-gradient(90deg,rgba(255,42,98,.22),rgba(255,42,98,.04))!important;color:#fff!important;box-shadow:inset 2px 0 0 #ff2a62}
+html.crimson #fleets{background:#111114!important;border:1px solid #222228}
+html.crimson #fleets button{color:#a0a0aa!important}
+html.crimson #fleets button[aria-pressed=true]{background:#fff!important;color:#0a0a0b!important;box-shadow:0 2px 10px rgba(255,255,255,.12)}
+html.crimson #themebtn{background:#111114!important;border-color:#222228!important;color:#b9b9c2!important}
+html.crimson #briefbtn{background:linear-gradient(135deg,#ff2a62,#b20c41)!important;border-color:transparent!important;box-shadow:0 8px 24px rgba(255,42,98,.28)}
+html.crimson header.topbar{background:rgba(9,9,11,.78)!important;border-bottom:1px solid #1d1d22!important;backdrop-filter:blur(10px)}
+html.crimson .ptitle h1,html.crimson header.topbar h1{font-weight:600;letter-spacing:-.02em;color:#fff}
+html.crimson .ptitle p{color:#7b7b85}
+/* cards */
+html.crimson .sec,html.crimson .xw,html.crimson .tbl,html.crimson .hc,html.crimson .kc,html.crimson .card,html.crimson .abkc,html.crimson .abcol,html.crimson .upkc,html.crimson .upcol,html.crimson .bff,html.crimson .bfsum div,html.crimson .gt,html.crimson .uqr{
+ background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01)),#0f0f12!important;border:1px solid #232329!important;border-radius:16px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 10px 30px rgba(0,0,0,.35)!important}
+html.crimson .hc::after{background:radial-gradient(circle,rgba(255,42,98,.10),transparent 70%)!important;display:block}
+html.crimson h3{color:#fff;font-weight:600;letter-spacing:-.01em}
+html.crimson .note,html.crimson small{color:#80808a}
+html.crimson .hc b,html.crimson .kc b,html.crimson .abkc b,html.crimson .upkc b{color:#fff;font-weight:500;letter-spacing:-.03em}
+html.crimson .abkc i,html.crimson .upkc i,html.crimson .kc i{color:#8d8d97}
+html.crimson .abkc.bad b,html.crimson .kc.bad b{color:#ff4d5e!important}
+html.crimson .abkc{border-left-width:1px!important}
+html.crimson .abkc.bad{box-shadow:inset 3px 0 0 #ff4d5e,0 10px 30px rgba(0,0,0,.35)!important}
+html.crimson .abkc.warn{box-shadow:inset 3px 0 0 #ffb02e,0 10px 30px rgba(0,0,0,.35)!important}
+html.crimson .abkc.good{box-shadow:inset 3px 0 0 #2fd27a,0 10px 30px rgba(0,0,0,.35)!important}
+html.crimson .abkc:not(.bad):not(.warn):not(.good){box-shadow:inset 3px 0 0 #ff2a62,0 10px 30px rgba(0,0,0,.35)!important}
+html.crimson .hi{background:rgba(255,42,98,.12)!important;color:#ff5a86!important;border:1px solid rgba(255,42,98,.25)}
+html.crimson .hi.g{background:rgba(47,210,122,.10)!important;color:#2fd27a!important;border-color:rgba(47,210,122,.25)}
+html.crimson .hi.a{background:rgba(255,176,46,.10)!important;color:#ffb02e!important;border-color:rgba(255,176,46,.25)}
+/* buttons & inputs */
+html.crimson button{background:#141417;border:1px solid #2a2a31;color:#e9e9ee;border-radius:10px}
+html.crimson button:hover{border-color:#3a3a43;background:#18181c}
+html.crimson button.primary,html.crimson .btnfake.primary{background:linear-gradient(135deg,#ff2a62,#c10e45)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 6px 20px rgba(255,42,98,.30)!important}
+html.crimson button.primary:hover{filter:brightness(1.08)}
+html.crimson button.danger{color:#ff6b7a;border-color:rgba(255,77,94,.4)}
+html.crimson .grp2{background:#111114!important;border:1px solid #232329!important;border-radius:12px}
+html.crimson .grp2 button[aria-pressed=true],html.crimson .chips button[aria-pressed=true]{background:#fff!important;color:#0a0a0b!important;border-color:#fff!important}
+html.crimson .chips button{background:#121215;border-color:#26262c}
+html.crimson input,html.crimson select,html.crimson textarea{background:#0e0e11!important;border-color:#2a2a31!important;color:#f3f3f5!important;border-radius:10px}
+html.crimson input:focus,html.crimson select:focus,html.crimson textarea:focus{border-color:#ff2a62!important;outline:none;box-shadow:0 0 0 3px rgba(255,42,98,.18)}
+/* tables */
+html.crimson th{background:#111114!important;color:#7d7d87!important;border-bottom:1px solid #232329!important}
+html.crimson td{border-bottom-color:#1d1d22!important}
+html.crimson tbody tr:hover td{background:rgba(255,255,255,.025)!important}
+html.crimson .lnk,html.crimson a{color:#ff5a86}
+/* pills */
+html.crimson .pill,html.crimson .sbadge{background:transparent!important;border:1px solid currentColor}
+html.crimson .pill.C,html.crimson .sbadge.C{color:#2fd27a!important}html.crimson .pill.P,html.crimson .sbadge.P{color:#ffb02e!important}html.crimson .pill.D{color:#8ab4ff!important}html.crimson .pill.X,html.crimson .sbadge.X{color:#ff4d5e!important}html.crimson .pill.N{color:#8d8d97!important}
+html.crimson .av{background:linear-gradient(145deg,#2a1219,#16090d);color:#ff7a9c;box-shadow:inset 0 0 0 1px rgba(255,42,98,.25)}
+html.crimson dialog{background:#0f0f12!important;border:1px solid #26262c!important;border-radius:18px!important;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,42,98,.06)!important}
+html.crimson dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(3px)}
+html.crimson .stbig button.on.C{background:#2fd27a!important;color:#04210f!important}
+html.crimson .stbig button.on.P{background:#ffb02e!important;color:#1a1200!important}
+html.crimson .stbig button.on.D{background:#ff2a62!important;color:#fff!important}
+html.crimson .upnote,html.crimson .bfw,html.crimson #linkbar{background:rgba(255,176,46,.08)!important;border-color:rgba(255,176,46,.3)!important;color:#ffd08a!important}
+html.crimson #bkbar{background:rgba(47,210,122,.08);border-color:rgba(47,210,122,.3);color:#9ef0c2}
+html.crimson .abc:hover,html.crimson .irow.on,html.crimson .irow:hover{background:#17171b!important;border-color:#26262c!important}
+html.crimson .abc.bad,html.crimson .upc.bad,html.crimson .yx .abc.bad{background:rgba(255,77,94,.07)!important}
+html.crimson .yr.now{box-shadow:inset 3px 0 0 #ff2a62}
+html.crimson .ht,html.crimson .yt,html.crimson .upbar,html.crimson .ibar{background:#1f1f25!important}
+html.crimson .ibar em{background:#ff2a62}
+.nvban{border-color:#7c3aed!important}html.crimson .nvban{border-color:rgba(255,42,98,.45)!important;background:linear-gradient(90deg,rgba(255,42,98,.10),rgba(255,42,98,.02)),#0f0f12!important}
+html.crimson ::-webkit-scrollbar{width:10px;height:10px}html.crimson ::-webkit-scrollbar-thumb{background:#26262c;border-radius:10px}html.crimson ::-webkit-scrollbar-track{background:transparent}
+</style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
@@ -829,7 +904,7 @@ const ICO={"upgrades":"<path d='M12 19V5'/><path d='m5 12 7-7 7 7'/><path d='M5 
 const ico=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||""}</svg>`;
 function sideInfo(){const el=$("#syncinfo");if(!el)return;const n=Object.keys(linkState||{}).length;const ok=Object.values(linkState||{}).filter(v=>v.status==="ok");
  el.innerHTML=n?`<div class="sync ${ok.length===n?"ok":"warn"}"><i></i><span>${ok.length===n?"Excel linked":"Excel needs reconnect"}<small>${ok.length?"checked "+ok[0].at.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"click Allow in the bar"}</small></span></div>`:`<div class="sync"><i></i><span>Excel not linked<small>Setup → Linked Excel</small></span></div>`;
- $("#themebtn").innerHTML=document.documentElement.dataset.theme==="light"?"☾ Dark mode":"☀ Light mode"}
+ {const c=document.documentElement.classList.contains("crimson")?"crimson":document.documentElement.dataset.theme;$("#themebtn").innerHTML={crimson:"◐ Theme: Night red",light:"◐ Theme: Green light",dark:"◐ Theme: Dark blue"}[c]||"◐ Theme"}}
 /* ---------- Client training module (reads the client tracker Excel) ---------- */
 const CL_KEY="clientData2";
 let CL=(()=>{try{return JSON.parse(localStorage.getItem(CL_KEY))||null}catch(e){return null}})();
@@ -1697,7 +1772,7 @@ function nvisInfo(p){const n=p.nvis;if(!n||!n.req)return null;
  if(rec&&!out.NVR){const g=ymd(rec.exp);out.NVR=st({due:ym(0,g-1),grace:ym(0,g)},up(["NVIS REC","NVIS NP"]))}
  return out}
 const nvisLoaded=()=>P.some(p=>p.nvis&&p.nvis.req);
-const nvisBanner=()=>fleet==="AW139"&&!nvisLoaded()?`<div class="sec" style="border-color:#7c3aed!important;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><span class="nvtag">NVIS</span> No NVIS data loaded in this browser yet. Import the certificate export (Certificates_….xlsx) to see NVIS due dates and validity.</span><button class="primary sm" data-tabgo="settings">Go to Setup → Update from Excel</button></div>`:"";
+const nvisBanner=()=>fleet==="AW139"&&!nvisLoaded()?`<div class="sec nvban" style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><span class="nvtag">NVIS</span> No NVIS data loaded in this browser yet. Import the certificate export (Certificates_….xlsx) to see NVIS due dates and validity.</span><button class="primary sm" data-tabgo="settings">Go to Setup → Update from Excel</button></div>`:"";
 function nvisCell(p){const v=nvisInfo(p);if(!v)return'<span class="note">—</span>';if(v.pending)return`<span class="amb">Initial – pending flight/check</span><small>${esc(v.pending)}</small>`;
  const parts=[];if(v.NVE){const s=v.NVE;parts.push(s.st==="SCHED"?`<span class="dot2 ${STL[s.b.status][0]}"></span>EP ${STL[s.b.status][1]} ${esc(short(first(s.b)))}`:`<span class="${s.st==="OVERDUE"?"red":"amb"}">EP by ${esc(nice(s.nd.exp||""))}</span><small>within 6 months · no grace</small>`)}
  if(v.NVR){const s=v.NVR;parts.push(s.st==="SCHED"?`<span class="dot2 ${STL[s.b.status][0]}"></span>REC ${STL[s.b.status][1]} ${esc(short(first(s.b)))}`:s.expiredEP?'<span class="red">EP missed – full recurrent required</span>':s.st==="PENDING"||s.st==="OVERDUE"?`<span class="${s.st==="OVERDUE"?"red":"amb"}">Book by ${ymTxt(s.nd.grace)}</span>`:`<span>${v.rec&&v.rec.exp&&!v.base?`Valid until ${esc(nice(v.rec.exp))}`:`Next due ${ymTxt(s.nd.due)}`}</span><small>${v.base?`NVIS base ${v.baseNow?`${v.baseNow} (was ${v.base})`:v.base} · `:""}${v.base?"":`next due ${ymTxt(s.nd.due)} · `}grace ${ymTxt(s.nd.grace)}</small>`)}
@@ -2294,8 +2369,9 @@ function rosterImport(wb){const raw=parseRoster(wb);const yrs=[...new Set(raw.fl
  draw();if(!$("#dlg").open)$("#dlg").showModal()}
 
 
-try{let t=localStorage.getItem("theme3")||"light";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}
-document.addEventListener("click",e=>{if(e.target.closest("#themebtn")){const t=document.documentElement.dataset.theme==="light"?"dark":"light";document.documentElement.dataset.theme=t;try{localStorage.setItem("theme3",t)}catch(err){}sideInfo();if(view==="home")render()}if(e.target.closest("#menubtn"))document.body.classList.toggle("navopen")});
+function applyTheme(t){const h=document.documentElement;h.classList.toggle("crimson",t==="crimson");h.dataset.theme=t==="crimson"?"dark":t}
+try{applyTheme(localStorage.getItem("theme4")||"crimson")}catch(e){applyTheme("crimson")}
+document.addEventListener("click",e=>{if(e.target.closest("#themebtn")){const cur=document.documentElement.classList.contains("crimson")?"crimson":document.documentElement.dataset.theme;const t={crimson:"light",light:"dark",dark:"crimson"}[cur]||"crimson";applyTheme(t);try{localStorage.setItem("theme4",t)}catch(err){}sideInfo();if(view==="home")render()}if(e.target.closest("#menubtn"))document.body.classList.toggle("navopen")});
 const setHH=()=>{const h=document.querySelector("header");if(h)document.documentElement.style.setProperty("--hh",h.offsetHeight+"px")};window.addEventListener("resize",setHH);setTimeout(setHH,0);
 /* ---------- linked Excel files (Edge / Chrome, no IT needed) ---------- */
 let linkBoot=false,LINKS=[],linkState={};const canLink=!!window.showOpenFilePicker;
