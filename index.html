@@ -46,12 +46,53 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
 .note{font-size:13px;color:var(--mute)}
 #status{font-size:13px;color:var(--amb);min-height:18px}
 </style>
+<style>
+@keyframes orbA{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-6%,-4%,0) scale(1.08)}100%{transform:translate3d(0,0,0) scale(1)}}
+@keyframes orbB{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(7%,-6%,0)}100%{transform:translate3d(0,0,0)}}
+@keyframes orbC{0%{opacity:.55;transform:translate3d(0,0,0)}50%{opacity:.9;transform:translate3d(-4%,5%,0)}100%{opacity:.55;transform:translate3d(0,0,0)}}
+html.glass body::before{animation:orbA 26s ease-in-out infinite;inset:-8%!important;will-change:transform}
+html.glass body::after{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:
+ radial-gradient(22% 26% at 78% 22%,rgba(59,130,246,.26),transparent 70%),
+ radial-gradient(18% 22% at 20% 35%,rgba(59,130,246,.22),transparent 70%);animation:orbB 34s ease-in-out infinite,orbC 18s ease-in-out infinite;will-change:transform,opacity}
+html.glass .bgstar{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(1px 1px at 20% 30%,rgba(255,255,255,.5),transparent 60%),radial-gradient(1px 1px at 70% 15%,rgba(255,255,255,.4),transparent 60%),radial-gradient(1.5px 1.5px at 40% 70%,rgba(200,215,255,.45),transparent 60%),radial-gradient(1px 1px at 85% 55%,rgba(255,255,255,.35),transparent 60%),radial-gradient(1px 1px at 10% 85%,rgba(255,255,255,.3),transparent 60%),radial-gradient(1.2px 1.2px at 58% 42%,rgba(255,255,255,.3),transparent 60%);animation:orbC 12s ease-in-out infinite}
+html:not(.glass) .bgstar{display:none}
+@media (prefers-reduced-motion:reduce){html.glass body::before,html.glass body::after,html.glass .bgstar{animation:none!important}}
+html.noanim body::before,html.noanim body::after,html.noanim .bgstar{animation:none!important}
+/* login */
+#lockv{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:#030a22;overflow:hidden}
+#lockv::before{content:"";position:absolute;inset:-10%;background:radial-gradient(circle at 62% 128%,#1f3f8f 0,#173276 30%,rgba(23,50,118,0) 52%),radial-gradient(circle at 115% 125%,#2a4fa8 0,#1b3a86 18%,rgba(27,58,134,0) 34%),radial-gradient(circle at -10% 110%,rgba(30,58,138,.55) 0,rgba(30,58,138,0) 40%),radial-gradient(60% 50% at 50% 0%,rgba(37,99,235,.22),transparent 70%);animation:orbA 26s ease-in-out infinite}
+#lockv::after{content:"";position:absolute;inset:-10%;background:radial-gradient(22% 26% at 78% 22%,rgba(59,130,246,.28),transparent 70%),radial-gradient(18% 22% at 20% 35%,rgba(59,130,246,.25),transparent 70%);animation:orbB 30s ease-in-out infinite}
+body.locked #lockv{display:flex}body.locked .shell{visibility:hidden}
+.lkc{position:relative;z-index:1;width:min(380px,100%);padding:34px 30px 28px;border-radius:28px;color:#f2f5ff;text-align:center;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);border:1px solid rgba(165,190,255,.35);box-shadow:inset 0 0 26px rgba(147,180,255,.12),0 30px 80px rgba(2,4,30,.6);font-family:Inter,system-ui,sans-serif;animation:lkIn .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes lkIn{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes lkShake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+.lkc.shake{animation:lkShake .45s}
+.lkm{width:64px;height:64px;margin:0 auto 14px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.05));border:1px solid rgba(190,210,255,.55);box-shadow:inset 0 0 16px rgba(160,190,255,.3),0 10px 30px rgba(20,30,120,.5)}
+.lkc h1{margin:0;font:500 26px Inter,system-ui;letter-spacing:-.02em}.lkc h1 em{font-style:normal;color:#9db7ff}
+.lkc p{margin:6px 0 22px;color:#a9b4dc;font-size:13.5px}
+.lkf{text-align:left;margin-bottom:12px}.lkf label{display:block;font-size:12px;color:#c9d2f4;margin:0 0 6px 2px}
+.lki{position:relative}.lki input{width:100%;box-sizing:border-box;height:46px;padding:0 46px 0 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(165,190,255,.28);color:#fff;font-size:15px;outline:none}
+.lki input:focus{border-color:#9db7ff;box-shadow:0 0 0 3px rgba(157,183,255,.22)}
+.lki button{position:absolute;right:6px;top:6px;width:34px;height:34px;border:0;background:transparent;color:#c9d2f4;cursor:pointer;border-radius:10px}
+.lkgo{width:100%;height:46px;margin-top:6px;border-radius:14px;border:1px solid rgba(200,215,255,.45);background:linear-gradient(160deg,#5b7cff,#3b4fd8);color:#fff;font:500 15px Inter,system-ui;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 26px rgba(59,79,216,.45)}
+#lockv .lkgo{background:linear-gradient(160deg,#5b7cff,#2f56e0)!important;border:1px solid rgba(200,215,255,.45)!important;color:#fff!important;border-radius:14px!important}#lockv .lki button{background:transparent!important;border:0!important}.lkgo:hover{filter:brightness(1.08)}
+.lkerr{min-height:18px;color:#fda4af;font-size:13px;margin-top:10px}
+.lkfoot{margin-top:14px;font-size:12px;color:#8e9ac4}.lkfoot a{color:#b9cbff;cursor:pointer;text-decoration:underline}
+</style>
+<div class="bgstar" aria-hidden="true"></div>
+<div id="lockv" role="dialog" aria-modal="true" aria-labelledby="lkt"><form class="lkc" id="lkform" autocomplete="off"><div class="lkm"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+<h1 id="lkt">Sim <em>Planner</em></h1><p id="lksub">Enter your password to continue</p>
+<div class="lkf" id="lknamef" hidden><label for="lkname">Your name</label><div class="lki"><input id="lkname" maxlength="40"></div></div>
+<div class="lkf"><label for="lkpw">Password</label><div class="lki"><input id="lkpw" type="password" autocomplete="current-password" required><button type="button" id="lkeye" aria-label="Show password">👁</button></div></div>
+<div class="lkf" id="lkpw2f" hidden><label for="lkpw2">Confirm password</label><div class="lki"><input id="lkpw2" type="password" autocomplete="new-password"></div></div>
+<button class="lkgo" id="lkgo" type="submit">Sign in</button><div class="lkerr" id="lkerr" aria-live="polite"></div>
+<div class="lkfoot" id="lkfoot"><a id="lkforgot">Forgot password?</a></div></form></div>
 <div class="shell">
 <aside class="side" id="side">
  <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12h18M12 3v18"/><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="3"/></svg></div><div><b>Sim Planner</b><small>Training scheduler</small></div></div>
  <div class="slabel">Fleet</div><div id="fleets" aria-label="Fleet"></div>
  <div class="slabel">Menu</div><nav id="nav" aria-label="Main"></nav>
- <div class="sfoot"><div id="syncinfo"></div><button id="briefbtn" data-brief="1">☀ Daily brief</button><button id="themebtn" class="ghost" aria-label="Switch light or dark theme"></button></div>
+ <div class="sfoot"><div id="syncinfo"></div><button id="briefbtn" data-brief="1">☀ Daily brief</button><button id="themebtn" class="ghost" aria-label="Switch light or dark theme"></button><button id="lockbtn" class="ghost" aria-label="Lock app" hidden>🔒 Lock</button></div>
 </aside>
 <div class="mainwrap">
 <header class="topbar"><button class="ghost menubtn" id="menubtn" aria-label="Menu">☰</button><div class="ptitle"><h1 id="ptitle"></h1><p id="psub"></p></div><div class="kpis" id="kpis"></div></header>
@@ -781,15 +822,15 @@ html.crimson .pill.C,html.crimson .sbadge.C{color:#ff2d6b!important;background:r
 </style>
 <style>
 /* ===== GLASS theme (final: indigo + blue spheres) ===== */
-html.glass{--bg:#05062a;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.09);--line:rgba(165,190,255,.16);--ink:#f2f5ff;--mute:#a9b4dc;--acc:#8fb0ff;--accink:#b9cbff;--off:rgba(255,255,255,.07);--hdr:transparent;--side:transparent;--sideink:#c9d2f4}
-html.glass body{background:#05062a!important;color:var(--ink)}
+html.glass{--bg:#030a22;--panel:rgba(255,255,255,.06);--panel2:rgba(255,255,255,.09);--line:rgba(165,190,255,.16);--ink:#f2f5ff;--mute:#a9b4dc;--acc:#8fb0ff;--accink:#b9cbff;--off:rgba(255,255,255,.07);--hdr:transparent;--side:transparent;--sideink:#c9d2f4}
+html.glass body{background:#030a22!important;color:var(--ink)}
 html.glass body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
  radial-gradient(circle at 62% 128%,#1f3f8f 0,#173276 30%,rgba(23,50,118,0) 52%),
  radial-gradient(circle at 115% 125%,#2a4fa8 0,#1b3a86 18%,rgba(27,58,134,0) 34%),
  radial-gradient(circle at -10% 110%,rgba(30,58,138,.55) 0,rgba(30,58,138,0) 40%),
- radial-gradient(60% 50% at 50% 0%,rgba(79,70,229,.18),transparent 70%),#05062a}
+ radial-gradient(60% 50% at 50% 0%,rgba(37,99,235,.18),transparent 70%),#030a22}
 html.glass .side{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.02))!important;-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(165,190,255,.30)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),inset 0 0 18px rgba(147,180,255,.10),0 12px 40px rgba(2,4,30,.45)!important;border-width:0 1px 0 0!important;border-radius:0!important}
-html.glass header.topbar{background:rgba(5,6,42,.35)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid rgba(165,190,255,.12)!important}
+html.glass header.topbar{background:rgba(3,10,34,.4)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid rgba(165,190,255,.12)!important}
 html.glass .sec,html.glass .xw,html.glass .tbl,html.glass .card,html.glass .abcol,html.glass .upcol,html.glass .gt,html.glass .uqr,html.glass .bff,html.glass .hc,html.glass .kc,html.glass .abkc,html.glass .upkc,html.glass .pw{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.025))!important;-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border:1px solid rgba(165,190,255,.30)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),inset 0 0 18px rgba(147,180,255,.10),0 12px 40px rgba(2,4,30,.45)!important;border-radius:22px!important}
 html.glass .abkc,html.glass .kc,html.glass .upkc,html.glass .hc{padding:16px 20px!important}
 html.glass .abkc b,html.glass .kc b,html.glass .upkc b,html.glass .hc b{font-size:34px!important;font-weight:500!important;letter-spacing:-.03em;color:#fff!important}
@@ -813,7 +854,7 @@ html.glass button:hover{background:rgba(255,255,255,.12)}
 html.glass button.primary,html.glass .btnfake.primary,html.glass #briefbtn{background:linear-gradient(160deg,#5b7cff,#3b4fd8)!important;border:1px solid rgba(200,215,255,.45)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 24px rgba(59,79,216,.45)!important}
 html.glass button.danger{color:#fda4af;border-color:rgba(251,113,133,.4)}
 html.glass input,html.glass select,html.glass textarea{background:rgba(255,255,255,.06)!important;border:1px solid rgba(165,190,255,.25)!important;color:#f2f5ff!important;border-radius:12px}
-html.glass select option{background:#10154a;color:#fff}
+html.glass select option{background:#0b1a44;color:#fff}
 html.glass input:focus,html.glass select:focus,html.glass textarea:focus{border-color:#9db7ff!important;outline:none;box-shadow:0 0 0 3px rgba(157,183,255,.22)}
 html.glass th{background:rgba(255,255,255,.03)!important;color:#a9b4dc!important;border-bottom:1px solid rgba(165,190,255,.14)!important}
 html.glass td{border-bottom-color:rgba(165,190,255,.08)!important}
@@ -822,7 +863,7 @@ html.glass .lnk,html.glass td a,html.glass a{color:#b9cbff}
 html.glass .av{background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.04));color:#fff;border:1px solid rgba(190,210,255,.45)}
 html.glass .pill,html.glass .sbadge{background:rgba(255,255,255,.05)!important;border:1px solid currentColor}
 html.glass .pill.C,html.glass .sbadge.C{color:#86efac!important}html.glass .pill.P,html.glass .sbadge.P{color:#fde68a!important}html.glass .pill.X,html.glass .sbadge.X{color:#fda4af!important}html.glass .pill.D{color:#b9cbff!important}
-html.glass dialog{background:rgba(14,18,70,.72)!important;-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);border:1px solid rgba(165,190,255,.35)!important;border-radius:24px!important;color:#f2f5ff;box-shadow:inset 0 0 24px rgba(147,180,255,.12),0 30px 80px rgba(2,4,30,.7)!important}
+html.glass dialog{background:rgba(8,20,60,.74)!important;-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);border:1px solid rgba(165,190,255,.35)!important;border-radius:24px!important;color:#f2f5ff;box-shadow:inset 0 0 24px rgba(147,180,255,.12),0 30px 80px rgba(2,4,30,.7)!important}
 html.glass dialog::backdrop{background:rgba(3,4,25,.5);backdrop-filter:blur(4px)}
 html.glass .nvban{border-color:rgba(196,181,253,.45)!important}
 html.glass .upnote,html.glass .bfw,html.glass #linkbar{background:rgba(251,191,36,.10)!important;border-color:rgba(251,191,36,.35)!important;color:#fde68a!important}
@@ -2371,6 +2412,16 @@ function pilotWidgets(p,bs){
  <div class="pwg">${w}</div></div>`}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-pfgo]");if(!g)return;const el=document.getElementById(g.dataset.pfgo);if(!el)return;if(el.tagName==="DETAILS"){el.open=true;window._pfOpen=profileId}el.scrollIntoView({behavior:"smooth",block:"start"})});
 $("#view").addEventListener("change",e=>{if(e.target.id==="psel"){profileId=e.target.value;profile()}});
+try{if(localStorage.getItem("noAnim")==="1")document.documentElement.classList.add("noanim")}catch(e){}
+document.addEventListener("change",e=>{const t=e.target;if(t.matches("[data-lkidle]")){simLockIdle(t.value);toast("Auto-lock updated")}
+ if(t.matches("[data-noanim]")){try{localStorage.setItem("noAnim",t.checked?"1":"0")}catch(err){}document.documentElement.classList.toggle("noanim",t.checked)}});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-lkdo]");if(!b)return;const a=b.dataset.lkdo;
+ if(a==="lock")return simLock();
+ if(a==="change")return simLockSetup();
+ if(a==="off"){D=null;QK=null;PB=null;$("#dlgT").textContent="Turn off password";$("#dlgB").innerHTML=`<p>Enter your current password to turn off login for this browser.</p><div class="f"><label>Password<input type="password" id="lkoff"></label></div><p class="red" id="lkofferr"></p><div class="row"><button class="danger" id="lkoffyes">Turn off</button><button id="lkoffno">Cancel</button></div>`;$("#dlg").showModal();$("#lkoffno").onclick=()=>$("#dlg").close();
+  $("#lkoffyes").onclick=async()=>{if(await simLockRemove($("#lkoff").value)){$("#dlg").close();toast("Password turned off");render()}else $("#lkofferr").textContent="Wrong password."}}});
+window.addEventListener("simlockchange",()=>{if(view==="settings")render()});
+
 
 async function delPilot(id){if(!db)return;try{await db.doc("pilots/"+id).delete()}catch(e){setStatus("Delete failed ("+e.code+").")}}
 document.addEventListener("click",e=>{const r=e.target.closest("[data-rmp]");if(!r)return;const p=pById(r.dataset.rmp);if(!p)return;
@@ -2581,7 +2632,11 @@ document.addEventListener("click",e=>{if(e.target.id!=="rmauto")return;const lis
 /* ---------- settings ---------- */
 function settings(){
  const F=FL();
- $("#view").innerHTML=`<div class="sec"><h3>Welcome package</h3><div class="f"><div style="grid-column:1/-1"><p class="note" style="margin:0 0 6px"><b>Training centres</b> – rename, add or remove. Renaming also updates bookings that use the old name.</p>
+ $("#view").innerHTML=`<div class="sec" id="secsec"><h3>Login &amp; security</h3>${(()=>{const L=window.simLockState&&simLockState();return L?`<p>Password login is <b>on</b> for this browser${L.name?` (${esc(L.name)})`:""}. The app asks for it each time you open it.</p>
+<div class="f"><label>Lock automatically after<select data-lkidle="1">${[0,5,10,15,30,60].map(m=>`<option value="${m}" ${(+L.idle||0)===m?"selected":""}>${m?m+" min without use":"Never"}</option>`).join("")}</select></label></div>
+<div class="row" style="margin-top:10px"><button class="primary" data-lkdo="change">Change password</button><button data-lkdo="lock">🔒 Lock now</button><button class="danger" data-lkdo="off">Turn off password</button></div>`:`<p>No password set. Anyone who opens this browser can see the planner.</p><button class="primary" data-lkdo="change">Set a password</button>`})()}
+<div class="row" style="margin-top:10px"><label><input type="checkbox" data-noanim="1" ${localStorage.getItem("noAnim")==="1"?"checked":""}> Turn off background animation</label></div>
+<p class="note" style="margin-top:8px">The password is checked in this browser and stored only as a secure hash. It stops other people using this computer from opening the planner; each device (e.g. your phone) has its own password.</p></div><div class="sec"><h3>Welcome package</h3><div class="f"><div style="grid-column:1/-1"><p class="note" style="margin:0 0 6px"><b>Training centres</b> – rename, add or remove. Renaming also updates bookings that use the old name.</p>
  <div id="cenlist">${centres().map((c,i)=>`<div class="row" style="margin-bottom:6px"><input class="cenname" data-i="${i}" value="${esc(c)}" style="flex:1;min-width:260px"><button class="sm" data-censave="${i}">Save name</button><button class="sm danger" data-cendel="${i}">✕</button></div>`).join("")}</div>
  <div class="row"><input id="cennew" placeholder="New training centre (name – city)" style="flex:1;min-width:260px"><button class="sm primary" data-cenadd="1">+ Add centre</button></div></div>
  ${FLEETS.map(f=>`<label>Default location for ${f}<select data-cenfl="${f}">${centres().map(c=>`<option ${defLocFor(f)===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label>`).join("")}<label style="grid-column:1/-1">Joining instructions (printed on every welcome package)<textarea id="jointxt" rows="4">${esc(xget("joinTxt",JOIN_DEF))}</textarea></label></div></div><div class="sec"><h3>Automatic daily backup</h3><div id="bkbox">${bkHTML()}</div></div><div class="sec"><h3>Linked Excel – updates by itself</h3><div id="linkbox">${linkHTML()}</div></div><div class="sec"><h3>Update from Excel (one-off upload)</h3><p class="note">Your slot booking workbook or the THC-TA roster. You see a summary before anything changes; nothing you did in the app is lost.</p>
@@ -2620,5 +2675,40 @@ render();
 }
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+<script>
+(function(){
+ const K="simLock1",SK="simUnlocked1",enc=new TextEncoder();
+ const get=()=>{try{return JSON.parse(localStorage.getItem(K)||"null")}catch(e){return null}};
+ const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+ async function hash(pw,salt){const km=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);return hex(await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:150000,hash:"SHA-256"},km,256))}
+ const $l=id=>document.getElementById(id);let mode="login",idleT=null;
+ function show(m){mode=m;const L=get();document.body.classList.add("locked");
+  $l("lknamef").hidden=m!=="setup";$l("lkpw2f").hidden=m!=="setup";$l("lkerr").textContent="";$l("lkpw").value="";$l("lkpw2").value="";
+  $l("lkpw").autocomplete=m==="setup"?"new-password":"current-password";
+  $l("lkt").innerHTML=m==="setup"?"Create <em>password</em>":(L&&L.name?`Hello, <em>${L.name.replace(/[&<>"]/g,"")}</em>`:"Sim <em>Planner</em>");
+  $l("lksub").textContent=m==="setup"?"Protect Sim Planner on this device with a password":"Enter your password to continue";
+  $l("lkgo").textContent=m==="setup"?"Save and open":"Sign in";$l("lkfoot").hidden=m==="setup";
+  setTimeout(()=>(m==="setup"?$l("lkname"):$l("lkpw")).focus(),60)}
+ function unlock(){document.body.classList.remove("locked");try{sessionStorage.setItem(SK,"1")}catch(e){}$l("lockbtn").hidden=!get();arm()}
+ window.simLock=()=>{if(!get())return;try{sessionStorage.removeItem(SK)}catch(e){}show("login")};
+ window.simLockSetup=()=>show("setup");
+ window.simLockState=get;
+ window.simLockRemove=async pw=>{const L=get();if(!L)return true;if(await hash(pw,L.salt)!==L.h)return false;localStorage.removeItem(K);$l("lockbtn").hidden=true;return true};
+ window.simLockIdle=m=>{const L=get();if(!L)return;L.idle=+m||0;localStorage.setItem(K,JSON.stringify(L));arm()};
+ function arm(){clearTimeout(idleT);const L=get();if(!L||!L.idle||document.body.classList.contains("locked"))return;idleT=setTimeout(()=>window.simLock(),L.idle*60000)}
+ ["click","keydown","pointermove","scroll","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{if(!document.body.classList.contains("locked"))arm()},{passive:true}));
+ $l("lkeye").onclick=()=>{const i=$l("lkpw");i.type=i.type==="password"?"text":"password"};
+ $l("lockbtn").onclick=()=>window.simLock();
+ $l("lkforgot").onclick=()=>{$l("lkerr").innerHTML="The password can't be recovered. Clear this site's data in the browser, open the app again and use Setup → Import backup to restore your data."};
+ const fail=t=>{$l("lkerr").textContent=t;const f=$l("lkform");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake")};
+ $l("lkform").onsubmit=async e=>{e.preventDefault();const pw=$l("lkpw").value;
+  if(mode==="setup"){if(pw.length<6)return fail("Use at least 6 characters.");if(pw!==$l("lkpw2").value)return fail("The two passwords don't match.");
+   const salt=hex(crypto.getRandomValues(new Uint8Array(16)));const old=get()||{};localStorage.setItem(K,JSON.stringify({h:await hash(pw,salt),salt,name:$l("lkname").value.trim(),idle:old.idle||15}));unlock();window.dispatchEvent(new Event("simlockchange"));return}
+  const L=get();if(!L)return unlock();$l("lkgo").disabled=true;const ok=await hash(pw,L.salt)===L.h;$l("lkgo").disabled=false;
+  if(ok)unlock();else{fail("Wrong password. Try again.");$l("lkpw").select()}};
+ const L=get();let open=false;try{open=sessionStorage.getItem(SK)==="1"}catch(e){}
+ if(L&&!open)show("login");else{$l("lockbtn").hidden=!L;arm()}
+})();
+</script>
 </body>
 </html>
