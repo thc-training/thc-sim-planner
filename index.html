@@ -1599,7 +1599,7 @@ const UPKEEP=["name","sid","fleet","role","type","gsS","gsE","gsSt","simS","simE
 function upAll(){return UPA.rows.map(r0=>{const r={...r0,overall:r0.stageX==="DONE"||r0.stageX==="IOE"?upStN(r0.stageX):""};upFinish(r);return upPost(upPh(r,r0.ph))})}
 const upP8G=r=>(r.ph||[]).filter(x=>x.st!=="Cancelled"&&/phase ?8/i.test(x.t)&&/gs\b|ground/i.test(x.t)),upP8F=r=>(r.ph||[]).filter(x=>x.st!=="Cancelled"&&/phase ?8/i.test(x.t)&&!/gs\b|ground/i.test(x.t)),upD2=r=>(r.ph||[]).filter(x=>x.st!=="Cancelled"&&/c2|d2/i.test(x.t));
 const upDoneA=a=>a.length>0&&a.every(x=>x.st==="Completed");
-function upPost(r){if(r.prog!=="TR")return r;const started=a=>a.some(x=>x.s&&x.s<=today);
+function upPost(r){if(String(r.role||"").toUpperCase()==="SIC"&&r.stage==="IOE"&&r.ioe&&r.ioe<=today){r.stage="DONE";r.overdue=false}if(r.prog!=="TR")return r;const started=a=>a.some(x=>x.s&&x.s<=today);
  const fl=String(r.fleet||"").toUpperCase(),G=upP8G(r),F=upP8F(r),D=upD2(r);
  const inWin=r.stage==="LINEP"||(r.stage==="SIM"&&(started(G)||started(F)||started(D)));
  if(inWin){if(fl==="AW139"){if(!upDoneA(G))r.stage="P8GS";else if(!upDoneA(F))r.stage="P8FT"}
@@ -1620,6 +1620,7 @@ function upEdit(key){const r=key?UPA.rows.find(x=>x.key===key):null;
    <button type="button" class="sm" data-phadd="1" style="margin-top:6px">+ Add phase</button></div>
   <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="primary" value="save">Save</button>${r?'<button class="danger" value="del">Remove pilot</button>':""}</div></form>`;
  $("#dlg").showModal();{const F=$("#upef"),fs=F.querySelector("[name=fleet]"),d2=F.querySelector("[name=d2]"),d2l=d2&&d2.closest("label");
+  const rs=F.querySelector("[name=role]");const syncR=()=>{const sic=rs&&rs.value==="SIC";["gacaD","gacaSt"].forEach(n=>{const el=F.querySelector(`[name=${n}]`);if(el)el.closest("label").hidden=sic})};syncR();if(rs)rs.addEventListener("change",syncR);
   const sync=(first)=>{const fl=String(fs.value).toUpperCase();if(d2l)d2l.hidden=fl!=="H145";if(fl!=="H145"&&d2)d2.value=d2.value&&!first?"":d2.value;
    const tb=$("#phb");if(!tb)return;const rows=[...tb.querySelectorAll("tr")];const has=re=>rows.some(tr=>re.test(tr.querySelector("[name=pt]").value));
    if(!first)rows.forEach(tr=>{const t=tr.querySelector("[name=pt]").value,emp=!tr.querySelector("[name=ps]").value;if(emp&&((fl!=="AW139"&&/phase ?8/i.test(t))||(fl!=="H145"&&/c2|d2/i.test(t))))tr.remove()});
@@ -1656,7 +1657,7 @@ function upKeyInfo(r){switch(r.stage){
  case"P8FT":{const a=upP8F(r);return`Phase 8 GS done · Phase 8 flight ${a.length?upDR(a[0].s,a[a.length-1].e)+" · "+esc(a[a.length-1].st):"not scheduled yet"}`}
  case"D2":{const a=upD2(r);return`Sim done${r.simE?" "+short(r.simE):""} · C2 → D2 differences ${a.length?upDR(a[0].s,a[a.length-1].e)+" · "+esc(a[a.length-1].st):r.d2==="Required"?"required – not scheduled yet":"– set Required / Not required"}`}
  case"LINEP":return`Sim done ${r.simE?short(r.simE):""} · line training not started`;
- case"LINE":case"IOE":return r.pct!=null?`<span class="upbar"><em style="width:${r.pct*100}%"></em></span> ${clH(r.done)}/${clH(r.req)} sectors/hrs${r.stage==="IOE"&&r.gacaSt?` · GACA ${esc(r.gacaSt)}`:""}`:(r.gacaSt?`GACA ${esc(r.gacaSt)}`:"Line training");
+ case"LINE":case"IOE":if(r.stage==="IOE"&&String(r.role||"").toUpperCase()==="SIC")return r.ioe?`IOE ${short(r.ioe)} · SIC – no GACA observation`:"Line training done · awaiting IOE (SIC – no GACA observation)";return r.pct!=null?`<span class="upbar"><em style="width:${r.pct*100}%"></em></span> ${clH(r.done)}/${clH(r.req)} sectors/hrs${r.stage==="IOE"&&r.gacaSt?` · GACA ${esc(r.gacaSt)}`:""}`:(r.gacaSt?`GACA ${esc(r.gacaSt)}`:"Line training");
  case"DONE":return`Completed${r.gacaSt?` · GACA ${esc(r.gacaSt)}`:""}`;
  default:return r.simS?`Sim ${upDR(r.simS,r.simE)}`:"Not scheduled yet"}}let upView=(()=>{try{return localStorage.getItem("upView")||"dash"}catch(e){return"dash"}})();let upWin=3;
 document.addEventListener("click",e=>{const v=e.target.closest("[data-upv]");if(v){upView=v.dataset.upv;try{localStorage.setItem("upView",upView)}catch(err){}render();return}const w=e.target.closest("[data-upw]");if(w){upWin=+w.dataset.upw;render()}});
