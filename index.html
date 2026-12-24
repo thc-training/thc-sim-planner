@@ -151,7 +151,7 @@ html.noanim .lwsh,html.noanim .lwglow{animation:none!important}
 </div></div>
 <div class="shell">
 <aside class="side" id="side">
- <div class="brand"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12h18M12 3v18"/><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="3"/></svg></div><div><b>Sim Planner</b><small>Training scheduler</small></div></div>
+ <div class="brand"><i class="lwlogo bmk" aria-hidden="true"><i></i></i><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12h18M12 3v18"/><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="3"/></svg></div><div><b>Sim Planner</b><small>Training scheduler</small></div></div>
  <div class="slabel">Fleet</div><div id="fleets" aria-label="Fleet"></div>
  <div class="slabel">Menu</div><nav id="nav" aria-label="Main"></nav>
  <div class="sfoot"><div id="syncinfo"></div><button id="briefbtn" data-brief="1">☀ Daily brief</button><button id="themebtn" class="ghost" aria-label="Switch light or dark theme"></button><button id="lockbtn" class="ghost" aria-label="Lock app" hidden>🔒 Lock</button></div>
@@ -1010,6 +1010,36 @@ html.glass #gtoast{background:rgba(7,16,48,.95);-webkit-backdrop-filter:blur(20p
 @media (max-width:760px){#lknotes{margin-top:14px;gap:8px}.lkn{padding:9px 12px}.lkn:nth-child(n+4){display:none}}
 @media (prefers-reduced-motion:reduce){.lkn{animation:none;opacity:1;transform:none}}
 </style>
+<style>
+/* ===== unify app with login look ===== */
+.bmk{display:none}
+html.glass .brand .mark{display:none}
+html.glass .bmk{display:flex;width:38px;height:38px;align-items:center;justify-content:center;flex:none}
+html.glass .bmk i{width:30px;height:22px;position:relative;display:block}
+html.glass .bmk i::before,html.glass .bmk i::after{content:"";position:absolute;top:0;width:18px;height:22px;transform:skewX(-28deg);border-radius:4px}
+html.glass .bmk i::before{left:2px;background:linear-gradient(160deg,#c7d6ff,#5b7cff)}
+html.glass .bmk i::after{left:12px;background:linear-gradient(160deg,#5b7cff,#3b4fd8);opacity:.85}
+html.glass .ptitle h1{font:300 30px/1.1 Inter!important;letter-spacing:-.03em!important;color:#fff!important}
+html.glass .ptitle h1 em{font-style:normal;font-weight:700;background:linear-gradient(90deg,#c7d6ff,#7c9bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.glass .greet h2{font-weight:300;font-size:28px;letter-spacing:-.03em}
+html.glass .greet h2 em{font-weight:700;background:linear-gradient(90deg,#c7d6ff,#7c9bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.glass .side{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015)),rgba(5,12,40,.7)!important;border-right:1px solid rgba(165,190,255,.28)!important}
+html.glass .sec,html.glass .xw,html.glass .tbl,html.glass .card,html.glass .abcol,html.glass .upcol,html.glass .gt,html.glass .uqr,html.glass .bff,html.glass .pw{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.015)),rgba(5,12,40,.55)!important;border-color:rgba(165,190,255,.28)!important}
+.appsph{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;display:none}
+html.glass .appsph{display:block}
+.appsph i{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(199,214,255,.45),rgba(91,124,255,.28) 35%,rgba(30,58,160,.2) 70%,rgba(10,20,70,.15));border:1px solid rgba(190,210,255,.25);box-shadow:inset -20px -30px 60px rgba(5,10,40,.45),inset 10px 10px 30px rgba(255,255,255,.1),0 0 60px rgba(70,110,255,.2)}
+.appsph .a1{width:520px;height:520px;right:-220px;top:28%;animation:lwF1 16s ease-in-out infinite}
+.appsph .a1::after{content:"";position:absolute;inset:-56px;border-radius:50%;border:1px dashed rgba(165,190,255,.22);animation:hSpin2 80s linear infinite}
+.appsph .a2{width:240px;height:240px;left:22%;bottom:-140px;animation:lwF2 18s ease-in-out infinite}
+.appsph .a3{width:64px;height:64px;right:20%;top:9%;opacity:.8;animation:lwF2 12s ease-in-out infinite reverse}
+@keyframes lwF1{0%,100%{transform:translate(0,0)}50%{transform:translate(-16px,12px)}}
+@keyframes lwF2{0%,100%{transform:translate(0,0)}50%{transform:translate(12px,-14px)}}
+@keyframes hSpin2{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.appsph i,.appsph i::after{animation:none!important}}
+html.noanim .appsph i,html.noanim .appsph i::after{animation:none!important}
+@media (max-width:760px){.appsph .a1{width:300px;height:300px;right:-160px}.appsph .a3{display:none}}
+</style>
+<div class="appsph" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
