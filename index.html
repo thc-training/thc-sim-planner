@@ -1292,8 +1292,10 @@ const DAY=86400000;
 const pd=s=>{if(!s)return null;const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const fd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const add=(s,n)=>fd(new Date(pd(s).getTime()+n*DAY+3600000));
-const nice=s=>{const d=pd(s);return d?d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"2-digit"}):""};
-const short=s=>{const d=pd(s);return d?d.toLocaleDateString("en-GB",{day:"2-digit",month:"short"}):""};
+const nice=s=>{const d=pd(s);return d?d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):""};
+const short=s=>{const d=pd(s);return d?d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):""};
+const dmo=s=>{const d=pd(s);return d?d.toLocaleDateString("en-GB",{day:"2-digit",month:"short"}):""};
+const rng=(a,b)=>{if(!a)return"";if(!b||b===a)return short(a);const A=pd(a),Bd=pd(b);if(!A||!Bd)return`${short(a)} – ${short(b)}`;if(A.getFullYear()!==Bd.getFullYear())return`${short(a)} – ${short(b)}`;if(A.getMonth()===Bd.getMonth())return`${String(A.getDate()).padStart(2,"0")}–${short(b)}`;return`${dmo(a)} – ${short(b)}`};
 const today=fd(new Date());
 const FLEETS=["AW139","H145","H160"];
 const AWSEQ={recSeq:[["TRAVEL DATE",-1],["RECURRENT TRAINING - GROUND",0],["COURSE",1],["RECURRENT TRAINING - VFR",3],["RECURRENT TRAINING - IFR",4],["LOFT",5],["TRAVEL DATE",6]],pcSeq:[["TRAVEL DATE",4],["VFR",5],["IFR",6],["PC",7],["TRAVEL DATE",8]]};
@@ -1319,7 +1321,7 @@ function offDays(b){const c=rotCount(b);if(!c)return null;return G.rule==="on"?c
 function rotTag(b){const c=rotCount(b);if(!c||!(c.on+c.off))return"";const bad=offDays(b);if(bad>0)return`<span class="pill clash">${bad}d in ${G.rule==="on"?"OFF":"ON"}</span>`;return`<span class="pill N">${c.off===0?"in ON":c.on===0?"in OFF":"ON+OFF"}</span>`}
 const fits=(p,days)=>!p.rot||G.rule==="either"||days.every(x=>isOn(p,x.d)===(G.rule==="on"));
 const RULETXT={either:"training may fall in ON or OFF rotation – shown, never flagged",on:"training must fall inside ON rotation",off:"training must fall inside OFF rotation"};
-const span=b=>{const ds=b.days.map(x=>x.d).filter(Boolean).sort();return ds.length?`${short(ds[0])} – ${short(ds[ds.length-1])}`:""};
+const span=b=>{const ds=b.days.map(x=>x.d).filter(Boolean).sort();return ds.length?rng(ds[0],ds[ds.length-1]):""};
 const first=b=>b.days.map(x=>x.d).filter(Boolean).sort()[0]||b.week;
 function cover(p,k,fl){fl=fl||fleet;const bs=B.filter(b=>b.pilot===p.id&&b.kind===k&&fleetOf(b)===fl);if(bs.length){const c=bs.filter(b=>b.status==="COMPLETED").sort((a,b)=>first(a)<first(b)?1:-1)[0]||bs.find(b=>b.status==="CONFIRMED");const b=c||bs.sort((a,b)=>first(a)<first(b)?-1:1)[0];return{b,st:c?c.status:"PLANNED"}}if(k==="REC"&&p.recManual||k==="PC"&&p.pcManual)return{st:"MANUAL"};return null}
 const STL={PLANNED:["P","Planned"],CONFIRMED:["C","Confirmed"],COMPLETED:["D","Completed"]};
@@ -1330,7 +1332,7 @@ const ymTxt=o=>o?`${MON[o.m][0]+MON[o.m].slice(1).toLowerCase()} ${o.y}`:"";
 const ymNum=o=>o.y*12+o.m;
 function dueOf(dateStr,bm){const d=pd(dateStr);const y=d.getFullYear(),m=d.getMonth();if(bm<0)return{y,m};let best=null;for(const yy of[y-1,y,y+1]){const c={y:yy,m:bm};if(!best||Math.abs(ymNum(c)-(y*12+m))<Math.abs(ymNum(best)-(y*12+m)))best=c}return best}
 const wkFirst=b=>b.days.map(x=>x.d).filter(d=>d&&d>=add(b.week,-7)).sort()[0]||first(b);
-const dspan=b=>b.status==="COMPLETED"&&b.doneTo?`${short(b.doneFrom||b.doneTo)} – ${short(b.doneTo)}`:span(b);
+const dspan=b=>b.status==="COMPLETED"&&b.doneTo?rng(b.doneFrom||b.doneTo,b.doneTo):span(b);
 function dueOf6(dateStr,bm){const d=pd(dateStr);const n=d.getFullYear()*12+d.getMonth();if(bm<0)return ym(0,n);let best=null;for(let k=n-6;k<=n+6;k++){if(((k-bm)%6+6)%6===0){if(best===null||Math.abs(k-n)<Math.abs(best-n))best=k}}return ym(0,best)}
 const lastDay=b=>b.days.map(x=>x.d).filter(Boolean).sort().pop()||b.week;
 /* REC/PC chain: REC in base month, PC 6 months later; window = early month, month, grace month.
@@ -1510,7 +1512,7 @@ function clCourses(){if(!CL)return[];const M=new Map();
  return out.sort((a,b)=>a.start<b.start?1:-1)}
 const clH=n=>{const v=Math.round(n*10)/10;return v%1?v.toFixed(1):String(v)};
 const clD=d=>d?pd(d).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"—";
-const clRange=c=>c.start===c.end?clD(c.start):`${pd(c.start).toLocaleDateString("en-GB",{day:"2-digit",month:"short"})} – ${clD(c.end)}`;
+const clRange=c=>rng(c.start,c.end);
 const CLST={"COMPLETED":"D","IN PROGRESS":"P","BOOKED":"C","CANCELLED":"X","POSTPONED":"N"};
 const clPill=s=>`<span class="pill ${CLST[s]||"N"}">${s.charAt(0)+s.slice(1).toLowerCase()}</span>`;
 const CLC=["#0f6b4a","#d97706","#2563eb","#7c3aed","#0891b2","#be185d","#65a30d","#64748b"];
@@ -1680,7 +1682,7 @@ function homeBoard(){
  const d0=dRange;dRange=6;const all=dueItems().filter(x=>!x.hold);dRange=d0;
  const exp=all.filter(isExpd),rest=all.filter(x=>!isExpd(x));
  const thisM=rest.filter(x=>x.m<=nowN),nextM=rest.filter(x=>x.m===nowN+1),later=rest.filter(x=>x.m>nowN+1);
- const mN=n=>{const a=ym(0,n);return MON[a.m][0]+MON[a.m].slice(1).toLowerCase()+" "+a.y};const sM=o=>MON[o.m][0]+MON[o.m].slice(1).toLowerCase()+" "+String(o.y).slice(2);
+ const mN=n=>{const a=ym(0,n);return MON[a.m][0]+MON[a.m].slice(1).toLowerCase()+" "+a.y};const sM=o=>MON[o.m][0]+MON[o.m].slice(1).toLowerCase()+" "+o.y;
  const todo=a=>a.filter(x=>x.st.st!=="SCHED").length;
  const nUp=FB().filter(b=>booked_(b)&&isOpenSt(b)&&lastDay(b)>=today).length;
  const trn=x=>NVL[x.k]?(x.k==="NVE"?"NVIS 1 h EP":x.st.expiredEP?"NVIS full REC":"NVIS REC"):x.k==="REC"?"Recurrent":"PC";
@@ -1718,7 +1720,7 @@ function homeBoard(){
 const yOpen=new Set();
 function homeYear(){
  const d0=dRange;dRange=12;const all=dueItems().filter(x=>!x.hold);dRange=d0;
- const sM=o=>MON[o.m][0]+MON[o.m].slice(1).toLowerCase()+" "+String(o.y).slice(2);
+ const sM=o=>MON[o.m][0]+MON[o.m].slice(1).toLowerCase()+" "+o.y;
  const trn=x=>NVL[x.k]?(x.k==="NVE"?"NVIS 1 h EP":x.st.expiredEP?"NVIS full REC":"NVIS REC"):x.k==="REC"?"Recurrent":"PC";
  const ws=weeks();const yms=[];for(let i=0;i<12;i++)yms.push(nowN+i);
  const rows=yms.map((n,i)=>{const a=ym(0,n);const key=`${a.y}-${String(a.m+1).padStart(2,"0")}`;
@@ -1869,7 +1871,7 @@ document.addEventListener("click",e=>{const t=e.target;const ed=t.closest("[data
  const c=t.closest(".upc[data-upo]");if(c){upEdit(c.dataset.upo)}},true);
 
 function upItems(){const q=upF.q.toLowerCase();return upAll().filter(r=>(upF.prog==="ALL"||r.prog===upF.prog)&&(upF.fleet==="ALL"||r.fleet===upF.fleet)&&(!q||`${r.name} ${r.sid} ${r.type}`.toLowerCase().includes(q)))}
-const upDR=(a,b)=>a?(b&&b!==a?`${short(a)} – ${short(b)}`:short(a)):"—";
+const upDR=(a,b)=>a?rng(a,b):"—";
 const upTag=r=>`<span class="abtag ${r.prog==="TR"?"nv":"pc"}">${r.prog==="TR"?"Initial TR":esc(r.type||"Upgrade")}</span>`;
 function upKeyInfo(r){switch(r.stage){
  case"GS":return`Ground school ${upDR(r.gsS,r.gsE)}${r.gsSt?" · "+esc(r.gsSt):""}`;
@@ -2679,7 +2681,7 @@ $("#dlgB").addEventListener("click",async e=>{
  if(t.dataset.copy){const ta=$("#plantext");try{await navigator.clipboard.writeText(ta.value);t.textContent="Copied"}catch(err){ta.select();t.textContent="Select + copy"}}
 });
 function planText(p,bs){
- const lines=bs.sort((a,b)=>first(a)<first(b)?-1:1).flatMap(b=>[`${fleetOf(b)} ${b.kind==="REC"?"RECURRENT":b.kind==="PC"?"VFR / IFR / PC":b.label} – ${b.status||""}`,...b.days.filter(x=>x.t).map(x=>`  ${x.d?pd(x.d).toLocaleDateString("en-GB",{weekday:"short",day:"2-digit",month:"short",year:"2-digit"}):"(date TBC)"} – ${x.t}${x.on?` ${String(x.on).padStart(4,"0")}-${String(x.off).padStart(4,"0")}`:""}${x.cp?`, Instructor: ${x.cp}`:""}`),""]);
+ const lines=bs.sort((a,b)=>first(a)<first(b)?-1:1).flatMap(b=>[`${fleetOf(b)} ${b.kind==="REC"?"RECURRENT":b.kind==="PC"?"VFR / IFR / PC":b.label} – ${b.status||""}`,...b.days.filter(x=>x.t).map(x=>`  ${x.d?pd(x.d).toLocaleDateString("en-GB",{weekday:"short",day:"2-digit",month:"short",year:"numeric"}):"(date TBC)"} – ${x.t}${x.on?` ${String(x.on).padStart(4,"0")}-${String(x.off).padStart(4,"0")}`:""}${x.cp?`, Instructor: ${x.cp}`:""}`),""]);
  return `Dear Capt. ${p.name},\n\nPlease find below your simulator training plan:\n\n${lines.join("\n")}Please report to the Training Academy 30 minutes before each session.\n\nBest regards,\nTraining Scheduling – THC Training Academy`;
 }
 function shareBox(el,p,bs){
@@ -2808,7 +2810,7 @@ document.addEventListener("click",e=>{const g=e.target.closest("[data-pfgo]");if
 
 
 function logEvt(m){try{const L=JSON.parse(localStorage.getItem("simEvents")||"[]");L.unshift({t:new Date().toISOString(),m:String(m).slice(0,140)});localStorage.setItem("simEvents",JSON.stringify(L.slice(0,15)))}catch(e){}}
-function agoTxt(iso){const d=(Date.now()-new Date(iso))/60000;if(d<1)return"just now";if(d<60)return Math.round(d)+" min ago";const t=new Date(iso);const sameDay=t.toDateString()===new Date().toDateString();const hm=t.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});if(sameDay)return"today "+hm;const y=new Date();y.setDate(y.getDate()-1);if(t.toDateString()===y.toDateString())return"yesterday "+hm;return t.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}
+function agoTxt(iso){const d=(Date.now()-new Date(iso))/60000;if(d<1)return"just now";if(d<60)return Math.round(d)+" min ago";const t=new Date(iso);const sameDay=t.toDateString()===new Date().toDateString();const hm=t.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});if(sameDay)return"today "+hm;const y=new Date();y.setDate(y.getDate()-1);if(t.toDateString()===y.toDateString())return"yesterday "+hm;return t.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
 function lockNotes(){const box=document.getElementById("lknotes");if(!box)return;if(localStorage.getItem("lkNotesOff")==="1"){box.innerHTML="";return}
  let N=[];try{N=nBuild()}catch(e){}
  const c=pre=>N.filter(x=>x.id.startsWith(pre)).length;
