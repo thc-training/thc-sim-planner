@@ -1348,6 +1348,15 @@ html.glass .thcscene svg{position:absolute;inset:0;width:100%;height:100%;displa
 html.noanim .thcscene *{animation:none!important}
 @media (max-width:760px){html.glass .lwin{grid-template-columns:1fr!important;padding-left:0}html.glass .thcscene{display:none!important}html.glass .thcpat{display:none}html.glass .lwtop{grid-column:1!important}}
 </style>
+<style>
+html.glass #lockv[data-m=login] .lwr{display:none}
+html.glass #lockv[data-m=login] .lwin{width:min(880px,100%)!important;grid-template-columns:minmax(300px,1fr) 360px!important}
+html.glass #lockv[data-m=login] .lwtop{flex-direction:column;align-items:flex-start!important;gap:14px}
+html.glass #lockv[data-m=login] .lwdate{display:block!important;font-size:11px}
+html.glass #lockv[data-m=login] .lwtop{grid-column:1/2!important}
+html.glass #lockv[data-m=login] .thcscene{grid-column:2!important;grid-row:1/3!important}
+html.glass #lockv[data-m=login] .lwl{grid-row:2}
+</style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
@@ -3320,7 +3329,7 @@ render();
   $l("lkpw").autocomplete=m==="setup"?"new-password":"current-password";
   $l("lkt").innerHTML=m==="setup"?"Create your <em>password</em>":((()=>{let n=(L&&L.name)||"";try{n=localStorage.getItem("simName")||n}catch(e){}const h=new Date().getHours(),gw=h<5?"Good evening":h<12?"Good morning":h<17?"Good afternoon":"Good evening",gi=h>=5&&h<17?" ☀️":" 🌙";return (n?`${gw}, <em>${n.replace(/[&<>"]/g,"")}</em>`:gw)+gi})());
   $l("lksub").textContent=m==="setup"?"Protect Sim Planner on this device with a password":"Enter your password to continue";
-  $l("lkgo").textContent=m==="setup"?"Save":m==="recover"?"Verify code":"Login";$l("lkt").hidden=m==="login";if(m==="recover"){$l("lkbig").innerHTML="Reset<br><b>password.</b>";$l("lkt").innerHTML="Enter the recovery code you saved";$l("lkfoot").hidden=false;$l("lkfoot").innerHTML='<a id="lkback">← Back to login</a>';$l("lkback").onclick=()=>show("login")}else if(m==="login"){$l("lkfoot").innerHTML='Forgot your password? <a id="lkforgot">Reset it</a>';$l("lkforgot").onclick=forgot}$l("lkbig").innerHTML=m==="setup"?"Let's get<br><b>started.</b>":m==="recover"?"Reset<br><b>password.</b>":"Welcome<br><b>back.</b>";try{$l("lwdate").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){}$l("lkfoot").hidden=m==="setup";
+  $l("lkgo").textContent=m==="setup"?"Save":m==="recover"?"Verify code":"Login";$l("lkt").hidden=m==="login";$l("lockv").dataset.m=m;if(m==="recover"){$l("lkbig").innerHTML="Reset<br><b>password.</b>";$l("lkt").innerHTML="Enter the recovery code you saved";$l("lkfoot").hidden=false;$l("lkfoot").innerHTML='<a id="lkback">← Back to login</a>';$l("lkback").onclick=()=>show("login")}else if(m==="login"){$l("lkfoot").innerHTML='Forgot your password? <a id="lkforgot">Reset it</a>';$l("lkforgot").onclick=forgot}$l("lkbig").innerHTML=m==="setup"?"Let's get<br><b>started.</b>":m==="recover"?"Reset<br><b>password.</b>":"Welcome<br><b>back.</b>";try{$l("lwdate").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){}$l("lkfoot").hidden=m==="setup";
   setTimeout(()=>(m==="setup"?$l("lkname"):$l("lkpw")).focus(),60)}
  function unlock(){document.body.classList.remove("locked");try{window.dispatchEvent(new Event("simunlocked"))}catch(e){}try{sessionStorage.setItem(SK,"1")}catch(e){}$l("lockbtn").hidden=!get();arm()}
  window.simLock=()=>{if(!get())return;try{sessionStorage.removeItem(SK)}catch(e){}show("login")};
