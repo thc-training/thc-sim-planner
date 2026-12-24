@@ -1807,28 +1807,30 @@ document.addEventListener("input",e=>{if(e.target.id==="upq"){upF.q=e.target.val
 
 /* ---------- manual / custom booking ---------- */
 const MTYPES=[["REC","Recurrent"],["PC","VFR / IFR / PC"],["NVIS REC","NVIS recurrent (GS + NP + EP)"],["NVIS NP","NVIS 2 h normal ops"],["NVIS EP","NVIS 1 h emergency"],["OTHER","Other / custom"]];
-function manualDlg(pid){const p=pid?pById(pid):null;
- $("#dlgT").textContent="Manual booking – custom slot";
+function manualDlg(pid,pre){pre=pre||{};const p=pid?pById(pid):null;
+ $("#dlgT").textContent=pre.dev==="Aircraft"?"NVIS recurrent in the aircraft":"Manual booking – custom slot";
  $("#dlgB").innerHTML=`<form id="mbf" class="f">
   <label>Fleet<select name="fl">${FLEETS.map(f=>`<option ${f===(p?fleetsOf(p)[0]:fleet)?"selected":""}>${f}</option>`).join("")}</select></label>
-  <label>Training<select name="ty">${MTYPES.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select></label>
+  <label>Training<select name="ty">${MTYPES.map(([k,l])=>`<option value="${k}" ${pre.ty===k?"selected":""}>${l}</option>`).join("")}</select></label>
+  <label>Done in<select name="dev"><option ${pre.dev!=="Aircraft"?"selected":""}>Simulator</option><option ${pre.dev==="Aircraft"?"selected":""}>Aircraft</option></select></label>
+  <label>Aircraft location (if aircraft)<input name="acloc" value="${esc(pre.acloc||"Aircraft – home base")}"></label>
   <label>Custom name (for Other)<input name="lb" placeholder="e.g. LOFT, Re-check, Familiarisation"></label>
   <label>First day<input type="date" name="d" required value="${today}"></label>
   <label>Number of sessions / days<input type="number" name="n" min="1" max="15" value="1"></label>
-  <label>Session time (optional)<span style="display:flex;gap:6px"><input name="on" placeholder="0800" inputmode="numeric" style="width:50%"><input name="off" placeholder="1200" inputmode="numeric" style="width:50%"></span></label>
+  <label>Session time (optional)${pre.dev==="Aircraft"?'<small class="note"> – NVIS in the aircraft: 2 h normal schedule</small>':""}<span style="display:flex;gap:6px"><input name="on" placeholder="0800" inputmode="numeric" style="width:50%"><input name="off" placeholder="1200" inputmode="numeric" style="width:50%"></span></label>
   <label style="grid-column:1/-1"><span><input type="checkbox" name="seq" checked> Use the standard day sequence for Recurrent / PC (otherwise one row per day from the first day)</span></label>
   <p class="note" style="grid-column:1/-1">Next you pick the pilot${p?` (${esc(p.name)} pre-selected)`:""}, and you can change every date, time and instructor, add or remove days. The booking goes in the week of the first day, outside the normal slot pattern if needed.</p>
   <div style="grid-column:1/-1"><button class="primary">Continue</button></div></form>`;
  $("#dlg").showModal();
  $("#mbf").onsubmit=e=>{e.preventDefault();const f=e.target;const ty=f.ty.value,d=f.d.value,n=Math.max(1,+f.n.value||1),fl=f.fl.value;const on=f.on.value.replace(/\D/g,""),off=f.off.value.replace(/\D/g,"");
-  const kind=ty==="REC"||ty==="PC"?ty:"OTHER";const label=ty==="REC"?"Recurrent":ty==="PC"?"VFR/IFR/PC":ty==="OTHER"?(f.lb.value.trim()||"Custom training"):ty;
+  const ac=f.dev.value==="Aircraft";const kind=ty==="REC"||ty==="PC"?ty:"OTHER";let label=ty==="REC"?"Recurrent":ty==="PC"?"VFR/IFR/PC":ty==="OTHER"?(f.lb.value.trim()||"Custom training"):ty;if(ac)label+=" (aircraft)";
   const prevFleet=fleet;fleet=fl;const w=weekOf(d);let days;
-  if(kind!=="OTHER"&&f.seq.checked){const sq=seqDays(kind,w,fl);const sh=Math.round((pd(d)-pd(sq[0].d))/864e5);days=sq.map(x=>({...x,d:add(x.d,sh)}))}
-  else days=Array.from({length:n},(_,i)=>({t:i===0?label:label,d:add(d,i),on:"",off:"",cp:"",pm:""}));
+  if(kind!=="OTHER"&&f.seq.checked&&!ac){const sq=seqDays(kind,w,fl);const sh=Math.round((pd(d)-pd(sq[0].d))/864e5);days=sq.map(x=>({...x,d:add(x.d,sh)}))}
+  else days=Array.from({length:n},(_,i)=>({t:ac&&/nvis/i.test(ty)?"NVIS recurrent – aircraft 2 h":label,d:add(d,i),on:"",off:"",cp:"",pm:""}));
   if(on||off)days=days.map(x=>({...x,on:on?+on:"",off:off?+off:""}));
-  D={id:newId(),fleet:fl,week:w,kind,label,pilot:pid||"",pilotName:"",status:"PLANNED",source:"manual",custom:true,days};D._new=true;fleet=prevFleet;
+  D={id:newId(),fleet:fl,week:w,kind,label,pilot:pid||"",pilotName:"",status:"PLANNED",source:"manual",custom:true,days,...(ac?{dev:"AC",loc:f.acloc.value.trim()||"Aircraft – home base"}:{})};D._new=true;fleet=prevFleet;
   $("#dlgT").textContent=`${fl} ${label} · custom slot · week of ${nice(w)}`;drawDlg("")}}
-document.addEventListener("click",e=>{const m=e.target.closest("[data-manual]");if(m){manualDlg(m.dataset.manual==="1"?null:m.dataset.manual)}});
+document.addEventListener("click",e=>{const m=e.target.closest("[data-manual]");if(m){manualDlg(m.dataset.manual==="1"?null:m.dataset.manual)}const a=e.target.closest("[data-acnv]");if(a){e.preventDefault();QK=null;D=null;PB=null;manualDlg(a.dataset.acnv,{ty:"NVIS REC",dev:"Aircraft",fl:"AW139"})}});
 /* ---------- Daily brief (built-in agent, runs locally) ---------- */
 function buildBrief(){const f0=fleet,d0=dRange;const out={fleets:[],tr:null,warn:[]};const wk0=add(today,-pd(today).getDay()),wk1=add(wk0,6),in14=add(today,14);
  const used=[...new Set(P.filter(p=>!p.inactive).flatMap(fleetsOf))].filter(f=>FLEETS.includes(f));
@@ -2199,7 +2201,7 @@ function dueList(){
  const groups=[];for(const x of list){const key=x.m<0?"over":String(x.m);let g=groups.find(g=>g.key===key);if(!g){g={key,title:x.m<0?"Expired – past grace / expiry date (book first)":`Due ${ymTxt(ym(0,x.m))}`,items:[]};groups.push(g)}g.items.push(x)}
  const row=x=>{const st=x.st;const tr=NVL[x.k]?`<span class="nvtag">NVIS</span> ${x.k==="NVE"?"Emergency (1 h sim)":st.expiredEP?"Full recurrent (EP missed)":"Recurrent"}`:x.k==="REC"?"Recurrent":"VFR / IFR / PC";
   const stat=st.st==="SCHED"?`<span class="sbadge ${STL[st.st==="SCHED"?st.b.status:""]?.[0]}">${st.b.status==="CONFIRMED"?"✔ Confirmed":"○ Planned"}</span>`:`<span class="sbadge X">${isExpd(x)?"Expired":"Not scheduled"}</span>`;
-  const key=x.p.id+"|"+x.k;return`<tr${st.st==="SCHED"?` class="click" data-open="${esc(st.b.id)}"`:""}><td><div class="pcell">${st.st==="SCHED"?"":`<input type="checkbox" class="dsel" data-dsel="${esc(key)}" ${dSel.has(key)?"checked":""} aria-label="Select ${esc(x.p.name)}">`}${avatar(x.p.name)}<div><button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><small>${esc(x.p.role||"")} · EPN ${esc(x.p.epn||"—")} · base ${baseTxt(x.p)}</small></div></div></td><td>${tr}</td><td class="mono">${st.nd&&isExpd(x)?`<span class="red"><b>Expired</b></span><small class="red">since ${esc(expSince(x))}</small>`:st.nd?`${ymTxt(st.nd.due)}<small>${st.nd.exp?`<span class="red">expires ${esc(nice(st.nd.exp))} · no grace</span>`:ymNum(st.nd.grace)===ymNum(st.nd.due)?'<span class="red">no grace – must be done this month</span>':"grace "+ymTxt(st.nd.grace)}</small>`:"—"}</td><td class="mono">${st.st==="SCHED"?esc(span(st.b)):"—"}</td><td>${stat}</td><td class="r">${st.st==="SCHED"?"":`<button class="sm" data-hold="${esc(key)}" title="Not scheduling for now – add a reason">⏸ Hold</button> <button class="sm" data-done1="${esc(key)}" title="Already trained – enter the dates">Done ✓</button> <button class="primary sm" data-bookfor="${esc(x.p.id)}" data-bk="${x.k}">Book</button>`}</td></tr>`};
+  const key=x.p.id+"|"+x.k;return`<tr${st.st==="SCHED"?` class="click" data-open="${esc(st.b.id)}"`:""}><td><div class="pcell">${st.st==="SCHED"?"":`<input type="checkbox" class="dsel" data-dsel="${esc(key)}" ${dSel.has(key)?"checked":""} aria-label="Select ${esc(x.p.name)}">`}${avatar(x.p.name)}<div><button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><small>${esc(x.p.role||"")} · EPN ${esc(x.p.epn||"—")} · base ${baseTxt(x.p)}</small></div></div></td><td>${tr}</td><td class="mono">${st.nd&&isExpd(x)?`<span class="red"><b>Expired</b></span><small class="red">since ${esc(expSince(x))}</small>`:st.nd?`${ymTxt(st.nd.due)}<small>${st.nd.exp?`<span class="red">expires ${esc(nice(st.nd.exp))} · no grace</span>`:ymNum(st.nd.grace)===ymNum(st.nd.due)?'<span class="red">no grace – must be done this month</span>':"grace "+ymTxt(st.nd.grace)}</small>`:"—"}</td><td class="mono">${st.st==="SCHED"?esc(span(st.b)):"—"}</td><td>${stat}</td><td class="r">${st.st==="SCHED"?"":`<button class="sm" data-hold="${esc(key)}" title="Not scheduling for now – add a reason">⏸ Hold</button>${x.k==="NVR"?` <button class="sm" data-acnv="${esc(x.p.id)}" title="Plan the NVIS recurrent in the aircraft (2 h normal schedule)">✈ Aircraft</button>`:""} <button class="sm" data-done1="${esc(key)}" title="Already trained – enter the dates">Done ✓</button> <button class="primary sm" data-bookfor="${esc(x.p.id)}" data-bk="${x.k}">Book</button>`}</td></tr>`};
  const hrow=x=>{const h=x.hold;const key=x.p.id+"|"+x.k;const tr=NVL[x.k]?`<span class="nvtag">NVIS</span> ${x.k==="NVE"?"Emergency (1 h sim)":"Recurrent"}`:x.k==="REC"?"Recurrent":"VFR / IFR / PC";return`<tr class="held"><td><div class="pcell">${avatar(x.p.name)}<div><button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><small>${esc(x.p.role||"")} · EPN ${esc(x.p.epn||"—")}</small></div></div></td><td>${tr}</td><td class="mono">${isExpd(x)?`<span class="red">Expired</span><small>since ${esc(expSince(x))}</small>`:x.st.nd?ymTxt(x.st.nd.due):"—"}</td><td><span class="sbadge hold">⏸ On hold</span><div class="hreason">💬 ${esc(holdTxt(h))}</div><small class="note">${h.until?`review ${esc(nice(h.until))} · `:"no review date · "}set ${esc(nice(h.d||today))}</small></td><td class="r"><button class="sm" data-hold="${esc(key)}">Edit</button> <button class="sm" data-unhold="${esc(key)}" title="Show it as due again">Release</button></td></tr>`};
  $("#view").innerHTML=`${nvisBanner()}<div class="tb"><h2 style="margin:0 4px 0 0">Period</h2>
  <div class="grp2">${[[3,"3 months"],[6,"6 months"]].map(([n,l])=>`<button data-dr="${n}" aria-pressed="${dRange===n}">${l}</button>`).join("")}</div>
@@ -2572,7 +2574,7 @@ function pilotWidgets(p,bs){
   else if(s.st==="SCHED"){const d=dspan(s.b);b=esc(short(first(s.b)));sub=`Booked · ${esc(d)}<em>${esc(s.b.status==="CONFIRMED"?"Confirmed":s.b.status==="COMPLETED"?"Completed":"Planned")}</em>`}
   else if(s.st==="NOBASE"){b="—";sub="Set base month"}
   else{b=big(s.nd);const g=String(ymTxt(s.nd.grace)).replace(/<[^>]*>/g,"");sub=`${s.st==="OVERDUE"?"Overdue":s.st==="PENDING"?"To plan":"Not due yet"}<em>${ymNum(s.nd.grace)===ymNum(s.nd.due)?"no grace":"grace "+esc(g)}</em>`;
-   if(s.st!=="LATER")btn=`<button class="primary pbtn" data-bookfor="${esc(p.id)}" data-bk="${k}">Book</button>`}
+   if(s.st!=="LATER")btn=`<button class="primary pbtn" data-bookfor="${esc(p.id)}" data-bk="${k}">Book</button>${k==="NVR"?` <button class="pbtn" data-acnv="${esc(p.id)}" title="NVIS recurrent in the aircraft (2 h)">✈ Aircraft</button>`:""}`}
   return`<div class="pw ${s?cls(s.st):"nn"}"><span class="pl">${lab}</span><div class="pb">${b}</div><div class="ps">${sub}</div>${btn}</div>`};
  let w="";
  for(const f of fleetsOf(p)){w+=tile(`${f} · Recurrent`,planState(p,"REC",f),"REC",f);w+=tile(`${f} · PC`,planState(p,"PC",f),"PC",f)}
