@@ -1271,6 +1271,16 @@ html.glass .curtab td:first-child{min-width:160px}html.glass .curtab th:nth-chil
 html.glass .curtab [data-renew]{padding:4px 8px!important}
 html.glass .curtab input[type=checkbox]{accent-color:#FF4100;width:16px;height:16px}
 </style>
+<style>
+#rcbox{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,30,.75);backdrop-filter:blur(4px)}
+#rcbox .rcc{width:min(440px,100%);background:#05053d;border:1px solid rgba(210,190,170,.3);border-radius:18px;padding:26px;color:#F5F5F5;box-shadow:0 30px 80px rgba(0,0,0,.6);font-family:var(--bfont,Inter,Tahoma,sans-serif)}
+#rcbox h2{margin:0 0 8px;font-weight:400;font-size:24px;letter-spacing:-.02em}#rcbox p{margin:0 0 14px;color:#d8cfc7;font-size:14px;line-height:1.45}
+#rcbox .rccode{font:600 24px "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.08em;text-align:center;padding:16px;border-radius:12px;background:#000032;border:1px dashed #FF4100;color:#fff;margin-bottom:14px;user-select:all}
+#rcbox .rcrow{display:flex;gap:8px;margin-bottom:14px}#rcbox .rcrow button{flex:1}
+#rcbox .rcok{display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:12px}#rcbox .rcok input{accent-color:#FF4100;width:16px;height:16px}
+#rcbox #rcdone{width:100%}#rcbox #rcdone:disabled{opacity:.45;cursor:not-allowed}
+#rcbox button{padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
+</style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
@@ -2889,6 +2899,7 @@ function nBuild(){const out=[];let b;try{b=buildBrief()}catch(e){return out}
  for(const c of b.clash||[])try{out.push({id:`ins|${c.name||c.i||""}|${c.d||""}`,lv:"warn",ic:"👥",t:`Instructor clash${c.name?": "+c.name:""}`,s:c.d?nice(c.d):"",go:"tab:instr",g:"Action needed"})}catch(e){}
  if(b.tr){for(const e of b.tr.ev||[])out.push({id:`tr|${e.r.name}|${e.d}|${e.t}`,lv:"info",ic:"🎓",t:`${e.r.name} – ${e.t}`,s:`Initial TR · ${nice(e.d)}`,go:"tab:upgrades",g:"Coming up"})}
  try{const dd=findDups();if(dd.length){const n=dd.reduce((s,d)=>s+d.remove.length,0);out.push({id:`dup|${dd.map(d=>d.items.map(b=>b.id).join(",")).join(";")}`,lv:"warn",ic:"🗂️",t:`${n} duplicate booking${n>1?"s":""} found`,s:dd.slice(0,3).map(d=>{const p=pById(d.items[0].pilot);return p?p.name:""}).join(", ")+(dd.length>3?` +${dd.length-3} more`:"")+" – tap to review",go:"dups:",g:"Action needed"})}}catch(e){}
+ try{const L=window.simLockState&&simLockState();if(L&&!L.rh)out.push({id:"rcmissing",lv:"warn",ic:"🔑",t:"Create a password recovery code",s:"So you can reset your password if you forget it",go:"rc:",g:"Action needed"})}catch(e){}
  for(const w of b.warn)out.push({id:`bk|${today}|${w.slice(0,20)}`,lv:"warn",ic:"💾",t:w,s:"Backup",go:"tab:settings",g:"Action needed"});
  return out}
 const nSeen=()=>{try{return new Set(JSON.parse(localStorage.getItem("ntSeen")||"[]"))}catch(e){return new Set()}};
@@ -2899,7 +2910,7 @@ function nRender(){const seen=nSeen();const L=NT.filter(x=>nTab==="all"||(nTab==
  (L.length?["Action needed","Planning","Coming up"].filter(g=>grp[g]).map(g=>`<div class="npg">${g}</div>`+grp[g].map(x=>`<div class="npi ${x.lv} ${seen.has(x.id)?"":"new"}" role="button" tabindex="0" data-nid="${esc(x.id)}"><span class="npic">${x.ic}</span><span class="npx"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></div>`).join("")).join(""):`<div class="npe">✨ You're all caught up.</div>`)}
 function nMark(ids){const s=nSeen();ids.forEach(i=>s.add(i));const keep=new Set(NT.map(x=>x.id));try{localStorage.setItem("ntSeen",JSON.stringify([...s].filter(i=>keep.has(i))))}catch(e){}}
 function nGo(x){const[t,a,b2]=x.go.split(":");$("#npanel").hidden=true;$("#bellbtn").setAttribute("aria-expanded","false");
- if(t==="dups")return dupDlg();if(t==="pilot")openProfile(a);else if(t==="bk")openPanel(a);else if(t==="tabf"){if(typeof setFleet==="function")try{setFleet(b2)}catch(e){}go(a)}else go(a)}
+ if(t==="dups")return dupDlg();if(t==="rc")return simNewRC();if(t==="pilot")openProfile(a);else if(t==="bk")openPanel(a);else if(t==="tabf"){if(typeof setFleet==="function")try{setFleet(b2)}catch(e){}go(a)}else go(a)}
 document.addEventListener("click",e=>{const bb=e.target.closest("#bellbtn");const P_=$("#npanel");
  if(bb){const gt=document.getElementById("gtoast");if(gt)gt.remove();bb.classList.remove("ring");P_.hidden=!P_.hidden;bb.setAttribute("aria-expanded",String(!P_.hidden));if(!P_.hidden){NT=nBuild();nRender()}return}
  if(e.target.closest("[data-nall]")){nMark(NT.map(x=>x.id));nRender();nUpdate();return}
@@ -2925,6 +2936,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.matches("[data-lkid
  if(t.matches("[data-noanim]")){try{localStorage.setItem("noAnim",t.checked?"1":"0")}catch(err){}document.documentElement.classList.toggle("noanim",t.checked)}});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-lkdo]");if(!b)return;const a=b.dataset.lkdo;
  if(a==="lock")return simLock();
+ if(a==="rc"){if(!confirm("Create a new recovery code? The old code will stop working."))return;return simNewRC()}
  if(a==="change")return simLockSetup();
  if(a==="off"){D=null;QK=null;PB=null;$("#dlgT").textContent="Turn off password";$("#dlgB").innerHTML=`<p>Enter your current password to turn off login for this browser.</p><div class="f"><label>Password<input type="password" id="lkoff"></label></div><p class="red" id="lkofferr"></p><div class="row"><button class="danger" id="lkoffyes">Turn off</button><button id="lkoffno">Cancel</button></div>`;$("#dlg").showModal();$("#lkoffno").onclick=()=>$("#dlg").close();
   $("#lkoffyes").onclick=async()=>{if(await simLockRemove($("#lkoff").value)){$("#dlg").close();toast("Password turned off");render()}else $("#lkofferr").textContent="Wrong password."}}});
@@ -3175,7 +3187,7 @@ function settings(){
  const F=FL();
  $("#view").innerHTML=`<div class="sec"><h3>Duplicate bookings</h3><p class="note">Finds the same pilot booked twice for the same training within a week (e.g. one added in the app and one from the linked Excel) and lets you keep one.</p><button class="primary" data-dups="1">Check for duplicates${(()=>{try{const n=findDups().length;return n?` (${n} found)`:""}catch(e){return""}})()}</button></div><div class="sec" id="secsec"><h3>Login &amp; security</h3>${(()=>{const L=window.simLockState&&simLockState();return L?`<p>Password login is <b>on</b> for this browser${L.name?` (${esc(L.name)})`:""}. The app asks for it each time you open it.</p>
 <div class="f"><label>Lock automatically after<select data-lkidle="1">${[0,5,10,15,30,60].map(m=>`<option value="${m}" ${(+L.idle||0)===m?"selected":""}>${m?m+" min without use":"Never"}</option>`).join("")}</select></label></div>
-<div class="row" style="margin-top:10px"><button class="primary" data-lkdo="change">Change password</button><button data-lkdo="lock">🔒 Lock now</button><button class="danger" data-lkdo="off">Turn off password</button></div>`:`<p>No password set. Anyone who opens this browser can see the planner.</p><button class="primary" data-lkdo="change">Set a password</button>`})()}
+<div class="row" style="margin-top:10px"><button class="primary" data-lkdo="change">Change password</button><button data-lkdo="lock">🔒 Lock now</button><button data-lkdo="rc">🔑 New recovery code</button><button class="danger" data-lkdo="off">Turn off password</button></div><p class="note" style="margin-top:6px">${L.rh?`Recovery code set ${esc(nice(L.rd||""))} – use it with “Forgot your password?” on the login screen.`:"<b>No recovery code yet</b> – create one so you can reset the password if you forget it."}</p>`:`<p>No password set. Anyone who opens this browser can see the planner.</p><button class="primary" data-lkdo="change">Set a password</button>`})()}
 <div class="f" style="margin-top:10px"><label>Name on the login screen ("Hello, …")<input data-simname="1" maxlength="40" value="${esc(localStorage.getItem("simName")||((window.simLockState&&simLockState())||{}).name||"")}" placeholder="Your name"></label></div><div class="row" style="margin-top:10px"><label><input type="checkbox" data-lknotes="1" ${localStorage.getItem("lkNotesOff")==="1"?"":"checked"}> Show notification summary on the lock screen (counts only, no names)</label></div><div class="row" style="margin-top:6px"><label><input type="checkbox" data-noanim="1" ${localStorage.getItem("noAnim")==="1"?"checked":""}> Turn off background animation</label></div>
 <p class="note" style="margin-top:8px">The password is checked in this browser and stored only as a secure hash. It stops other people using this computer from opening the planner; each device (e.g. your phone) has its own password.</p></div><div class="sec"><h3>Welcome package</h3><div class="f"><div style="grid-column:1/-1"><p class="note" style="margin:0 0 6px"><b>Training centres</b> – rename, add or remove. Renaming also updates bookings that use the old name.</p>
  <div id="cenlist">${centres().map((c,i)=>`<div class="row" style="margin-bottom:6px"><input class="cenname" data-i="${i}" value="${esc(c)}" style="flex:1;min-width:260px"><button class="sm" data-censave="${i}">Save name</button><button class="sm danger" data-cendel="${i}">✕</button></div>`).join("")}</div>
@@ -3223,12 +3235,25 @@ render();
  const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
  async function hash(pw,salt){const km=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);return hex(await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:150000,hash:"SHA-256"},km,256))}
  const $l=id=>document.getElementById(id);let mode="login",idleT=null;
- function show(m){mode=m;const L=get();document.body.classList.add("locked");try{if(m==="login"&&window.lockNotes)window.lockNotes();else{const nb=document.getElementById("lknotes");if(nb)nb.innerHTML=""}}catch(e){}
+ const RCA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ const newCode=()=>{const r=crypto.getRandomValues(new Uint8Array(12));let c="";for(let i=0;i<12;i++){c+=RCA[r[i]%RCA.length];if(i%4===3&&i<11)c+="-"}return c};
+ const normRC=c=>String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+ async function setRC(){const L=get();if(!L)return null;const code=newCode();const rs=hex(crypto.getRandomValues(new Uint8Array(16)));L.rh=await hash(normRC(code),rs);L.rsalt=rs;L.rd=new Date().toISOString().slice(0,10);localStorage.setItem(K,JSON.stringify(L));return code}
+ function showRC(code){let b=document.getElementById("rcbox");if(b)b.remove();b=document.createElement("div");b.id="rcbox";b.setAttribute("role","dialog");b.setAttribute("aria-modal","true");
+  b.innerHTML=`<div class="rcc"><h2>Your recovery code</h2><p>If you forget your password, this code lets you set a new one. <b>Keep it somewhere safe</b> – it is shown only now.</p><div class="rccode">${code}</div>
+  <div class="rcrow"><button type="button" class="primary" id="rccopy">Copy code</button><button type="button" id="rcdl">Download as file</button></div>
+  <label class="rcok"><input type="checkbox" id="rcchk"> I have saved my recovery code</label><button type="button" class="primary" id="rcdone" disabled>Done</button></div>`;
+  document.body.appendChild(b);const $b=id=>document.getElementById(id);
+  $b("rccopy").onclick=async()=>{try{await navigator.clipboard.writeText(code);$b("rccopy").textContent="Copied ✓"}catch(e){$b("rccopy").textContent="Select and copy the code"}};
+  $b("rcdl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([`Sim Planner – password recovery code\n\n${code}\n\nCreated ${new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})}. Use "Forgot your password?" on the login screen.\n`],{type:"text/plain"}));a.download="Sim-Planner-recovery-code.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+  $b("rcchk").onchange=e=>{$b("rcdone").disabled=!e.target.checked};$b("rcdone").onclick=()=>b.remove()}
+ window.simNewRC=async()=>{const c=await setRC();if(c)showRC(c);window.dispatchEvent(new Event("simlockchange"))};
+ function show(m){mode=m;const L=get();document.body.classList.add("locked");{const pw=$l("lkpw");pw.type=m==="recover"?"text":"password";pw.placeholder=m==="recover"?"Recovery code":(m==="setup"?"New password":"Password");pw.autocomplete=m==="recover"?"off":"";$l("lkeye").hidden=m==="recover"}try{if(m==="login"&&window.lockNotes)window.lockNotes();else{const nb=document.getElementById("lknotes");if(nb)nb.innerHTML=""}}catch(e){}
   $l("lknamef").hidden=m!=="setup";try{$l("lkname").value=localStorage.getItem("simName")||(L&&L.name)||""}catch(e){}$l("lkpw2f").hidden=m!=="setup";$l("lkerr").textContent="";$l("lkpw").value="";$l("lkpw2").value="";
   $l("lkpw").autocomplete=m==="setup"?"new-password":"current-password";
   $l("lkt").innerHTML=m==="setup"?"Create your <em>password</em>":((()=>{let n=(L&&L.name)||"";try{n=localStorage.getItem("simName")||n}catch(e){}const h=new Date().getHours(),gw=h<5?"Good evening":h<12?"Good morning":h<17?"Good afternoon":"Good evening",gi=h>=5&&h<17?" ☀️":" 🌙";return (n?`${gw}, <em>${n.replace(/[&<>"]/g,"")}</em>`:gw)+gi})());
   $l("lksub").textContent=m==="setup"?"Protect Sim Planner on this device with a password":"Enter your password to continue";
-  $l("lkgo").textContent=m==="setup"?"Save":"Login";$l("lkbig").innerHTML=m==="setup"?"Let's get<br><b>started.</b>":"Welcome<br><b>back.</b>";try{$l("lwdate").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){}$l("lkfoot").hidden=m==="setup";
+  $l("lkgo").textContent=m==="setup"?"Save":m==="recover"?"Verify code":"Login";if(m==="recover"){$l("lkbig").innerHTML="Reset<br><b>password.</b>";$l("lkt").innerHTML="Enter the recovery code you saved";$l("lkfoot").hidden=false;$l("lkfoot").innerHTML='<a id="lkback">← Back to login</a>';$l("lkback").onclick=()=>show("login")}else if(m==="login"){$l("lkfoot").innerHTML='Forgot your password? <a id="lkforgot">Reset it</a>';$l("lkforgot").onclick=forgot}$l("lkbig").innerHTML=m==="setup"?"Let's get<br><b>started.</b>":m==="recover"?"Reset<br><b>password.</b>":"Welcome<br><b>back.</b>";try{$l("lwdate").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){}$l("lkfoot").hidden=m==="setup";
   setTimeout(()=>(m==="setup"?$l("lkname"):$l("lkpw")).focus(),60)}
  function unlock(){document.body.classList.remove("locked");try{window.dispatchEvent(new Event("simunlocked"))}catch(e){}try{sessionStorage.setItem(SK,"1")}catch(e){}$l("lockbtn").hidden=!get();arm()}
  window.simLock=()=>{if(!get())return;try{sessionStorage.removeItem(SK)}catch(e){}show("login")};
@@ -3240,11 +3265,13 @@ render();
  ["click","keydown","pointermove","scroll","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{if(!document.body.classList.contains("locked"))arm()},{passive:true}));
  $l("lkeye").onclick=()=>{const i=$l("lkpw");i.type=i.type==="password"?"text":"password"};
  $l("lockbtn").onclick=()=>window.simLock();
- $l("lkforgot").onclick=()=>{$l("lkerr").innerHTML="The password can't be recovered. Clear this site's data in the browser, open the app again and use Setup → Import backup to restore your data."};
+ function forgot(){const L=get();if(L&&L.rh){show("recover")}else{$l("lkerr").innerHTML="No recovery code was set up for this browser, so the password can't be reset here. Clear this site's data in the browser, open the app again and use Setup → Import backup to restore your data."}}
+ $l("lkforgot").onclick=forgot;
  const fail=t=>{$l("lkerr").textContent=t;const f=$l("lkform");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake")};
  $l("lkform").onsubmit=async e=>{e.preventDefault();const pw=$l("lkpw").value;
+  if(mode==="recover"){const L=get();if(!L||!L.rh)return fail("No recovery code set up.");$l("lkgo").disabled=true;const ok=await hash(normRC(pw),L.rsalt)===L.rh;$l("lkgo").disabled=false;if(!ok)return fail("That recovery code is not right. Check it and try again.");window._rcOK=true;show("setup");$l("lkt").innerHTML="Code accepted – choose a <em>new password</em>";return}
   if(mode==="setup"){if(pw.length<6)return fail("Use at least 6 characters.");if(pw!==$l("lkpw2").value)return fail("The two passwords don't match.");
-   const salt=hex(crypto.getRandomValues(new Uint8Array(16)));const old=get()||{};const nm=$l("lkname").value.trim();try{localStorage.setItem("simName",nm)}catch(e){}localStorage.setItem(K,JSON.stringify({h:await hash(pw,salt),salt,name:nm,idle:old.idle||15}));unlock();window.dispatchEvent(new Event("simlockchange"));return}
+   const salt=hex(crypto.getRandomValues(new Uint8Array(16)));const old=get()||{};const nm=$l("lkname").value.trim();try{localStorage.setItem("simName",nm)}catch(e){}localStorage.setItem(K,JSON.stringify({h:await hash(pw,salt),salt,name:nm,idle:old.idle||15}));window._rcOK=false;unlock();const code=await setRC();if(code)showRC(code);window.dispatchEvent(new Event("simlockchange"));return}
   const L=get();if(!L)return unlock();$l("lkgo").disabled=true;const ok=await hash(pw,L.salt)===L.h;$l("lkgo").disabled=false;
   if(ok)unlock();else{fail("Wrong password. Try again.");$l("lkpw").select()}};
  const L=get();let open=false;try{open=sessionStorage.getItem(SK)==="1"}catch(e){}
