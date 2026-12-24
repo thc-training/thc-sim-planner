@@ -1281,6 +1281,31 @@ html.glass .curtab input[type=checkbox]{accent-color:#FF4100;width:16px;height:1
 #rcbox #rcdone{width:100%}#rcbox #rcdone:disabled{opacity:.45;cursor:not-allowed}
 #rcbox button{padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer}
 </style>
+<style>
+/* THC display-icon helicopters (Brand Guidelines 2.6) */
+.thcheli{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.thcheli.app{position:fixed;z-index:-1}
+.thcheli .hf{position:absolute;left:0;will-change:transform;animation:hfly linear infinite}
+.thcheli .hf>div{animation:hbob 3.6s ease-in-out infinite}
+.thcheli svg{display:block;width:100%;height:auto;overflow:visible}
+.thcheli svg path{fill:#FF4100}
+.thcheli .hr{transform-box:fill-box;transform-origin:50% 50%;animation:hrot .14s linear infinite alternate}
+@keyframes hfly{from{transform:translateX(-25vw)}to{transform:translateX(125vw)}}
+@keyframes hflyL{from{transform:translateX(125vw) scaleX(-1)}to{transform:translateX(-25vw) scaleX(-1)}}
+@keyframes hbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(-1deg)}}
+@keyframes hrot{from{transform:scaleX(1)}to{transform:scaleX(.35)}}
+.lwin .thcheli .h1{top:23%;width:110px;opacity:.45;animation-duration:26s;animation-delay:-4s}
+.lwin .thcheli .h2{top:86%;width:70px;opacity:.28;animation-duration:38s;animation-delay:-20s;animation-name:hflyL}
+.lwin .thcheli .h3{top:68%;width:46px;opacity:.18;animation-duration:52s;animation-delay:-33s}
+#lockv>.thcheli .h1{top:5%;width:90px;opacity:.35;animation-duration:34s;animation-delay:-12s;animation-name:hflyL}
+#lockv>.thcheli .h2{top:88%;width:60px;opacity:.25;animation-duration:44s;animation-delay:-6s}
+.thcheli.app .h1{top:30%;width:110px;opacity:.16;animation-duration:70s;animation-delay:-18s}
+.thcheli.app .h2{top:78%;width:70px;opacity:.12;animation-duration:95s;animation-delay:-55s;animation-name:hflyL}
+.lwl,.lwr,.lwtop{position:relative;z-index:2}
+html:not(.glass) .thcheli{display:none}
+@media (prefers-reduced-motion:reduce){.thcheli .hf,.thcheli .hf>div,.thcheli .hr{animation:none!important}.thcheli .hf{transform:translateX(70vw)}}
+html.noanim .thcheli .hf,html.noanim .thcheli .hf>div,html.noanim .thcheli .hr{animation:none!important}html.noanim .thcheli .hf{transform:translateX(70vw)}
+</style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
@@ -2820,7 +2845,7 @@ function pilotWidgets(p,bs){
  const big=nd=>{const t=String(ymTxt(nd.due)).replace(/<[^>]*>/g,"").split(" ");return`${esc(t[0]||"")}<small>${esc(t[1]||"")}</small>`};
  const tile=(lab,s,k,f)=>{let b,sub,btn="";const H=s&&s.st!=="SCHED"&&f?holdOf(p,k,f):null;if(H)return`<div class="pw nn"><span class="pl">${lab}</span><div class="pb">⏸<small>on hold</small></div><div class="ps" style="color:var(--mute)">${esc(H.cat||"On hold")}<em>${esc(H.reason||"")}</em></div></div>`;
   if(!s){b="—";sub="No record";}
-  else if(s.st==="SCHED"){const d=dspan(s.b);b=esc(short(first(s.b)));sub=`Booked · ${esc(d)}<em>${esc(s.b.status==="CONFIRMED"?"Confirmed":s.b.status==="COMPLETED"?"Completed":"Planned")}</em>`}
+  else if(s.st==="SCHED"){const d=dspan(s.b);b=`${esc(dmo(first(s.b)))}<small>${esc(String(first(s.b)).slice(0,4))}</small>`;sub=`Booked · ${esc(d)}<em>${esc(s.b.status==="CONFIRMED"?"Confirmed":s.b.status==="COMPLETED"?"Completed":"Planned")}</em>`}
   else if(s.st==="NOBASE"){b="—";sub="Set base month"}
   else{b=big(s.nd);const g=String(ymTxt(s.nd.grace)).replace(/<[^>]*>/g,"");sub=`${s.st==="OVERDUE"?"Overdue":s.st==="PENDING"?"To plan":"Not due yet"}<em>${ymNum(s.nd.grace)===ymNum(s.nd.due)?"no grace":"grace "+esc(g)}</em>`;
    if(s.st!=="LATER")btn=`<button class="primary pbtn" data-bookfor="${esc(p.id)}" data-bk="${k}">Book</button>${k==="NVR"?` <button class="pbtn" data-acnv="${esc(p.id)}" title="NVIS recurrent in the aircraft (2 h)">✈ Aircraft</button>`:""}`}
@@ -3288,5 +3313,9 @@ render();
  document.addEventListener("pointerout",e=>{const el=e.target.closest&&e.target.closest(SEL);if(el&&!el.contains(e.relatedTarget)){el.style.removeProperty("--rx");el.style.removeProperty("--ry")}},{passive:true});
 })();
 </script>
+<script>(function(){const H="<svg viewBox=\"1523.22 475.25 97.09 57.26\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><g class=\"hb\"><path d=\"M 1602.742188 520.886719 L 1607.6875 520.886719 L 1606.28125 515.148438 L 1601.359375 515.234375 Z M 1602.742188 520.886719 \"/><path d=\"M 1611.117188 515.234375 L 1612.5 520.886719 L 1617.445312 520.886719 L 1616.039062 515.148438 Z M 1611.117188 515.234375 \"/><path d=\"M 1592.6875 520.886719 L 1597.628906 520.886719 L 1596.222656 515.148438 L 1591.28125 515.152344 Z M 1592.6875 520.886719 \"/><path d=\"M 1576.132812 493.300781 L 1582.84375 520.886719 L 1587.785156 520.886719 L 1581.089844 493.351562 Z M 1576.132812 493.300781 \"/><path d=\"M 1534.976562 501.714844 L 1535.410156 506.511719 L 1559.257812 507.210938 L 1562.824219 520.886719 L 1567.796875 520.886719 L 1563.011719 502.5 Z M 1534.976562 501.714844 \"/><path d=\"M 1614.480469 508.699219 C 1613.0625 503.714844 1607.179688 494.152344 1595.046875 493.65625 L 1594.15625 493.617188 C 1592.828125 493.558594 1590.824219 493.46875 1588.808594 493.421875 L 1585.820312 493.355469 L 1590.671875 511.554688 L 1615.292969 511.554688 Z M 1594.117188 507.070312 L 1591.699219 498 C 1592.554688 498.035156 1593.332031 498.070312 1593.953125 498.097656 L 1594.867188 498.136719 C 1603.011719 498.46875 1607.121094 503.683594 1608.941406 507.070312 Z M 1594.117188 507.070312 \"/><path d=\"M 1569.375 531.511719 L 1611.148438 531.511719 L 1611.148438 526.710938 L 1569.375 526.710938 Z M 1569.375 531.511719 \"/><path d=\"M 1536.601562 497.367188 L 1536.609375 497.367188 L 1567.191406 498.257812 L 1572.757812 520.886719 L 1577.703125 520.886719 L 1570.976562 493.5625 L 1539.9375 492.660156 L 1536.570312 483.898438 L 1535.519531 481.15625 L 1524.21875 481.15625 L 1524.417969 483.898438 L 1526.074219 506.316406 L 1530.875 506.390625 L 1528.945312 485.957031 L 1532.15625 485.957031 Z M 1536.601562 497.367188 \"/></g><g class=\"hr\"><path d=\"M 1587.277344 481.308594 L 1587.277344 476.253906 L 1582.476562 476.253906 L 1582.476562 481.308594 L 1550.441406 481.308594 L 1550.441406 486.109375 L 1619.308594 486.109375 L 1619.308594 481.308594 Z M 1587.277344 481.308594 \"/></g></svg>";const mk=(cls,n)=>`<div class="thcheli ${cls}" aria-hidden="true">${Array.from({length:n},(_,i)=>`<div class="hf h${i+1}"><div>${H}</div></div>`).join("")}</div>`;
+ const w=document.querySelector(".lwin");if(w)w.insertAdjacentHTML("afterbegin",mk("",3));
+ const lv=document.getElementById("lockv");if(lv)lv.insertAdjacentHTML("afterbegin",mk("",2));
+ document.body.insertAdjacentHTML("afterbegin",mk("app",2));})();</script>
 </body>
 </html>
