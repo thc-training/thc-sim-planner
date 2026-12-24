@@ -1901,9 +1901,14 @@ document.addEventListener("click",e=>{const t=e.target;
 document.addEventListener("change",e=>{if(e.target.id==="bauto")try{localStorage.setItem("briefAuto",e.target.checked?"1":"0")}catch(err){}});
 setTimeout(()=>{try{if(P.length&&localStorage.getItem("briefAuto")!=="0"&&localStorage.getItem("briefDay")!==today&&!$("#dlg").open)openBrief()}catch(e){}},2500);
 /* ================= EXTRAS: welcome PDF, monthly report, instructors, locations, currency, suggest plan ================= */
-const CENTRES_DEF=["THC Training Academy – Riyadh","ADATC – Abu Dhabi","Leonardo Training Academy – Sesto Calende, Italy","CopterSafety – Helsinki","Helisim – Marignane, France"];
+const CENTRES_DEF=["THC Training Academy – Riyadh","ADATC – Abu Dhabi","Leonardo Training Academy – Sesto Calende, Italy","CopterSafety – Helsinki","Helisim – Marseille, France"];
 const centres=()=>{try{const v=JSON.parse(localStorage.getItem("centres")||"null");return Array.isArray(v)&&v.length?v:CENTRES_DEF}catch(e){return CENTRES_DEF}};
-const FLDEF={AW139:"ADATC – Abu Dhabi",H145:"CopterSafety – Helsinki",H160:"Helisim – Marignane, France"};
+const FLDEF={AW139:"THC Training Academy – Riyadh",H145:"THC Training Academy – Riyadh",H160:"Helisim – Marseille, France"};
+setTimeout(async()=>{try{if(localStorage.getItem("locMig2"))return;const RY="THC Training Academy – Riyadh",HS="Helisim – Marseille, France",OLDH="Helisim – Marignane, France";
+ let L=null;try{L=JSON.parse(localStorage.getItem("centres")||"null")}catch(e){}if(Array.isArray(L)){L=L.map(c=>c===OLDH?HS:c);if(!L.includes(RY))L.unshift(RY);if(!L.includes(HS))L.push(HS);localStorage.setItem("centres",JSON.stringify(L))}
+ let m={};try{m=JSON.parse(localStorage.getItem("defLocFl")||"{}")}catch(e){}m.AW139=RY;m.H145=RY;m.H160=HS;localStorage.setItem("defLocFl",JSON.stringify(m));
+ let n=0;if(typeof B!=="undefined"&&typeof saveBooking==="function")for(const b of B.filter(b=>b.loc&&!b.dev&&((b.loc===OLDH)||((b.fleet==="AW139"||b.fleet==="H145")&&/ADATC|CopterSafety|Leonardo/i.test(b.loc)&&(b.days||[]).some(d=>d.d&&d.d>=today))))){await saveBooking({...b,loc:b.loc===OLDH?HS:RY});n++}
+ localStorage.setItem("locMig2","1");if(n&&typeof render==="function")render()}catch(e){console.warn(e)}},2500);
 const defLocFor=fl=>{try{const m=JSON.parse(localStorage.getItem("defLocFl")||"{}");return m[fl]||FLDEF[fl]||centres()[0]}catch(e){return centres()[0]}};
 const xget=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},xset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const JOIN_DEF="Please report to the training centre 30 minutes before your first session.\nBring your licence, medical certificate, ID / passport and company ID.\nCheck your email for any change of schedule; contact Training Scheduling for questions.";
