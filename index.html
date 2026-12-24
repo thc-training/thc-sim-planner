@@ -1450,6 +1450,15 @@ html.noanim .lsscene *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.tr2,.hnav,.thcheli .sr{animation:none!important}}
 html.noanim .tr2,html.noanim .hnav,html.noanim .thcheli .sr{animation:none!important}
 </style>
+<style>
+/* lock: keep clock + card clear of the logo on every screen size */
+.lsmain{top:112px!important;bottom:58px!important;transform:none!important;justify-content:center;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;gap:clamp(14px,3vh,26px)!important}
+.lsmain::-webkit-scrollbar{display:none}
+.lsmain>*{flex:none}
+#lkclock{font-size:clamp(56px,min(9vw,13vh),124px)!important}
+@media (max-height:760px){.lsclock .lstag{display:none}}
+@media (max-width:760px){.lsmain{top:92px!important;bottom:52px!important;justify-content:flex-end}#lkclock{font-size:clamp(48px,14vw,64px)!important}}
+</style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
