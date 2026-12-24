@@ -6,7 +6,7 @@
 <title>Sim Planner</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f1233">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="icon" href="brand/thc-butterfly.svg" type="image/svg+xml"><link rel="alternate icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="A simulator training planner for helicopter crew across AW139, H145 and H160 fleets, with a profile page for every pilot. Plan recurrent (REC) and proficiency check (PC) sessions into weekly sim slots, mark them planned or confirmed, check them against each pilot's on/off rotation, and auto-plan pilots by base month. Dark cockpit-display look with amber and green status chips; also called a sim scheduler or crew training roster.">
@@ -139,7 +139,7 @@ html.noanim .lkbg *{animation:none!important}html.noanim .lkbg .sk,html.noanim .
 html.noanim .lwsh,html.noanim .lwglow{animation:none!important}
 </style>
 <div id="lockv" class="lw" role="dialog" aria-modal="true" aria-labelledby="lkbig"><div class="lwin">
-<div class="lwtop"><div class="lwlogo"><i aria-hidden="true"></i>Sim Planner</div><div class="lwdate" id="lwdate"></div></div>
+<div class="lwtop"><div class="lwlogo"><img class="thclogo" src="brand/thc-lockup.svg" alt="THC"><span class="lwsep"></span>Sim Planner</div><div class="lwdate" id="lwdate"></div></div>
 <div class="lwl"><div class="lwav" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.5 14.4c1.7.6 2.8 2.2 3 4.6"/></svg></div>
 <form class="lkc" id="lkform" autocomplete="off"><p id="lksub"></p>
 <div class="lkf" id="lknamef" hidden><label for="lkname">Your name</label><div class="lki"><input id="lkname" maxlength="40" placeholder="Your name"></div></div>
@@ -148,11 +148,11 @@ html.noanim .lwsh,html.noanim .lwglow{animation:none!important}
 <button class="lkgo" id="lkgo" type="submit">Login</button><div class="lkerr" id="lkerr" aria-live="polite"></div>
 <div class="lkfoot" id="lkfoot">Forgot your password? <a id="lkforgot">Help</a></div></form></div>
 <div class="lwr"><i class="lwglow" aria-hidden="true"></i><h2 id="lkbig">Welcome<br><b>back.</b></h2><p id="lkt"></p><div id="lknotes" aria-live="polite"></div></div>
-<i class="lwsh s1" aria-hidden="true"></i><i class="lwsh s2" aria-hidden="true"></i><i class="lwsh s3" aria-hidden="true"></i>
+<i class="lwsh s1" aria-hidden="true"></i><i class="lwsh s2" aria-hidden="true"></i><i class="lwsh s3" aria-hidden="true"></i><i class="thcpat" aria-hidden="true"></i>
 </div></div>
 <div class="shell">
 <aside class="side" id="side">
- <div class="brand"><i class="lwlogo bmk" aria-hidden="true"><i></i></i><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12h18M12 3v18"/><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="3"/></svg></div><div><b>Sim Planner</b><small>Training scheduler</small></div></div>
+ <div class="brand"><img class="thclogo" src="brand/thc-lockup.svg" alt="THC"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12h18M12 3v18"/><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="3"/></svg></div><div><b>Sim Planner</b><small>Training scheduler</small></div></div>
  <div class="slabel">Fleet</div><div id="fleets" aria-label="Fleet"></div>
  <div class="slabel">Menu</div><nav id="nav" aria-label="Main"></nav>
  <div class="sfoot"><div id="syncinfo"></div><button id="briefbtn" data-brief="1">☀ Daily brief</button><button id="themebtn" class="ghost" aria-label="Switch light or dark theme"></button><button id="lockbtn" class="ghost" aria-label="Lock app" hidden>🔒 Lock</button></div>
@@ -1106,8 +1106,8 @@ html.glass .kc.sel,html.glass .kc.on{border-color:rgba(190,210,255,.75)!importan
 html.glass button.primary,html.glass #briefbtn,html.glass #lockv .lkgo{background:linear-gradient(180deg,#6d8cff 0%,#4566f0 48%,#2f4bd6 100%)!important;border:1px solid rgba(190,210,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 0 rgba(10,20,90,.45),0 1px 0 #1c2f99,0 6px 14px -2px rgba(40,70,220,.55),0 16px 30px -10px rgba(40,70,220,.55)!important;text-shadow:0 1px 0 rgba(10,20,80,.45);transition:transform .12s,box-shadow .12s,filter .15s}
 html.glass button.primary:hover,html.glass #briefbtn:hover{filter:brightness(1.08);transform:translateY(-1px)}
 html.glass button.primary:active,html.glass #briefbtn:active,html.glass #lockv .lkgo:active{transform:translateY(1px);box-shadow:inset 0 2px 4px rgba(10,20,90,.5),0 2px 6px rgba(40,70,220,.4)!important}
-html.glass button:not(.primary):not(.lnk):not(.kc):not(#nav button):not(#fleets button):not(.grp2 button):not(.chips button):not([aria-pressed=true]){background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35)}
-html.glass button:not(.primary):not(.lnk):not(.kc):not(#nav button):not(#fleets button):not(.grp2 button):not(.chips button):not([aria-pressed=true]):active{transform:translateY(1px)}
+html.glass button:not(.primary):not(.lnk):not(.kc):not(#nav button):not(#fleets button):not(.grp2 button):not(.chips button):not([aria-pressed=true]):not(.lkgo):not(#lkeye){background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.35)}
+html.glass button:not(.primary):not(.lnk):not(.kc):not(#nav button):not(#fleets button):not(.grp2 button):not(.chips button):not([aria-pressed=true]):not(.lkgo):not(#lkeye):active{transform:translateY(1px)}
 html.glass input,html.glass select,html.glass textarea{background:rgba(2,8,26,.65)!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.06)!important}
 /* nav: raised active pill */
 html.glass nav#nav button[aria-current=true]{background:linear-gradient(180deg,rgba(120,150,255,.24),rgba(80,110,240,.10))!important;border:1px solid rgba(160,190,255,.45)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.35),0 8px 20px -8px rgba(59,99,240,.65)!important}
@@ -1117,6 +1117,101 @@ html.glass .bmk i{filter:drop-shadow(0 3px 6px rgba(59,99,240,.6))}
 html.glass .appsph i{box-shadow:inset -30px -40px 70px rgba(2,6,25,.6),inset 14px 14px 36px rgba(255,255,255,.14),0 0 80px rgba(59,99,240,.25)}
 html.glass .appsph{transform:translate3d(var(--px,0),var(--py,0),0);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){html.glass .kc,html.glass .abkc,html.glass .upkc,html.glass .pw,html.glass .hc{transform:none!important;transition:none}html.glass .appsph{transform:none!important}}
+</style>
+<style>
+/* ================= THC BRAND (Guidelines Sept 2022) =================
+   Obsidian Blue #000032 · Essential Orange #FF4100 · Warm Grey #D2BEAA · Fuselage Grey #F5F5F5
+   Secondary: #E6E6E6 #FFFFFF #826450 #E1D7CD #EB1900 #FF7D32 #000000 #0000B9
+   Type: Akkurat (substitute Tahoma), Regular + Bold, tracking -40, leading 125% */
+.thclogo{display:block;height:30px;width:auto;flex:none}
+.brand .bmk,.brand .mark{display:none!important}
+.brand{gap:10px!important;align-items:flex-start!important;flex-direction:column}
+.brand .thclogo{width:104px;height:auto;margin:2px 0 4px}
+html:not(.glass):not(.crimson)[data-theme=light] .brand .thclogo{filter:none}
+.lwlogo .thclogo{width:100px;height:auto}.lwlogo .lwsep{width:1px;height:22px;background:rgba(210,190,170,.45);margin:0 2px}
+.lwlogo i{display:none!important}
+html.glass{--thc-ob:#000032;--thc-ob1:#05053d;--thc-ob2:#0a0a4a;--thc-or:#FF4100;--thc-or2:#FF7D32;--thc-wg:#D2BEAA;--thc-fg:#F5F5F5;--thc-red:#EB1900;
+ --bg:#000032;--panel:#05053d;--panel2:#0a0a4a;--ink:#F5F5F5;--mute:#b9aea6;--acc:#FF4100;--accink:#FF7D32;--line:rgba(210,190,170,.16);--stk:#000032;--stk2:#05053d;
+ --hfont:"Akkurat","Akkurat Pro",Tahoma,"Segoe UI",Verdana,sans-serif;--bfont:"Akkurat","Akkurat Pro",Tahoma,"Segoe UI",Verdana,sans-serif}
+html.glass body{font-family:var(--bfont)!important;letter-spacing:-.01em;line-height:1.25;background:#000032!important;color:#F5F5F5}
+html.glass body::before{background:radial-gradient(70% 50% at 50% -10%,rgba(30,30,110,.55),transparent 70%),#000032!important;animation:none!important;inset:0!important}
+html.glass body::after,html.glass .appsph,html.glass .bgstar{display:none!important}
+html.glass h1,html.glass h2,html.glass h3,html.glass .ptitle h1,html.glass .greet h2,html.glass .lwr h2,html.glass .pfcard h2{font-family:var(--hfont)!important;font-weight:400!important;letter-spacing:-.04em!important;line-height:1.25}
+html.glass h3{font-size:16px;color:#F5F5F5}
+html.glass .brand b{font-family:var(--hfont)!important;font-weight:700!important;letter-spacing:-.02em;color:#F5F5F5}
+html.glass .brand small{color:var(--thc-wg)!important}
+html.glass .ptitle h1{font-size:30px!important;font-weight:400!important;color:#F5F5F5!important}
+html.glass .ptitle h1 em,html.glass .greet h2 em,html.glass .lwr #lkt em{background:none!important;-webkit-text-fill-color:#FF4100;color:#FF4100!important;font-weight:400!important;text-shadow:none!important}
+html.glass .ptitle p,html.glass .note,html.glass small{color:#b9aea6}
+html.glass .slabel,html.glass th,html.glass .pl,html.glass .npg,html.glass .lknh,html.glass .kc i,html.glass .abkc i{letter-spacing:.09em!important;text-transform:uppercase;color:#D2BEAA!important;font-weight:400!important}
+/* surfaces */
+html.glass .side{background:#000032!important;border-right:1px solid rgba(210,190,170,.16)!important;box-shadow:none!important}
+html.glass header.topbar{background:rgba(0,0,50,.94)!important;border-bottom:1px solid rgba(210,190,170,.14)!important}
+html.glass .sec,html.glass .xw,html.glass .tbl,html.glass .card,html.glass .abcol,html.glass .upcol,html.glass .gt,html.glass .uqr,html.glass .bff{background:#05053d!important;border:1px solid rgba(210,190,170,.14)!important;border-radius:14px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 30px -14px rgba(0,0,0,.7)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.glass .kc,html.glass .abkc,html.glass .upkc,html.glass .hc,html.glass .pw,html.glass .pfcard,html.glass .greet .gch button,html.glass .lkn{background:linear-gradient(180deg,#0c0c52 0%,#07073f 100%)!important;border:1px solid rgba(210,190,170,.18)!important;border-radius:14px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 0 rgba(0,0,0,.35),0 16px 30px -16px rgba(0,0,0,.8)!important}
+html.glass .kc:hover,html.glass .abkc:hover,html.glass .upkc:hover,html.glass .pw:hover,html.glass .hc:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 rgba(0,0,0,.35),0 22px 40px -16px rgba(0,0,0,.85)!important;border-color:rgba(255,65,0,.45)!important}
+html.glass .kc::after,html.glass .abkc::after,html.glass .upkc::after,html.glass .pw::after,html.glass .hc::after{background:radial-gradient(240px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.07),transparent 45%)!important}
+html.glass .kc b,html.glass .abkc b,html.glass .upkc b,html.glass .hc b,html.glass .pw .pb{font-family:var(--hfont)!important;font-weight:400!important;color:#F5F5F5!important;text-shadow:none!important;letter-spacing:-.04em}
+html.glass .kc.bad,html.glass .abkc.bad,html.glass .pw.bad{border-color:#FF4100!important;box-shadow:inset 3px 0 0 #FF4100,0 16px 30px -16px rgba(0,0,0,.8)!important}
+html.glass .kc.bad b,html.glass .abkc.bad b{color:#FF4100!important}
+html.glass .abkc.warn,html.glass .kc.warn{border-color:rgba(255,125,50,.55)!important;box-shadow:inset 3px 0 0 #FF7D32,0 16px 30px -16px rgba(0,0,0,.8)!important}
+html.glass .kc.sel,html.glass .kc.on{border-color:#FF4100!important;box-shadow:inset 0 -3px 0 #FF4100,0 16px 30px -16px rgba(0,0,0,.8)!important}
+/* buttons: CTA bold, Essential Orange */
+html.glass button.primary,html.glass #briefbtn,html.glass #lockv .lkgo,html.glass #lockv .lwl .lkgo{background:#FF4100!important;border:1px solid #FF4100!important;color:#fff!important;font-weight:700!important;letter-spacing:-.01em;text-shadow:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -2px 0 rgba(120,20,0,.35),0 8px 18px -8px rgba(255,65,0,.6)!important;filter:none}
+html.glass button.primary:hover,html.glass #briefbtn:hover,html.glass #lockv .lkgo:hover{background:#FF5414!important;filter:none!important}
+html.glass button.primary:active,html.glass #briefbtn:active{background:#e63b00!important}
+html.glass button:not(.primary):not(.lnk):not(.kc):not(#nav button):not(#fleets button):not(.grp2 button):not(.chips button):not([aria-pressed=true]):not(.lkgo):not(#lkeye){background:transparent!important;border:1px solid rgba(210,190,170,.35)!important;color:#F5F5F5!important;box-shadow:none!important}
+html.glass button:not(.primary):not(.lnk):not(.kc):not(#nav button):not(#fleets button):not(.grp2 button):not(.chips button):not([aria-pressed=true]):not(.lkgo):not(#lkeye):hover{border-color:#FF4100!important;color:#fff!important;background:rgba(255,65,0,.08)!important}
+html.glass button.danger{color:#ff7a55!important;border-color:rgba(235,25,0,.55)!important}
+html.glass #fleets,html.glass .grp2{background:#000032!important;border:1px solid rgba(210,190,170,.25)!important}
+html.glass #fleets button[aria-pressed=true],html.glass .grp2 button[aria-pressed=true],html.glass .chips button[aria-pressed=true]{background:#F5F5F5!important;color:#000032!important;font-weight:700}
+html.glass nav#nav button{color:#e9e4df!important;border:1px solid transparent!important;background:transparent!important;box-shadow:none!important}
+html.glass nav#nav button:hover{background:rgba(245,245,245,.05)!important}
+html.glass nav#nav button[aria-current=true]{background:rgba(255,65,0,.10)!important;border-color:transparent!important;box-shadow:inset 3px 0 0 #FF4100!important;color:#fff!important;font-weight:700}
+html.glass nav#nav button[aria-current=true] svg{color:#FF4100!important;filter:none!important}
+html.glass input,html.glass select,html.glass textarea{background:#000032!important;border:1px solid rgba(210,190,170,.3)!important;color:#F5F5F5!important;box-shadow:none!important}
+html.glass input:focus,html.glass select:focus,html.glass textarea:focus{border-color:#FF4100!important;box-shadow:0 0 0 3px rgba(255,65,0,.22)!important}
+html.glass select option{background:#000032}
+html.glass th{background:#000032!important;color:#D2BEAA!important;border-bottom:1px solid rgba(210,190,170,.2)!important}
+html.glass td{border-bottom-color:rgba(210,190,170,.08)!important}
+html.glass tbody tr:hover td{background:rgba(245,245,245,.03)!important}
+html.glass .lnk,html.glass td a,html.glass a{color:#F5F5F5}
+html.glass .lnk:hover{color:#FF7D32}
+html.glass .av{background:#0a0a4a!important;color:#F5F5F5!important;border:1px solid rgba(210,190,170,.35)!important;box-shadow:none!important}
+html.glass .pfav{background:#0a0a4a!important;border:2px solid #FF4100!important;box-shadow:0 0 0 6px rgba(255,65,0,.08)!important;font-family:var(--hfont);font-weight:400}
+html.glass .pill.C,html.glass .sbadge.C{color:#7ee2a8!important}html.glass .pill.P,html.glass .sbadge.P{color:#FF7D32!important}html.glass .pill.X,html.glass .sbadge.X{color:#ff5a3c!important}html.glass .pill.D{color:#D2BEAA!important}
+html.glass .red{color:#FF4100!important}
+html.glass #bellct{background:#FF4100!important;box-shadow:0 0 0 2px #000032!important}
+html.glass #npanel,html.glass #gtoast,html.glass dialog{background:#05053d!important;border:1px solid rgba(210,190,170,.25)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.glass .ht,html.glass .yt,html.glass .upbar,html.glass .ibar{background:rgba(245,245,245,.1)!important}
+html.glass .ibar em,html.glass .meter em{background:#FF4100!important;box-shadow:none!important}
+html.glass .yr.now{box-shadow:inset 3px 0 0 #FF4100}
+html.glass .upnote,html.glass .bfw,html.glass #linkbar{background:rgba(255,125,50,.08)!important;border-color:rgba(255,125,50,.35)!important;color:#ffc7a8!important}
+html.glass .nvtag{background:rgba(210,190,170,.15)!important;color:#D2BEAA!important}
+html.glass .sec h3::before{display:none}
+html.glass .greet{position:relative;overflow:hidden}
+html.glass .greet::after{content:"";position:absolute;right:0;top:0;bottom:0;width:120px;pointer-events:none;opacity:.9;
+ background:repeating-linear-gradient(45deg,#FF4100 0 6px,transparent 6px 16px) left/50.5% 100% no-repeat,repeating-linear-gradient(-45deg,#FF4100 0 6px,transparent 6px 16px) right/50.5% 100% no-repeat;-webkit-mask:linear-gradient(90deg,transparent,#000 40%);mask:linear-gradient(90deg,transparent,#000 40%)}
+html.glass .greet>div{position:relative;z-index:1}
+html.glass .greet .gch{margin-right:110px}
+/* login */
+html.glass #lockv.lw{background:#000032!important}
+html.glass .lwin{background:#000032!important;border:1px solid rgba(210,190,170,.2)!important;box-shadow:0 40px 90px rgba(0,0,0,.6)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.glass .lwsh,html.glass .lwglow{display:none!important}
+html.glass .thcpat{position:absolute;right:0;top:0;bottom:0;width:22%;z-index:0;pointer-events:none;
+ background:repeating-linear-gradient(45deg,#FF4100 0 9px,transparent 9px 24px) left/50.2% 100% no-repeat,repeating-linear-gradient(-45deg,#FF4100 0 9px,transparent 9px 24px) right/50.2% 100% no-repeat}
+html:not(.glass) .thcpat{display:none}
+html.glass .lwr{padding-right:25%!important}html.glass #lknotes{max-width:400px}html.glass .lwtop{padding-right:calc(22% + 24px)!important}
+html.glass .lwr h2{font-weight:400!important;letter-spacing:-.04em!important;color:#F5F5F5;font-size:clamp(40px,4.4vw,62px)!important;line-height:1.1!important}
+html.glass .lwr h2 b{font-weight:400!important;background:none!important;-webkit-text-fill-color:#FF4100;color:#FF4100}
+html.glass .lwav{background:#0a0a4a!important;border:1px solid rgba(210,190,170,.35)!important;box-shadow:none!important}
+html.glass .lwl .lki input{background:#000032!important;border:1px solid rgba(210,190,170,.4)!important;border-radius:10px!important}
+html.glass #lockv .lwl .lkgo{border-radius:10px!important;text-transform:none}
+html.glass .lwdate{color:#D2BEAA}
+html.glass .lkn i{background:rgba(245,245,245,.06)!important}
+html.glass .lkn.bad i{background:rgba(255,65,0,.18)!important}
+html.glass #lockv .lknh button{border-color:rgba(210,190,170,.35)!important}
+@media (max-width:760px){html.glass .thcpat{width:100%;height:90px;top:auto;bottom:0;opacity:.9}html.glass .lwr{padding-right:30px!important}html.glass .greet::after{display:none}html.glass .greet .gch{margin-right:0}}
 </style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
@@ -1286,7 +1381,7 @@ const ICO={"upgrades":"<path d='M12 19V5'/><path d='m5 12 7-7 7 7'/><path d='M5 
 const ico=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||""}</svg>`;
 function sideInfo(){const el=$("#syncinfo");if(!el)return;const n=Object.keys(linkState||{}).length;const ok=Object.values(linkState||{}).filter(v=>v.status==="ok");
  el.innerHTML=n?`<div class="sync ${ok.length===n?"ok":"warn"}"><i></i><span>${ok.length===n?"Excel linked":"Excel needs reconnect"}<small>${ok.length?"checked "+ok[0].at.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"click Allow in the bar"}</small></span></div>`:`<div class="sync"><i></i><span>Excel not linked<small>Setup → Linked Excel</small></span></div>`;
- {const H=document.documentElement,c=H.classList.contains("glass")?"glass":H.classList.contains("crimson")?"crimson":H.dataset.theme;$("#themebtn").innerHTML={glass:"◐ Theme: Glass",crimson:"◐ Theme: Night red",light:"◐ Theme: Green light",dark:"◐ Theme: Dark blue"}[c]||"◐ Theme"}}
+ {const H=document.documentElement,c=H.classList.contains("glass")?"glass":H.classList.contains("crimson")?"crimson":H.dataset.theme;$("#themebtn").innerHTML={glass:"◐ Theme: THC",crimson:"◐ Theme: Night red",light:"◐ Theme: Green light",dark:"◐ Theme: Dark blue"}[c]||"◐ Theme"}}
 /* ---------- Client training module (reads the client tracker Excel) ---------- */
 const CL_KEY="clientData2";
 let CL=(()=>{try{return JSON.parse(localStorage.getItem(CL_KEY))||null}catch(e){return null}})();
@@ -2190,7 +2285,7 @@ function nvisCell(p){const v=nvisInfo(p);if(!v)return'<span class="note">—</sp
 async function quickBookNV(pid,k,w){const p=pById(pid);const lab=k==="NVE"?"NVIS EP":"NVIS REC";const b={id:newId(),fleet:"AW139",week:w,kind:"OTHER",label:lab,pilot:pid,pilotName:"",status:"PLANNED",source:"app",days:[{t:k==="NVE"?"NVIS REC EP (1 h, SIM)":"NVIS REC – GS 1 h · NP 2 h · EP 1 h",d:add(w,3)}]};await saveBooking(b);toast(`Booked <b>${esc(p.name)}</b> · ${NVL[k]} · week of ${nice(w)}`,()=>delBooking(b.id))}
 
 /* ---------- dashboard with charts ---------- */
-const isCr=()=>document.documentElement.classList.contains("crimson");const isGl=()=>document.documentElement.classList.contains("glass");const CC={get sched(){return isGl()?"#7c9bff":isCr()?"#ff1f5a":isDeck()?"#34d399":"#16a34a"},get need(){return isGl()?"rgba(255,255,255,.20)":isCr()?"#55555f":isDeck()?"#f5a524":"#d97706"},get over(){return isGl()?"#fb7185":isCr()?"#ff9a3d":isDeck()?"#fb5a6e":"#dc2626"},get done(){return isGl()?"#e0e7ff":isCr()?"#e9e9ee":isDeck()?"#3dd6f5":"#2563eb"},track:"var(--off)",ink:"var(--ink)",mute:"var(--mute)"};
+const isCr=()=>document.documentElement.classList.contains("crimson");const isGl=()=>document.documentElement.classList.contains("glass");const CC={get sched(){return isGl()?"#D2BEAA":isCr()?"#ff1f5a":isDeck()?"#34d399":"#16a34a"},get need(){return isGl()?"rgba(245,245,245,.16)":isCr()?"#55555f":isDeck()?"#f5a524":"#d97706"},get over(){return isGl()?"#FF4100":isCr()?"#ff9a3d":isDeck()?"#fb5a6e":"#dc2626"},get done(){return isGl()?"#F5F5F5":isCr()?"#e9e9ee":isDeck()?"#3dd6f5":"#2563eb"},track:"var(--off)",ink:"var(--ink)",mute:"var(--mute)"};
 const avatar=(name,sz)=>{const ini=String(name||"?").split(/\s+/).filter(Boolean);const t=((ini[0]||"?")[0]+(ini.length>1?ini[ini.length-1][0]:"")).toUpperCase();return`<span class="av${sz?" "+sz:""}" aria-hidden="true">${esc(t)}</span>`};
 const isDeck=()=>document.documentElement.dataset.theme==="deck";
 function tipAttr(t){return` data-tip="${esc(t)}"`}
@@ -2682,7 +2777,7 @@ function lockNotes(){const box=document.getElementById("lknotes");if(!box)return
  if(bk)it.push(["warn","💾","Backup reminder","Set up or run your daily backup","","bk|"+today]);
  let dis=new Set();try{dis=new Set(JSON.parse(localStorage.getItem("lkDismiss")||"[]"))}catch(e){}const vis=it.filter(x=>!x[5]||!dis.has(x[5]));const hid=it.length-vis.length;it.length=0;it.push(...vis);window._lkSigs=vis.map(x=>x[5]).filter(Boolean);
  if(!it.length)it.push(["ok","✨","You're all caught up",hid?"Notifications cleared – new alerts will appear here":"No alerts right now"]);
- box.innerHTML=(window._lkSigs.length?`<div class="lknh"><span>Notifications</span><button type="button" data-lkclr="all">Clear all</button></div>`:"")+it.slice(0,5).map((x,i)=>`<div class="lkn ${x[0]}" style="animation-delay:${(0.15+i*0.09).toFixed(2)}s"><i>${x[1]}</i><div><b>${esc(x[2])}</b><small>${esc(x[3])}</small></div>${x[4]?`<span class="tm">${esc(x[4])}</span>`:""}${x[5]?`<button type="button" class="lkx" data-lkclr="${esc(x[5])}" aria-label="Clear this notification">✕</button>`:""}</div>`).join("")}
+ box.innerHTML=(window._lkSigs.length?`<div class="lknh"><span>Notifications</span><button type="button" data-lkclr="all">Clear all</button></div>`:"")+it.slice(0,4).map((x,i)=>`<div class="lkn ${x[0]}" style="animation-delay:${(0.15+i*0.09).toFixed(2)}s"><i>${x[1]}</i><div><b>${esc(x[2])}</b><small>${esc(x[3])}</small></div>${x[4]?`<span class="tm">${esc(x[4])}</span>`:""}${x[5]?`<button type="button" class="lkx" data-lkclr="${esc(x[5])}" aria-label="Clear this notification">✕</button>`:""}</div>`).join("")}
 function lkDismiss(sigs){let L=[];try{L=JSON.parse(localStorage.getItem("lkDismiss")||"[]")}catch(e){}L=[...new Set([...L,...sigs])].slice(-60);try{localStorage.setItem("lkDismiss",JSON.stringify(L))}catch(e){}}
 document.addEventListener("click",e=>{const c=e.target.closest("[data-lkclr]");if(!c)return;e.preventDefault();const v=c.dataset.lkclr;if(v==="all"){const cards=[...document.querySelectorAll("#lknotes .lkn")];cards.forEach((el,i)=>{el.style.transition="opacity .25s,transform .25s";el.style.transitionDelay=(i*0.05)+"s";el.style.opacity="0";el.style.transform="translateX(30px)"});lkDismiss(window._lkSigs||[]);setTimeout(lockNotes,380)}else{const el=c.closest(".lkn");if(el){el.style.transition="opacity .25s,transform .25s";el.style.opacity="0";el.style.transform="translateX(30px)"}lkDismiss([v]);setTimeout(lockNotes,280)}});
 window.lockNotes=lockNotes;
