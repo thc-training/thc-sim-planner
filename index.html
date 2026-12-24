@@ -1012,13 +1012,12 @@ html.glass #gtoast{background:rgba(7,16,48,.95);-webkit-backdrop-filter:blur(20p
 </style>
 <style>
 /* ===== unify app with login look ===== */
-.bmk{display:none}
-html.glass .brand .mark{display:none}
-html.glass .bmk{display:flex;width:38px;height:38px;align-items:center;justify-content:center;flex:none}
-html.glass .bmk i{width:30px;height:22px;position:relative;display:block}
-html.glass .bmk i::before,html.glass .bmk i::after{content:"";position:absolute;top:0;width:18px;height:22px;transform:skewX(-28deg);border-radius:4px}
-html.glass .bmk i::before{left:2px;background:linear-gradient(160deg,#c7d6ff,#5b7cff)}
-html.glass .bmk i::after{left:12px;background:linear-gradient(160deg,#5b7cff,#3b4fd8);opacity:.85}
+.brand .mark{display:none!important}
+.bmk{display:flex;width:38px;height:38px;align-items:center;justify-content:center;flex:none}
+.bmk i{width:30px;height:22px;position:relative;display:block}
+.bmk i::before,.bmk i::after{content:"";position:absolute;top:0;width:18px;height:22px;transform:skewX(-28deg);border-radius:4px}
+.bmk i::before{left:2px;background:linear-gradient(160deg,#c7d6ff,#5b7cff)}
+.bmk i::after{left:12px;background:linear-gradient(160deg,#5b7cff,#3b4fd8);opacity:.85}
 html.glass .ptitle h1{font:300 30px/1.1 Inter!important;letter-spacing:-.03em!important;color:#fff!important}
 html.glass .ptitle h1 em{font-style:normal;font-weight:700;background:linear-gradient(90deg,#c7d6ff,#7c9bff);-webkit-background-clip:text;background-clip:text;color:transparent}
 html.glass .greet h2{font-weight:300;font-size:28px;letter-spacing:-.03em}
