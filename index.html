@@ -1049,6 +1049,11 @@ html.noanim .appsph i,html.noanim .appsph i::after{animation:none!important}
 @media (hover:none){#lockv .lkx{opacity:.8}}
 .lkn .tm{margin-right:22px}
 </style>
+<style>
+.sbadge.hold{background:rgba(148,163,184,.15)!important;color:#cbd5e1!important;border:1px solid rgba(148,163,184,.45)}
+html:not(.glass) .sbadge.hold{color:#475569!important}
+tr.held td{opacity:.92}.hreason{font-size:12.5px;margin-top:4px;max-width:420px;white-space:normal}
+</style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
@@ -1465,7 +1470,7 @@ window.__bk={bkSet,bkRun,reset:()=>{BKH=null}};window.__t={get B(){return B},dbg
 const homeToggle=()=>`<div class="abtop"><button data-suggest="1">✨ Suggest plan</button><button data-mrep="1">📄 Monthly report</button><div class="grp2"><button data-hm="year" aria-pressed="${homeMode!=="charts"}">Year plan</button><button data-hm="charts" aria-pressed="${homeMode==="charts"}">Charts</button></div></div>`;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hm]");if(!b)return;homeMode=b.dataset.hm;try{localStorage.setItem("homeMode2",homeMode)}catch(err){}render()});
 function homeBoard(){
- const d0=dRange;dRange=6;const all=dueItems();dRange=d0;
+ const d0=dRange;dRange=6;const all=dueItems().filter(x=>!x.hold);dRange=d0;
  const exp=all.filter(isExpd),rest=all.filter(x=>!isExpd(x));
  const thisM=rest.filter(x=>x.m<=nowN),nextM=rest.filter(x=>x.m===nowN+1),later=rest.filter(x=>x.m>nowN+1);
  const mN=n=>{const a=ym(0,n);return MON[a.m][0]+MON[a.m].slice(1).toLowerCase()+" "+a.y};const sM=o=>MON[o.m][0]+MON[o.m].slice(1).toLowerCase()+" "+String(o.y).slice(2);
@@ -1505,7 +1510,7 @@ function homeBoard(){
 
 const yOpen=new Set();
 function homeYear(){
- const d0=dRange;dRange=12;const all=dueItems();dRange=d0;
+ const d0=dRange;dRange=12;const all=dueItems().filter(x=>!x.hold);dRange=d0;
  const sM=o=>MON[o.m][0]+MON[o.m].slice(1).toLowerCase()+" "+String(o.y).slice(2);
  const trn=x=>NVL[x.k]?(x.k==="NVE"?"NVIS 1 h EP":x.st.expiredEP?"NVIS full REC":"NVIS REC"):x.k==="REC"?"Recurrent":"PC";
  const ws=weeks();const yms=[];for(let i=0;i<12;i++)yms.push(nowN+i);
@@ -1828,14 +1833,14 @@ document.addEventListener("click",e=>{const m=e.target.closest("[data-manual]");
 function buildBrief(){const f0=fleet,d0=dRange;const out={fleets:[],tr:null,warn:[]};const wk0=add(today,-pd(today).getDay()),wk1=add(wk0,6),in14=add(today,14);
  const used=[...new Set(P.filter(p=>!p.inactive).flatMap(fleetsOf))].filter(f=>FLEETS.includes(f));
  try{for(const f of used){fleet=f;dRange=2;const items=dueItems();dRange=d0;
-  const exp=items.filter(isExpd),open=items.filter(x=>!isExpd(x)&&x.st.st!=="SCHED");
+  const held=items.filter(x=>x.hold),exp=items.filter(x=>!x.hold&&isExpd(x)),open=items.filter(x=>!x.hold&&!isExpd(x)&&x.st.st!=="SCHED");
   const wk=FB().filter(b=>booked_(b)&&b.status!=="CANCELLED"&&b.days.some(x=>x.d&&x.d>=wk0&&x.d<=wk1)).sort((a,b)=>first(a)<first(b)?-1:1);
   const plan=FB().filter(b=>b.status==="PLANNED"&&booked_(b)&&first(b)>=today&&first(b)<=in14);
   const clash=FB().filter(b=>booked_(b)&&isOpenSt(b)&&first(b)>=today&&first(b)<=add(today,30)&&offDays(b)>0);
-  const short=[];for(let i=0;i<3;i++){const key=ym(0,nowN+i);const k=`${key.y}-${String(key.m+1).padStart(2,"0")}`;dRange=12;const due=dueItems().filter(x=>(i===0?x.m<=nowN:x.m===nowN+i)&&x.st.st!=="SCHED"&&!NVL[x.k]).length;dRange=d0;
+  const short=[];for(let i=0;i<3;i++){const key=ym(0,nowN+i);const k=`${key.y}-${String(key.m+1).padStart(2,"0")}`;dRange=12;const due=dueItems().filter(x=>(i===0?x.m<=nowN:x.m===nowN+i)&&x.st.st!=="SCHED"&&!x.hold&&!NVL[x.k]).length;dRange=d0;
    const free=weeks().filter(w=>w.slice(0,7)===k).reduce((s,w)=>s+Math.max(0,capOf(w,"REC")-FB().filter(b=>b.week===w&&b.kind==="REC"&&booked_(b)).length)+Math.max(0,capOf(w,"PC")-FB().filter(b=>b.week===w&&b.kind==="PC"&&booked_(b)).length),0);
    if(due>free)short.push({m:MON[key.m]+" "+key.y,due,free})}
-  out.fleets.push({f,exp,open,wk,plan,clash,short})}}finally{fleet=f0;dRange=d0}
+  out.fleets.push({f,exp,open,wk,plan,clash,short,held})}}finally{fleet=f0;dRange=d0}
  try{const L=upAll();if(L.length){const Q=upQueue(L);out.tr={gs:L.filter(r=>r.stage==="GS"),wsim:L.filter(r=>r.stage==="WSIM"),sim:L.filter(r=>r.stage==="SIM"),next:Q.pairs[0]||null,ev:upEvents(L).filter(e=>e.d>=today&&e.d<=add(today,7))}}}catch(e){}
  try{out.cur=curItems(30);out.clash=instrData(today,add(today,30)).clash;out.away=awayList(today,add(today,7))}catch(e){out.cur=[];out.clash=[];out.away=[]}
  const bl=bkLast();if(canBk&&(!bl||bl.day<add(today,-2)))out.warn.push(bl?`Last backup was ${nice(bl.day)} – open Setup → Back up now`:"Automatic daily backup is not set up (Setup → Automatic daily backup)");
@@ -2132,7 +2137,7 @@ const legend=items=>`<div class="lg2">${items.map(i=>`<span><i style="background
 let homeMode=(()=>{try{return localStorage.getItem("homeMode2")||"year"}catch(e){return"board"}})();
 function homeDash(){if(homeMode==="charts")return homeCharts();homeYear()}
 function homeCharts(){
- const d0=dRange;dRange=6;const all=dueItems();dRange=d0;
+ const d0=dRange;dRange=6;const all=dueItems().filter(x=>!x.hold);dRange=d0;
  const mon=[];for(let i=-1;i<6;i++)mon.push(nowN+i);
  const cnt=(f)=>mon.map(n=>all.filter(x=>(x.m<0?nowN-1:x.m)===n&&f(x)).length);
  const sched=cnt(x=>x.st.st==="SCHED"),over=cnt(x=>x.st.st==="OVERDUE"),need=cnt(x=>x.st.st!=="SCHED"&&x.st.st!=="OVERDUE");
@@ -2173,9 +2178,12 @@ function homeCharts(){
 }
 /* ---------- due list (main screen) ---------- */
 let dRange=3,dFil="all",dQ="";const dSel=new Set();let dLast=[];
+const hKey=(f,k)=>f+"|"+(k==="NVE"||k==="NVR"?"NV":k);
+function holdOf(p,k,f){f=f||fleet;const h=p&&p.hold&&p.hold[hKey(f,k)];if(!h)return null;if(h.until&&h.until<today)return null;return h}
+const holdTxt=h=>h?`${h.cat&&h.cat!=="Other"?h.cat+(h.reason?" – ":""):""}${h.reason||""}`:"";
 function dueItems(){const out=[];const lim=nowN+dRange-1;
  for(const p of FP()){const r=planState(p,"REC"),c=planState(p,"PC");
-  const mk=(k,st,both)=>({p,k,st,both,m:(st.st==="OVERDUE"||ymNum(st.nd.grace)<nowN)?-1:ymNum(st.nd.due)});
+  const mk=(k,st,both)=>({p,k,st,both,hold:st.st==="SCHED"?null:holdOf(p,k),m:(st.st==="OVERDUE"||ymNum(st.nd.grace)<nowN)?-1:ymNum(st.nd.due)});
   const inR=st=>st.nd&&(st.st==="OVERDUE"||(st.st==="SCHED"&&ymNum(st.nd.grace)<nowN)||(ymNum(st.nd.due)<=lim&&ymNum(st.nd.grace)>=nowN));
   const rIn=inR(r),cIn=inR(c);
   if(rIn)out.push(mk("REC",r));if(cIn)out.push(mk("PC",c));
@@ -2184,25 +2192,27 @@ function dueItems(){const out=[];const lim=nowN+dRange-1;
 const isExpd=x=>x.st.st==="OVERDUE"||!!x.st.expiredEP||(x.st.nd&&ymNum(x.st.nd.grace)<nowN);
 const expSince=x=>x.st.nd&&x.st.nd.expired?nice(x.st.nd.expired):x.st.nd?`end of ${ymTxt(x.st.nd.grace)}`:"";
 function dueList(){
- const all=dueItems();dLast=all;const q=dQ.toLowerCase();for(const k of [...dSel])if(!all.some(x=>x.p.id+"|"+x.k===k&&x.st.st!=="SCHED"))dSel.delete(k);
+ const all0=dueItems();dLast=all0;const held=all0.filter(x=>x.hold),all=all0.filter(x=>!x.hold);const q=dQ.toLowerCase();for(const k of [...dSel])if(!all.some(x=>x.p.id+"|"+x.k===k&&x.st.st!=="SCHED"))dSel.delete(k);
  const nNeed=all.filter(x=>x.st.st!=="SCHED").length,nOver=all.filter(x=>x.st.st==="OVERDUE").length,nSch=all.filter(x=>x.st.st==="SCHED").length,nConf=all.filter(x=>x.st.st==="SCHED"&&x.st.b.status==="CONFIRMED").length;
- const nExp=all.filter(isExpd).length;const list=all.filter(x=>dFil==="all"||(dFil==="need"&&x.st.st!=="SCHED")||(dFil==="sched"&&x.st.st==="SCHED")||(dFil==="exp"&&isExpd(x))).filter(x=>!q||`${x.p.name} ${x.p.epn}`.toLowerCase().includes(q))
+ const nExp=all.filter(isExpd).length;const list=(dFil==="hold"?[]:all).filter(x=>dFil==="all"||(dFil==="need"&&x.st.st!=="SCHED")||(dFil==="sched"&&x.st.st==="SCHED")||(dFil==="exp"&&isExpd(x))).filter(x=>!q||`${x.p.name} ${x.p.epn}`.toLowerCase().includes(q))
   .sort((a,b)=>a.m-b.m||(a.st.st==="SCHED")-(b.st.st==="SCHED")||a.p.name.localeCompare(b.p.name));
  const groups=[];for(const x of list){const key=x.m<0?"over":String(x.m);let g=groups.find(g=>g.key===key);if(!g){g={key,title:x.m<0?"Expired – past grace / expiry date (book first)":`Due ${ymTxt(ym(0,x.m))}`,items:[]};groups.push(g)}g.items.push(x)}
  const row=x=>{const st=x.st;const tr=NVL[x.k]?`<span class="nvtag">NVIS</span> ${x.k==="NVE"?"Emergency (1 h sim)":st.expiredEP?"Full recurrent (EP missed)":"Recurrent"}`:x.k==="REC"?"Recurrent":"VFR / IFR / PC";
   const stat=st.st==="SCHED"?`<span class="sbadge ${STL[st.st==="SCHED"?st.b.status:""]?.[0]}">${st.b.status==="CONFIRMED"?"✔ Confirmed":"○ Planned"}</span>`:`<span class="sbadge X">${isExpd(x)?"Expired":"Not scheduled"}</span>`;
-  const key=x.p.id+"|"+x.k;return`<tr${st.st==="SCHED"?` class="click" data-open="${esc(st.b.id)}"`:""}><td><div class="pcell">${st.st==="SCHED"?"":`<input type="checkbox" class="dsel" data-dsel="${esc(key)}" ${dSel.has(key)?"checked":""} aria-label="Select ${esc(x.p.name)}">`}${avatar(x.p.name)}<div><button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><small>${esc(x.p.role||"")} · EPN ${esc(x.p.epn||"—")} · base ${baseTxt(x.p)}</small></div></div></td><td>${tr}</td><td class="mono">${st.nd&&isExpd(x)?`<span class="red"><b>Expired</b></span><small class="red">since ${esc(expSince(x))}</small>`:st.nd?`${ymTxt(st.nd.due)}<small>${st.nd.exp?`<span class="red">expires ${esc(nice(st.nd.exp))} · no grace</span>`:ymNum(st.nd.grace)===ymNum(st.nd.due)?'<span class="red">no grace – must be done this month</span>':"grace "+ymTxt(st.nd.grace)}</small>`:"—"}</td><td class="mono">${st.st==="SCHED"?esc(span(st.b)):"—"}</td><td>${stat}</td><td class="r">${st.st==="SCHED"?"":`<button class="sm" data-done1="${esc(key)}" title="Already trained – enter the dates">Done ✓</button> <button class="primary sm" data-bookfor="${esc(x.p.id)}" data-bk="${x.k}">Book</button>`}</td></tr>`};
+  const key=x.p.id+"|"+x.k;return`<tr${st.st==="SCHED"?` class="click" data-open="${esc(st.b.id)}"`:""}><td><div class="pcell">${st.st==="SCHED"?"":`<input type="checkbox" class="dsel" data-dsel="${esc(key)}" ${dSel.has(key)?"checked":""} aria-label="Select ${esc(x.p.name)}">`}${avatar(x.p.name)}<div><button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><small>${esc(x.p.role||"")} · EPN ${esc(x.p.epn||"—")} · base ${baseTxt(x.p)}</small></div></div></td><td>${tr}</td><td class="mono">${st.nd&&isExpd(x)?`<span class="red"><b>Expired</b></span><small class="red">since ${esc(expSince(x))}</small>`:st.nd?`${ymTxt(st.nd.due)}<small>${st.nd.exp?`<span class="red">expires ${esc(nice(st.nd.exp))} · no grace</span>`:ymNum(st.nd.grace)===ymNum(st.nd.due)?'<span class="red">no grace – must be done this month</span>':"grace "+ymTxt(st.nd.grace)}</small>`:"—"}</td><td class="mono">${st.st==="SCHED"?esc(span(st.b)):"—"}</td><td>${stat}</td><td class="r">${st.st==="SCHED"?"":`<button class="sm" data-hold="${esc(key)}" title="Not scheduling for now – add a reason">⏸ Hold</button> <button class="sm" data-done1="${esc(key)}" title="Already trained – enter the dates">Done ✓</button> <button class="primary sm" data-bookfor="${esc(x.p.id)}" data-bk="${x.k}">Book</button>`}</td></tr>`};
+ const hrow=x=>{const h=x.hold;const key=x.p.id+"|"+x.k;const tr=NVL[x.k]?`<span class="nvtag">NVIS</span> ${x.k==="NVE"?"Emergency (1 h sim)":"Recurrent"}`:x.k==="REC"?"Recurrent":"VFR / IFR / PC";return`<tr class="held"><td><div class="pcell">${avatar(x.p.name)}<div><button class="lnk" data-pilot="${esc(x.p.id)}">${esc(x.p.name)}</button><small>${esc(x.p.role||"")} · EPN ${esc(x.p.epn||"—")}</small></div></div></td><td>${tr}</td><td class="mono">${isExpd(x)?`<span class="red">Expired</span><small>since ${esc(expSince(x))}</small>`:x.st.nd?ymTxt(x.st.nd.due):"—"}</td><td><span class="sbadge hold">⏸ On hold</span><div class="hreason">💬 ${esc(holdTxt(h))}</div><small class="note">${h.until?`review ${esc(nice(h.until))} · `:"no review date · "}set ${esc(nice(h.d||today))}</small></td><td class="r"><button class="sm" data-hold="${esc(key)}">Edit</button> <button class="sm" data-unhold="${esc(key)}" title="Show it as due again">Release</button></td></tr>`};
  $("#view").innerHTML=`${nvisBanner()}<div class="tb"><h2 style="margin:0 4px 0 0">Period</h2>
  <div class="grp2">${[[3,"3 months"],[6,"6 months"]].map(([n,l])=>`<button data-dr="${n}" aria-pressed="${dRange===n}">${l}</button>`).join("")}</div>
  <input id="dq" placeholder="Find a pilot…" value="${esc(dQ)}" aria-label="Find a pilot" style="width:200px"><span class="sp"></span>${dSel.size?`<button class="primary" data-donesel="1">Mark ${dSel.size} selected as completed</button><button data-clrsel="1">Clear</button>`:`<span class="note">Tick pilots who already trained, or use Done ✓</span>`}</div>
- <div class="kstrip" style="grid-template-columns:repeat(5,minmax(140px,1fr))">
+ <div class="kstrip" style="grid-template-columns:repeat(6,minmax(130px,1fr))">
  <button class="kc ${dFil==="all"?"sel":""}" data-df="all"><b>${all.length}</b><i>Due</i><small>pilot trainings in ${dRange} months</small></button>
  <button class="kc warn ${dFil==="need"?"sel":""}" data-df="need"><b>${nNeed}</b><i>Need scheduling</i><small>${nOver?`<span class="red">${nOver} expired</span>`:"none expired"}</small></button>
  <button class="kc bad ${dFil==="exp"?"sel":""}" data-df="exp"><b class="${nExp?"red":""}">${nExp}</b><i>Expired</i><small>${nExp?"past grace / expiry – book now":"nobody expired"}</small></button>
  <button class="kc ${dFil==="sched"?"sel":""}" data-df="sched"><b>${nSch}</b><i>Scheduled</i><small>${nConf} confirmed · ${nSch-nConf} planned</small></button>
+ <button class="kc ${dFil==="hold"?"sel":""}" data-df="hold"><b>${held.length}</b><i>On hold</i><small>not scheduling – with reason</small></button>
  <div class="kc"><b>${all.length?Math.round(nSch/all.length*100):0}%</b><i>Covered</i><small>of due trainings scheduled</small><div class="meter"><i style="width:${all.length?nSch/all.length*100:0}%"></i></div></div></div>
  ${groups.map(g=>{const ns=g.items.filter(x=>x.st.st==="SCHED").length;return`<section class="sec duesec${g.key==="over"?" over":""}"><div class="dh2"><h3>${g.title}</h3><span class="note">${g.items.length} due · <b style="color:#22c55e">${ns} scheduled</b> · <b style="color:${g.items.length-ns?"#f5a524":"inherit"}">${g.items.length-ns} to schedule</b></span></div>
- <div class="scroll"><table class="simple due"><thead><tr><th>Pilot</th><th>Training</th><th>Due</th><th>Training dates</th><th>Status</th><th></th></tr></thead><tbody>${g.items.map(row).join("")}</tbody></table></div></section>`}).join("")||'<div class="sec">Nothing due in this period.</div>'}`;
+ <div class="scroll"><table class="simple due"><thead><tr><th>Pilot</th><th>Training</th><th>Due</th><th>Training dates</th><th>Status</th><th></th></tr></thead><tbody>${g.items.map(row).join("")}</tbody></table></div></section>`}).join("")||(dFil==="hold"?"":'<div class="sec">Nothing due in this period.</div>')}${held.length&&(dFil==="all"||dFil==="hold")?`<section class="sec duesec"><div class="dh2"><h3>⏸ On hold – not scheduling</h3><span class="note">${held.length} with a reason · not counted as due or expired, no notifications</span></div><div class="scroll"><table class="simple due"><thead><tr><th>Pilot</th><th>Training</th><th>Due</th><th>Reason</th><th></th></tr></thead><tbody>${held.map(hrow).join("")}</tbody></table></div></section>`:dFil==="hold"?'<div class="sec">No trainings on hold.</div>':""}`;
 }
 document.addEventListener("click",e=>{if(view!=="due")return;const t=e.target.closest("[data-dr],[data-df]");if(!t)return;if(t.dataset.dr)dRange=+t.dataset.dr;else dFil=t.dataset.df;dueList()});
 document.addEventListener("input",e=>{if(view==="due"&&e.target.id==="dq"){dQ=e.target.value;dueList();const n=$("#dq");n.focus();n.setSelectionRange(dQ.length,dQ.length)}});
@@ -2557,7 +2567,7 @@ function pilotWidgets(p,bs){
  const ic={book:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M12 13v5M9.5 15.5h5"/></svg>',hist:'<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>'};
  const cls=st=>({SCHED:"ok",PENDING:"warn",OVERDUE:"bad",LATER:"nn",NOBASE:"nn"}[st]||"nn");
  const big=nd=>{const t=String(ymTxt(nd.due)).replace(/<[^>]*>/g,"").split(" ");return`${esc(t[0]||"")}<small>${esc(t[1]||"")}</small>`};
- const tile=(lab,s,k)=>{let b,sub,btn="";
+ const tile=(lab,s,k,f)=>{let b,sub,btn="";const H=s&&s.st!=="SCHED"&&f?holdOf(p,k,f):null;if(H)return`<div class="pw nn"><span class="pl">${lab}</span><div class="pb">⏸<small>on hold</small></div><div class="ps" style="color:var(--mute)">${esc(H.cat||"On hold")}<em>${esc(H.reason||"")}</em></div></div>`;
   if(!s){b="—";sub="No record";}
   else if(s.st==="SCHED"){const d=dspan(s.b);b=esc(short(first(s.b)));sub=`Booked · ${esc(d)}<em>${esc(s.b.status==="CONFIRMED"?"Confirmed":s.b.status==="COMPLETED"?"Completed":"Planned")}</em>`}
   else if(s.st==="NOBASE"){b="—";sub="Set base month"}
@@ -2565,8 +2575,8 @@ function pilotWidgets(p,bs){
    if(s.st!=="LATER")btn=`<button class="primary pbtn" data-bookfor="${esc(p.id)}" data-bk="${k}">Book</button>`}
   return`<div class="pw ${s?cls(s.st):"nn"}"><span class="pl">${lab}</span><div class="pb">${b}</div><div class="ps">${sub}</div>${btn}</div>`};
  let w="";
- for(const f of fleetsOf(p)){w+=tile(`${f} · Recurrent`,planState(p,"REC",f),"REC");w+=tile(`${f} · PC`,planState(p,"PC",f),"PC")}
- const v=nvisInfo(p);if(v){if(v.NVE)w+=tile("NVIS · 1 h EP",v.NVE,"NVE");if(v.NVR)w+=tile("NVIS · Recurrent",v.NVR,"NVR")}
+ for(const f of fleetsOf(p)){w+=tile(`${f} · Recurrent`,planState(p,"REC",f),"REC",f);w+=tile(`${f} · PC`,planState(p,"PC",f),"PC",f)}
+ const v=nvisInfo(p);if(v){if(v.NVE)w+=tile("NVIS · 1 h EP",v.NVE,"NVE","AW139");if(v.NVR)w+=tile("NVIS · Recurrent",v.NVR,"NVR","AW139")}
  const fl=fleetsOf(p);
  w+=`<div class="pw nn"><span class="pl">Base month</span><div class="pb">${esc(bOf(p,fl[0])||"—")}${fl.length>1?`<small>${esc(fl[0])}</small>`:""}</div><div class="ps" style="color:var(--mute)">${fl.length>1?fl.slice(1).map(f=>`${esc(f)} ${esc(bOf(p,f)||"—")}`).join(" · "):"Recurrent / PC cycle"}${p.nvis&&p.nvis.req&&p.nvis.base?`<em>NVIS ${esc(p.nvis.base)}</em>`:""}</div></div>`;
  const cur=p.cur||{};const cv=CUR.filter(([k])=>cur[k]);const okN=cv.filter(([k])=>curSt(cur[k])==="ok").length;const bad=cv.some(([k])=>curSt(cur[k])==="x"),warn=cv.some(([k])=>curSt(cur[k])==="w");
@@ -2607,6 +2617,21 @@ document.addEventListener("click",e=>{const c=e.target.closest("[data-lkclr]");i
 window.lockNotes=lockNotes;
 setTimeout(()=>{if(document.body.classList.contains("locked"))lockNotes()},900);
 document.addEventListener("change",e=>{if(e.target.matches("[data-lknotes]")){try{localStorage.setItem("lkNotesOff",e.target.checked?"0":"1")}catch(err){}toast(e.target.checked?"Lock screen will show a notification summary":"Lock screen notifications turned off")}});
+
+const HOLDCAT=["Not flying the line","Instructor duty only","Not qualified / not required","On leave","Medical","Leaving the company","Other"];
+function holdDlg(key){const it=(dLast||[]).find(x=>x.p.id+"|"+x.k===key);if(!it)return;const p=it.p,hk=hKey(fleet,it.k);const h=(p.hold&&p.hold[hk])||{};
+ QK=null;D=null;PB=null;const trn=NVL[it.k]?"NVIS (EP and recurrent)":it.k==="REC"?"Recurrent":"PC";
+ $("#dlgT").textContent=`Hold training – ${p.name}`;
+ $("#dlgB").innerHTML=`<p class="note">${esc(fleet)} · ${trn}. While on hold it is not counted as due or expired, and it does not appear in notifications, the daily brief or the lock screen.</p>
+ <form id="holdf" class="f"><label>Reason<select name="cat">${HOLDCAT.map(c=>`<option ${h.cat===c?"selected":""}>${c}</option>`).join("")}</select></label>
+ <label style="grid-column:1/-1">Comment<textarea name="reason" rows="3" placeholder="e.g. Currently on sim instructor duty, not flying the line – NVIS not needed">${esc(h.reason||"")}</textarea></label>
+ <label>Review on (optional)<input type="date" name="until" value="${esc(h.until||"")}"></label><p class="note" style="grid-column:1/-1;margin:0">After the review date it shows as due again automatically.</p>
+ <div style="grid-column:1/-1;display:flex;gap:8px"><button class="primary" value="save">Save hold</button>${p.hold&&p.hold[hk]?'<button value="rel">Release hold</button>':""}</div></form>`;
+ $("#dlg").showModal();$("#holdf").onsubmit=async e=>{e.preventDefault();const act=e.submitter&&e.submitter.value;const fd=new FormData(e.target);const q={...p,hold:{...(p.hold||{})}};
+  if(act==="rel"){delete q.hold[hk]}else{const reason=String(fd.get("reason")||"").trim(),cat=String(fd.get("cat")||"");if(!reason&&cat==="Other"){toast("Please write a short reason");return}q.hold[hk]={cat,reason,until:String(fd.get("until")||""),d:today}}
+  await savePilot(q);$("#dlg").close();toast(act==="rel"?"Hold released – showing as due again":"Saved – on hold with your comment");render()}}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-hold]");if(b){e.preventDefault();holdDlg(b.dataset.hold);return}
+ const u=e.target.closest("[data-unhold]");if(u){e.preventDefault();const it=(dLast||[]).find(x=>x.p.id+"|"+x.k===u.dataset.unhold);if(!it)return;const q={...it.p,hold:{...(it.p.hold||{})}};delete q.hold[hKey(fleet,it.k)];await savePilot(q);toast("Hold released – showing as due again");render()}});
 const userName=()=>{try{return localStorage.getItem("simName")||((window.simLockState&&simLockState())||{}).name||""}catch(e){return""}};
 function greetWord(){const h=new Date().getHours();return h<5?"Good evening":h<12?"Good morning":h<17?"Good afternoon":"Good evening"}
 function greetIcon(){const h=new Date().getHours();return h>=5&&h<17?"☀️":"🌙"}
