@@ -965,7 +965,7 @@ html.glass .pw.bad{border-color:rgba(253,164,175,.55)!important}html.glass .pw.w
 </style>
 <style>
 #bellbtn{position:relative;margin-left:auto;width:42px;height:42px;border-radius:14px!important;display:flex;align-items:center;justify-content:center;padding:0!important;flex:none}
-header.topbar{position:relative}
+
 #bellct{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#ff5b6e;color:#fff;font:600 11px/19px Inter;text-align:center;box-shadow:0 0 0 2px var(--bg),0 0 12px rgba(255,91,110,.6)}
 #bellbtn.ring svg{animation:bellR 1.2s ease 2}
 @keyframes bellR{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}}
@@ -1053,6 +1053,16 @@ html.noanim .appsph i,html.noanim .appsph i::after{animation:none!important}
 .sbadge.hold{background:rgba(148,163,184,.15)!important;color:#cbd5e1!important;border:1px solid rgba(148,163,184,.45)}
 html:not(.glass) .sbadge.hold{color:#475569!important}
 tr.held td{opacity:.92}.hreason{font-size:12.5px;margin-top:4px;max-width:420px;white-space:normal}
+</style>
+<style>
+/* sticky headers: solid backgrounds + stacked offsets */
+html.glass{--stk:#0a1540;--stk2:#0c1a4c}
+html.glass #view table:not(.board) thead th,html.glass .xw .xwh,html.glass .xw .xl tr.grp td,html.glass .tlh,html.glass .wkg .dh,html.glass table.board thead th,html.glass .yh{background:var(--stk2)!important}
+html.glass .duesec .dh2,html.glass .dh,html.glass th.pc,html.glass .rlab{background:var(--stk)!important}
+html.glass header.topbar{background:rgba(3,10,34,.92)!important}
+.duesec{--dh2h:46px}
+#view .duesec table thead th{top:calc(var(--hh) + var(--dh2h))!important;z-index:6}
+.duesec .dh2{min-height:var(--dh2h);box-sizing:border-box}
 </style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
