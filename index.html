@@ -2664,6 +2664,7 @@ function nBuild(){const out=[];let b;try{b=buildBrief()}catch(e){return out}
  for(const c of b.cur||[])out.push({id:`cur|${c.p.id}|${c.k}|${c.d}`,lv:c.x?"bad":"warn",ic:"🪪",t:`${c.p.name} – ${c.n} ${c.x?"expired":"expires"} ${nice(c.d)}`,s:"Crew currency",go:"pilot:"+c.p.id,g:c.x?"Action needed":"Coming up"});
  for(const c of b.clash||[])try{out.push({id:`ins|${c.name||c.i||""}|${c.d||""}`,lv:"warn",ic:"👥",t:`Instructor clash${c.name?": "+c.name:""}`,s:c.d?nice(c.d):"",go:"tab:instr",g:"Action needed"})}catch(e){}
  if(b.tr){for(const e of b.tr.ev||[])out.push({id:`tr|${e.r.name}|${e.d}|${e.t}`,lv:"info",ic:"🎓",t:`${e.r.name} – ${e.t}`,s:`Initial TR · ${nice(e.d)}`,go:"tab:upgrades",g:"Coming up"})}
+ try{const dd=findDups();if(dd.length){const n=dd.reduce((s,d)=>s+d.remove.length,0);out.push({id:`dup|${dd.map(d=>d.items.map(b=>b.id).join(",")).join(";")}`,lv:"warn",ic:"🗂️",t:`${n} duplicate booking${n>1?"s":""} found`,s:dd.slice(0,3).map(d=>{const p=pById(d.items[0].pilot);return p?p.name:""}).join(", ")+(dd.length>3?` +${dd.length-3} more`:"")+" – tap to review",go:"dups:",g:"Action needed"})}}catch(e){}
  for(const w of b.warn)out.push({id:`bk|${today}|${w.slice(0,20)}`,lv:"warn",ic:"💾",t:w,s:"Backup",go:"tab:settings",g:"Action needed"});
  return out}
 const nSeen=()=>{try{return new Set(JSON.parse(localStorage.getItem("ntSeen")||"[]"))}catch(e){return new Set()}};
@@ -2674,7 +2675,7 @@ function nRender(){const seen=nSeen();const L=NT.filter(x=>nTab==="all"||(nTab==
  (L.length?["Action needed","Planning","Coming up"].filter(g=>grp[g]).map(g=>`<div class="npg">${g}</div>`+grp[g].map(x=>`<div class="npi ${x.lv} ${seen.has(x.id)?"":"new"}" role="button" tabindex="0" data-nid="${esc(x.id)}"><span class="npic">${x.ic}</span><span class="npx"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></div>`).join("")).join(""):`<div class="npe">✨ You're all caught up.</div>`)}
 function nMark(ids){const s=nSeen();ids.forEach(i=>s.add(i));const keep=new Set(NT.map(x=>x.id));try{localStorage.setItem("ntSeen",JSON.stringify([...s].filter(i=>keep.has(i))))}catch(e){}}
 function nGo(x){const[t,a,b2]=x.go.split(":");$("#npanel").hidden=true;$("#bellbtn").setAttribute("aria-expanded","false");
- if(t==="pilot")openProfile(a);else if(t==="bk")openPanel(a);else if(t==="tabf"){if(typeof setFleet==="function")try{setFleet(b2)}catch(e){}go(a)}else go(a)}
+ if(t==="dups")return dupDlg();if(t==="pilot")openProfile(a);else if(t==="bk")openPanel(a);else if(t==="tabf"){if(typeof setFleet==="function")try{setFleet(b2)}catch(e){}go(a)}else go(a)}
 document.addEventListener("click",e=>{const bb=e.target.closest("#bellbtn");const P_=$("#npanel");
  if(bb){const gt=document.getElementById("gtoast");if(gt)gt.remove();bb.classList.remove("ring");P_.hidden=!P_.hidden;bb.setAttribute("aria-expanded",String(!P_.hidden));if(!P_.hidden){NT=nBuild();nRender()}return}
  if(e.target.closest("[data-nall]")){nMark(NT.map(x=>x.id));nRender();nUpdate();return}
@@ -2768,8 +2769,29 @@ function parseWorkbook(wb){const out=[];
   let kind="PC",label="VFR/IFR/PC";if(/RECURRENT/.test(t)){kind="REC";label="Recurrent"}else if(/UPGRADE/.test(t)){kind="OTHER";label="Upgrade"}else if(/NVIS/.test(t)){kind="OTHER";label="NVIS"}else if(!/VFR|IFR|PC|LOFT/.test(t)){kind="OTHER";label=b.days.find(d=>!/TRAVEL/i.test(d.t)).t}
   const p=matchPilot(b.name);{const st=(b.days.find(d=>d.d&&!/TRAV/i.test(d.t))||b.days.find(d=>d.d)||{}).d;const k2=kindByBase(p,st,kind,b.fleet||fleet);if(k2!==kind){kind=k2;label=KLAB[k2]}}return{...b,kind,label,pid:p?p.id:"",status:["PLANNED","CONFIRMED","COMPLETED"].includes(b.status)?b.status:"PLANNED"}})}
 const fromWB=b=>b.source==="roster"||b.source==="excel"||/^[bh]\d{4}$/.test(b.id);
+
+const bkFam=b=>nvLab(b)?"NV":b.kind==="OTHER"?"O:"+String(b.label||"").toLowerCase().replace(/\s*\(aircraft\)/,"").trim():b.kind;
+const firstD=b=>(b.days||[]).map(x=>x.d).filter(Boolean).sort()[0]||b.week;
+const lastD=b=>(b.days||[]).map(x=>x.d).filter(Boolean).sort().pop()||b.week;
+const near=(a1,b1,a2,b2,gap)=>a1&&a2&&!(add(b1,gap)<a2||add(b2,gap)<a1);
+function findDups(){const L=B.filter(b=>b.pilot&&b.status!=="CANCELLED");const g={};for(const b of L){const k=b.pilot+"|"+fleetOf(b)+"|"+bkFam(b);(g[k]=g[k]||[]).push(b)}
+ const out=[];for(const arr of Object.values(g)){if(arr.length<2)continue;const rem=[],keep=new Set();
+  for(const b of arr){if(b.source==="excel")continue;const K=fromWB(b)?arr.filter(x=>x!==b&&x.source==="excel"&&near(firstD(b),lastD(b),firstD(x),lastD(x),0)):arr.filter(x=>x!==b&&fromWB(x)&&near(firstD(b),lastD(b),firstD(x),lastD(x),7));
+   if(K.length){rem.push(b.id);K.forEach(x=>keep.add(x.id))}}
+  if(rem.length){const items=arr.filter(b=>rem.includes(b.id)||keep.has(b.id)).sort((a,b)=>firstD(a)<firstD(b)?-1:1);out.push({items,keep:[...keep],remove:rem})}}
+ return out}
+window.findDups=findDups;
+function dupDlg(){const D_=findDups();QK=null;D=null;PB=null;$("#dlgT").textContent="Duplicate bookings";
+ const src=b=>b.source==="excel"?'<span class="sbadge C">linked Excel</span>':fromWB(b)?'<span class="sbadge">earlier roster import</span>':b.dev?'<span class="sbadge">manual · aircraft</span>':'<span class="sbadge P">added in app</span>';
+ $("#dlgB").innerHTML=D_.length?`<p class="note">The same pilot has the same training booked again in the app, next to the booking from the linked Excel (within a week). Ticked bookings will be removed; the Excel ones are kept. Untick anything you want to keep.</p>
+  <form id="dupf">${D_.map((d,i)=>{const p=pById(d.items[0].pilot);return`<div class="sec" style="padding:12px 14px!important;margin:8px 0"><b>${esc(p?p.name:"?")}</b> <span class="note">· ${esc(fleetOf(d.items[0]))} · ${esc(bkFam(d.items[0])==="NV"?"NVIS":d.items[0].label)}</span>
+   ${d.items.map(b=>`<label style="display:flex;gap:10px;align-items:center;margin-top:6px;font-weight:400">${d.remove.includes(b.id)?`<input type="checkbox" data-rm="${esc(b.id)}" checked>`:'<span title="Kept">✔</span>'} <span><b>${esc(b.label||"")}</b> · ${esc(span(b))} · ${esc(b.status)} ${src(b)}${d.remove.includes(b.id)?' <span class="red">– remove</span>':' <span class="note">– keep</span>'}</span></label>`).join("")}</div>`}).join("")}
+  <div style="display:flex;gap:8px;margin-top:10px"><button class="primary">Remove ticked duplicates</button></div></form>`:'<p>✔ No duplicate bookings found.</p>';
+ $("#dlg").showModal();const f=$("#dupf");if(f)f.onsubmit=async e=>{e.preventDefault();let n=0;for(const c of f.querySelectorAll("[data-rm]:checked")){await delBooking(c.dataset.rm);n++}$("#dlg").close();toast(`Removed ${n} duplicate booking${n===1?"":"s"}`);setTimeout(render,400)}}
+document.addEventListener("click",e=>{if(e.target.closest("[data-dups]")){e.preventDefault();dupDlg()}});
 function planImport(items){const used=new Set(),add=[],upd=[];
- for(const x of items){const ex=B.find(b=>!used.has(b.id)&&fleetOf(b)===x.fleet&&b.week===x.week&&b.kind===x.kind&&(x.pid?b.pilot===x.pid:(!b.pilot&&b.pilotName===x.name)));
+ for(const x of items){let ex=B.find(b=>!used.has(b.id)&&fleetOf(b)===x.fleet&&b.week===x.week&&b.kind===x.kind&&(x.pid?b.pilot===x.pid:(!b.pilot&&b.pilotName===x.name)));
+  if(!ex&&x.pid){const fx=bkFam(x),s1=firstD(x),l1=lastD(x);ex=B.find(b=>!used.has(b.id)&&!fromWB(b)&&b.status!=="CANCELLED"&&b.pilot===x.pid&&fleetOf(b)===x.fleet&&bkFam(b)===fx&&near(firstD(b),lastD(b),s1,l1,10))}
   const nb={fleet:x.fleet,week:x.week,kind:x.kind,label:x.label,pilot:x.pid,pilotName:x.pid?"":x.name,status:x.status,source:"excel",days:x.days};
   if(ex){used.add(ex.id);if(ex.status==="COMPLETED")nb.status="COMPLETED";const same=JSON.stringify([ex.days,ex.status,ex.label])===JSON.stringify([nb.days,nb.status,nb.label]);if(!same)upd.push({...ex,...nb})}
   else add.push({id:newId()+add.length,...nb})}
@@ -2915,7 +2937,7 @@ document.addEventListener("click",e=>{if(e.target.id!=="rmauto")return;const lis
 /* ---------- settings ---------- */
 function settings(){
  const F=FL();
- $("#view").innerHTML=`<div class="sec" id="secsec"><h3>Login &amp; security</h3>${(()=>{const L=window.simLockState&&simLockState();return L?`<p>Password login is <b>on</b> for this browser${L.name?` (${esc(L.name)})`:""}. The app asks for it each time you open it.</p>
+ $("#view").innerHTML=`<div class="sec"><h3>Duplicate bookings</h3><p class="note">Finds the same pilot booked twice for the same training within a week (e.g. one added in the app and one from the linked Excel) and lets you keep one.</p><button class="primary" data-dups="1">Check for duplicates${(()=>{try{const n=findDups().length;return n?` (${n} found)`:""}catch(e){return""}})()}</button></div><div class="sec" id="secsec"><h3>Login &amp; security</h3>${(()=>{const L=window.simLockState&&simLockState();return L?`<p>Password login is <b>on</b> for this browser${L.name?` (${esc(L.name)})`:""}. The app asks for it each time you open it.</p>
 <div class="f"><label>Lock automatically after<select data-lkidle="1">${[0,5,10,15,30,60].map(m=>`<option value="${m}" ${(+L.idle||0)===m?"selected":""}>${m?m+" min without use":"Never"}</option>`).join("")}</select></label></div>
 <div class="row" style="margin-top:10px"><button class="primary" data-lkdo="change">Change password</button><button data-lkdo="lock">🔒 Lock now</button><button class="danger" data-lkdo="off">Turn off password</button></div>`:`<p>No password set. Anyone who opens this browser can see the planner.</p><button class="primary" data-lkdo="change">Set a password</button>`})()}
 <div class="f" style="margin-top:10px"><label>Name on the login screen ("Hello, …")<input data-simname="1" maxlength="40" value="${esc(localStorage.getItem("simName")||((window.simLockState&&simLockState())||{}).name||"")}" placeholder="Your name"></label></div><div class="row" style="margin-top:10px"><label><input type="checkbox" data-lknotes="1" ${localStorage.getItem("lkNotesOff")==="1"?"":"checked"}> Show notification summary on the lock screen (counts only, no names)</label></div><div class="row" style="margin-top:6px"><label><input type="checkbox" data-noanim="1" ${localStorage.getItem("noAnim")==="1"?"checked":""}> Turn off background animation</label></div>
