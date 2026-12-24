@@ -1039,6 +1039,16 @@ html.noanim .appsph i,html.noanim .appsph i::after{animation:none!important}
 @media (max-width:760px){.appsph .a1{width:300px;height:300px;right:-160px}.appsph .a3{display:none}}
 </style>
 <div class="appsph" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+<style>
+.lknh{display:flex;align-items:center;justify-content:space-between;margin-bottom:-2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8e9ac4}
+#lockv .lknh button{background:rgba(255,255,255,.06)!important;border:1px solid rgba(165,190,255,.3)!important;color:#c9d2f4!important;border-radius:999px!important;padding:4px 12px;font:500 12px Inter,system-ui;letter-spacing:0;text-transform:none;cursor:pointer}
+#lockv .lknh button:hover{background:rgba(255,255,255,.14)!important;color:#fff!important}
+.lkn{position:relative}
+#lockv .lkx{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%!important;border:0!important;background:rgba(255,255,255,.08)!important;color:#c9d2f4!important;font-size:11px;cursor:pointer;opacity:0;transition:opacity .15s;padding:0}
+.lkn:hover .lkx,.lkx:focus-visible{opacity:1}
+@media (hover:none){#lockv .lkx{opacity:.8}}
+.lkn .tm{margin-right:22px}
+</style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
@@ -2580,17 +2590,20 @@ function lockNotes(){const box=document.getElementById("lknotes");if(!box)return
  const exp=c("exp|"),plan=c("plan|"),clash=c("clash|"),wk=c("wk|"),curX=N.filter(x=>x.id.startsWith("cur|")&&x.lv==="bad").length,curW=N.filter(x=>x.id.startsWith("cur|")&&x.lv!=="bad").length,open=N.filter(x=>x.id.startsWith("open|")).reduce((s,x)=>s+(+x.id.split("|")[3]||0),0),bk=N.some(x=>x.id.startsWith("bk|"));
  const it=[];
  let ev=[];try{ev=JSON.parse(localStorage.getItem("simEvents")||"[]")}catch(e){}
- if(ev[0]){const m=ev[0].m,t=/client/i.test(m)?"Client training updated":/currency/i.test(m)?"Crew currency updated":/nvis/i.test(m)?"NVIS updated":/backup/i.test(m)?"Backup updated":/tr |upgrade/i.test(m)?"Initial TR updated":/restored/i.test(m)?"Data restored":"Excel updated";it.push(["info","📥",t,m.length>70?m.slice(0,68)+"…":m,agoTxt(ev[0].t)])}
- if(exp)it.push(["bad","⛔",`${exp} training${exp>1?"s":""} expired`,"Open the Due list to book them"]);
- if(curX)it.push(["bad","🪪",`${curX} currency item${curX>1?"s":""} expired`,"Licence / medical / ELPT / HUET / fire fighting"]);
- if(plan)it.push(["warn","📝",`${plan} booking${plan>1?"s":""} to confirm`,"Still only planned – starting within 14 days"]);
- if(clash)it.push(["warn","🔁",`${clash} rotation clash${clash>1?"es":""}`,"Crew ON rotation during training"]);
- if(wk)it.push(["ok","✈️",`${wk} course${wk>1?"s":""} starting this week`,"Next 7 days"]);
- if(open)it.push(["info","📅",`${open} training${open>1?"s":""} due soon, not booked`,"This month and next"]);
- if(curW)it.push(["warn","⏳",`${curW} currency item${curW>1?"s":""} expiring soon`,"Within 30 days"]);
- if(bk)it.push(["warn","💾","Backup reminder","Set up or run your daily backup"]);
- if(!it.length)it.push(["ok","✨","You're all caught up","No alerts right now"]);
- box.innerHTML=it.slice(0,5).map((x,i)=>`<div class="lkn ${x[0]}" style="animation-delay:${(0.15+i*0.09).toFixed(2)}s"><i>${x[1]}</i><div><b>${esc(x[2])}</b><small>${esc(x[3])}</small></div>${x[4]?`<span class="tm">${esc(x[4])}</span>`:""}</div>`).join("")}
+ if(ev[0]){const m=ev[0].m,sig="ev|"+ev[0].t,t=/client/i.test(m)?"Client training updated":/currency/i.test(m)?"Crew currency updated":/nvis/i.test(m)?"NVIS updated":/backup/i.test(m)?"Backup updated":/tr |upgrade/i.test(m)?"Initial TR updated":/restored/i.test(m)?"Data restored":"Excel updated";it.push(["info","📥",t,m.length>70?m.slice(0,68)+"…":m,agoTxt(ev[0].t),sig])}
+ if(exp)it.push(["bad","⛔",`${exp} training${exp>1?"s":""} expired`,"Open the Due list to book them","","exp|"+exp]);
+ if(curX)it.push(["bad","🪪",`${curX} currency item${curX>1?"s":""} expired`,"Licence / medical / ELPT / HUET / fire fighting","","curX|"+curX]);
+ if(plan)it.push(["warn","📝",`${plan} booking${plan>1?"s":""} to confirm`,"Still only planned – starting within 14 days","","plan|"+plan]);
+ if(clash)it.push(["warn","🔁",`${clash} rotation clash${clash>1?"es":""}`,"Crew ON rotation during training","","clash|"+clash]);
+ if(wk)it.push(["ok","✈️",`${wk} course${wk>1?"s":""} starting this week`,"Next 7 days","","wk|"+wk+"|"+today]);
+ if(open)it.push(["info","📅",`${open} training${open>1?"s":""} due soon, not booked`,"This month and next","","open|"+open]);
+ if(curW)it.push(["warn","⏳",`${curW} currency item${curW>1?"s":""} expiring soon`,"Within 30 days","","curW|"+curW]);
+ if(bk)it.push(["warn","💾","Backup reminder","Set up or run your daily backup","","bk|"+today]);
+ let dis=new Set();try{dis=new Set(JSON.parse(localStorage.getItem("lkDismiss")||"[]"))}catch(e){}const vis=it.filter(x=>!x[5]||!dis.has(x[5]));const hid=it.length-vis.length;it.length=0;it.push(...vis);window._lkSigs=vis.map(x=>x[5]).filter(Boolean);
+ if(!it.length)it.push(["ok","✨","You're all caught up",hid?"Notifications cleared – new alerts will appear here":"No alerts right now"]);
+ box.innerHTML=(window._lkSigs.length?`<div class="lknh"><span>Notifications</span><button type="button" data-lkclr="all">Clear all</button></div>`:"")+it.slice(0,5).map((x,i)=>`<div class="lkn ${x[0]}" style="animation-delay:${(0.15+i*0.09).toFixed(2)}s"><i>${x[1]}</i><div><b>${esc(x[2])}</b><small>${esc(x[3])}</small></div>${x[4]?`<span class="tm">${esc(x[4])}</span>`:""}${x[5]?`<button type="button" class="lkx" data-lkclr="${esc(x[5])}" aria-label="Clear this notification">✕</button>`:""}</div>`).join("")}
+function lkDismiss(sigs){let L=[];try{L=JSON.parse(localStorage.getItem("lkDismiss")||"[]")}catch(e){}L=[...new Set([...L,...sigs])].slice(-60);try{localStorage.setItem("lkDismiss",JSON.stringify(L))}catch(e){}}
+document.addEventListener("click",e=>{const c=e.target.closest("[data-lkclr]");if(!c)return;e.preventDefault();const v=c.dataset.lkclr;if(v==="all"){const cards=[...document.querySelectorAll("#lknotes .lkn")];cards.forEach((el,i)=>{el.style.transition="opacity .25s,transform .25s";el.style.transitionDelay=(i*0.05)+"s";el.style.opacity="0";el.style.transform="translateX(30px)"});lkDismiss(window._lkSigs||[]);setTimeout(lockNotes,380)}else{const el=c.closest(".lkn");if(el){el.style.transition="opacity .25s,transform .25s";el.style.opacity="0";el.style.transform="translateX(30px)"}lkDismiss([v]);setTimeout(lockNotes,280)}});
 window.lockNotes=lockNotes;
 setTimeout(()=>{if(document.body.classList.contains("locked"))lockNotes()},900);
 document.addEventListener("change",e=>{if(e.target.matches("[data-lknotes]")){try{localStorage.setItem("lkNotesOff",e.target.checked?"0":"1")}catch(err){}toast(e.target.checked?"Lock screen will show a notification summary":"Lock screen notifications turned off")}});
