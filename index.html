@@ -2227,19 +2227,28 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)clSync(fal
 setInterval(()=>{if(!document.hidden)clSync(false)},120000);setTimeout(()=>clSync(false),1200);
 
 /* ---------- automatic daily backup (one file, overwritten = only latest kept) ---------- */
-let BKH=null,bkState={};const canBk=!!window.showSaveFilePicker;
+let BKH=null,BKX=null,bkState={};const canBk=!!window.showSaveFilePicker;
 const bkLast=()=>{try{return JSON.parse(localStorage.getItem("bkLast")||"null")}catch(e){return null}};
 async function bkGet(){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction("h").objectStore("h").get("backupfile");q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
-async function bkSet(v){const d=await idb();await new Promise(ok=>{const t=d.transaction("h","readwrite");v?t.objectStore("h").put(v,"backupfile"):t.objectStore("h").delete("backupfile");t.oncomplete=ok;t.onerror=ok})}
+async function bkSet(v){const d=await idb();await new Promise(ok=>{const t=d.transaction("h","readwrite");try{v?t.objectStore("h").put(v,"backupfile"):t.objectStore("h").delete("backupfile")}catch(e){ok()}t.oncomplete=ok;t.onerror=ok})}
+async function bkGetX(){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction("h").objectStore("h").get("backupxlsx");q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function bkSetX(v){const d=await idb();await new Promise(ok=>{const t=d.transaction("h","readwrite");try{v?t.objectStore("h").put(v,"backupxlsx"):t.objectStore("h").delete("backupxlsx")}catch(e){ok()}t.oncomplete=ok;t.onerror=ok})}
+async function bkWriteX(hx){const bytes=await bkXlsxBytes();const w=await hx.createWritable();await w.write(new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));await w.close()}
 async function bkWrite(h){const data=allData();const w=await h.createWritable();await w.write(JSON.stringify(data,null,1));await w.close();
- const info={at:new Date().toISOString(),day:today,p:Object.keys(data.pilots).length,b:Object.keys(data.bookings).length,file:h.name};try{localStorage.setItem("bkLast",JSON.stringify(info))}catch(e){}return info}
+ const info={at:new Date().toISOString(),day:today,p:Object.keys(data.pilots).length,b:Object.keys(data.bookings).length,file:h.name};
+ if(BKX){try{let pm=await BKX.queryPermission({mode:"readwrite"});if(pm==="granted"){await bkWriteX(BKX);info.x=BKX.name}else info.xneeds=1}catch(e){info.xerr=e.message||String(e)}}
+ try{localStorage.setItem("bkLast",JSON.stringify(info))}catch(e){}return info}
 async function bkChoose(){let h;try{h=await showSaveFilePicker({suggestedName:"Sim-Planner-backup.json",types:[{description:"Backup",accept:{"application/json":[".json"]}}]})}catch(e){return}
  BKH=h;await bkSet(h);try{const i=await bkWrite(h);bkState={status:"ok"};toast(`Backup saved to <b>${esc(i.file)}</b> · it will be replaced every day`)}catch(e){bkState={status:"error",msg:e.message}}bkUI()}
-async function bkRun(user){if(!canBk||!P.length)return;BKH=BKH||await bkGet();const h=BKH;if(!h){bkUI();return}
+async function bkChooseX(){let h;try{h=await showSaveFilePicker({suggestedName:((BKH&&BKH.name)||"Sim-Planner-backup.json").replace(/\.json$/i,"")+".xlsx",types:[{description:"Excel workbook",accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx"]}}]})}catch(e){return}
+ BKX=h;await bkSetX(h);try{await bkWriteX(h);const l=bkLast();if(l){l.x=h.name;delete l.xneeds;delete l.xerr;try{localStorage.setItem("bkLast",JSON.stringify(l))}catch(e){}}toast(`Excel copy saved to <b>${esc(h.name)}</b> · it will be replaced every day with the backup`)}catch(e){toast("Excel copy failed: "+esc(e.message||e))}bkUI()}
+async function bkOffX(){BKX=null;await bkSetX(null);bkUI();toast("Excel copy turned off – the .json backup continues")}
+async function bkRun(user){if(!canBk||!P.length)return;BKH=BKH||await bkGet();BKX=BKX||await bkGetX();const h=BKH;if(!h){bkUI();return}
  const last=bkLast();if(!user&&last&&last.day===today){bkState={status:"ok"};bkUI();return}
  try{let perm=await h.queryPermission({mode:"readwrite"});if(perm!=="granted"&&user)perm=await h.requestPermission({mode:"readwrite"});
+  if(BKX&&user){try{if(await BKX.queryPermission({mode:"readwrite"})!=="granted")await BKX.requestPermission({mode:"readwrite"})}catch(e){}}
   if(perm!=="granted"){bkState={status:"needs"};bkUI();return}
-  const i=await bkWrite(h);bkState={status:"ok"};if(user)toast(`Backup updated · ${i.p} pilots · ${i.b} bookings`)}
+  const i=await bkWrite(h);bkState={status:"ok"};if(user)toast(`Backup updated · ${i.p} pilots · ${i.b} bookings${i.x?" · Excel copy updated":i.xneeds?" · Excel copy needs permission":""}`)}
  catch(e){bkState={status:"error",msg:e.message||String(e)}}bkUI()}
 async function bkOff(){BKH=null;await bkSet(null);try{localStorage.removeItem("bkLast")}catch(e){}bkState={};bkUI();toast("Automatic backup turned off – the backup file itself was not deleted")}
 function bkHTML(){if(!canBk)return'<p class="note">Automatic backup needs <b>Microsoft Edge</b> or <b>Google Chrome</b> on your laptop. Use Download backup file below instead.</p>';
@@ -2247,10 +2256,12 @@ function bkHTML(){if(!canBk)return'<p class="note">Automatic backup needs <b>Mic
  if(!BKH&&!l)return`<p>Once a day the app saves all your data (crew, bookings, settings, client training) into <b>one backup file</b>. Each new backup <b>replaces</b> the old one, so only the latest is kept.</p>
   <p style="margin-top:8px"><button class="primary" data-bkchoose="1">💾 Choose where to save the backup</button></p><p class="note">Tip: save it in your OneDrive folder, e.g. Documents → Sim-Planner-backup.json, so it is also safe if the laptop is lost.</p>`;
  return`<table class="simple"><tbody><tr><td><b>${esc((BKH&&BKH.name)||(l&&l.file)||"")}</b><small>${bkState.status==="needs"?'<span class="amb">waiting for your permission – click Back up now</span>':bkState.status==="error"?`<span class="red">couldn't save: ${esc(bkState.msg)}</span>`:l?`last backup ${when} · ${l.p} pilots · ${l.b} bookings`:"no backup yet"}</small></td>
-  <td class="r"><button class="sm primary" data-bknow="1">Back up now</button> <button class="sm" data-bkchoose="1">Change file</button> <button class="sm" data-bkoff="1">Turn off</button></td></tr></tbody></table>
-  <p class="note" style="margin-top:6px">Runs automatically the first time you open the app each day and overwrites the same file. To restore: Setup → Backup → Import backup, and choose this file.</p>`}
+  <td class="r"><button class="sm primary" data-bknow="1">Back up now</button> <button class="sm" data-bkchoose="1">Change file</button> <button class="sm" data-bkoff="1">Turn off</button></td></tr>
+  <tr><td>${BKX?`<b>${esc(BKX.name)}</b><small>Excel copy · ${l&&l.x===BKX.name&&!l.xneeds?`updated ${when}`:l&&l.xerr?`<span class="red">couldn't save: ${esc(l.xerr)}</span>`:'<span class="amb">waiting for your permission – click Back up now</span>'}</small>`:'<b>Excel copy</b><small>Also save an Excel workbook (crew, training status, bookings, holds…) every day, replaced like the backup</small>'}</td>
+  <td class="r">${BKX?'<button class="sm" data-bkxchoose="1">Change file</button> <button class="sm" data-bkxoff="1">Turn off</button>':'<button class="sm primary" data-bkxchoose="1">📊 Add Excel copy</button>'}</td></tr></tbody></table>
+  <p class="note" style="margin-top:6px">Runs automatically the first time you open the app each day and overwrites the same files (backup .json and, if added, the Excel copy). To restore: Setup → Backup → Import backup, and choose the .json file – the Excel copy is for viewing and sharing.</p>`}
 function bkUI(){const box=$("#bkbox");if(box)box.innerHTML=bkHTML();const bar=$("#bkbar");if(!bar)return;const show=bkState.status==="needs"&&bkLast()?.day!==today;bar.hidden=!show;bar.innerHTML=show?`<span>💾 Today's backup is waiting – allow the app to update <b>${esc(BKH?BKH.name:"your backup file")}</b></span><button data-bknow="1">Back up now</button>`:""}
-document.addEventListener("click",e=>{if(e.target.closest("[data-bkchoose]"))bkChoose();else if(e.target.closest("[data-bknow]"))bkRun(true);else if(e.target.closest("[data-bkoff]"))bkOff()});
+document.addEventListener("click",e=>{if(e.target.closest("[data-bkchoose]"))bkChoose();else if(e.target.closest("[data-bknow]"))bkRun(true);else if(e.target.closest("[data-bkoff]"))bkOff();else if(e.target.closest("[data-bkxchoose]"))bkChooseX();else if(e.target.closest("[data-bkxoff]"))bkOffX()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)bkRun(false)});
 window.__bk={bkSet,bkRun,reset:()=>{BKH=null}};window.__t={get B(){return B},dbg:()=>{const d0=dRange;dRange=6;const a=dueItems();dRange=d0;return a.map(x=>[x.p.name,x.k,x.st.st,x.st.nd&&x.st.nd.due])},plan:(id,k)=>planState(pById(id),k),setFleet:f=>{fleet=f},get P(){return P},nvisInfo:p=>nvisInfo(p),pById:id=>pById(id)};setInterval(()=>{if(!document.hidden)bkRun(false)},3600000);setTimeout(()=>bkRun(false),4000);
 
@@ -3767,7 +3778,7 @@ function settings(){
  <p class="note">The weekday of the first week sets the ground day. New REC slots: ${F.recSeq.map(([t,o])=>`${esc(t)} (${o>=0?"+":""}${o})`).join(" · ")}. New PC slots: ${F.pcSeq.map(([t,o])=>`${esc(t)} (+${o})`).join(" · ")} days from the ground day.</p></div>
  </details>`;
 }
-async function backupXlsx(){await loadXLSX();const wb=XLSX.utils.book_new();
+async function bkWorkbook(){await loadXLSX();const wb=XLSX.utils.book_new();
  const dt=v=>{if(!v||typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}/.test(v))return v??"";const d=new Date(v.slice(0,10)+"T00:00:00");return isNaN(d)?v:d};
  const ymT=o=>o&&o.y!=null?`${MON[o.m]} ${o.y}`:"";const SN={SCHED:"Booked",OVERDUE:"Expired",PENDING:"Due soon",LATER:"Current",NOBASE:"No base month",MANUAL:"Manual"};
  const add=(name,rows,widths)=>{const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{Info:"No data"}],{cellDates:true,dateNF:"dd mmm yyyy"});
@@ -3794,7 +3805,9 @@ async function backupXlsx(){await loadXLSX();const wb=XLSX.utils.book_new();
   const rows=arr.map(r=>flat(r,"",{}));const ks=[...new Set(rows.flatMap(r=>Object.keys(r)))];add("Initial TR",rows.map(r=>Object.fromEntries(ks.map(k=>[k,r[k]??""]))))}catch(e){}
  try{if(typeof CL!=="undefined"&&CL){const arr=Array.isArray(CL)?CL:Array.isArray(CL.rows)?CL.rows:Object.values(CL).flat().filter(x=>x&&typeof x==="object");const rows=arr.map(r=>flat(r,"",{}));if(rows.length){const ks=[...new Set(rows.flatMap(r=>Object.keys(r)))];add("Clients",rows.map(r=>Object.fromEntries(ks.map(k=>[k,r[k]??""]))))}}}catch(e){}
  add("About",[{Item:"Exported",Value:new Date().toLocaleString("en-GB")},{Item:"Pilots",Value:P.length},{Item:"Bookings",Value:B.length},{Item:"Note",Value:"Read-only copy for viewing and sharing. To restore the app use the .json backup file (Setup → Import backup)."}]);
- XLSX.writeFile(wb,`thc-sim-planner-backup-${today}.xlsx`,{cellDates:true})}
+ return wb}
+async function backupXlsx(){const wb=await bkWorkbook();XLSX.writeFile(wb,`thc-sim-planner-backup-${today}.xlsx`,{cellDates:true})}
+async function bkXlsxBytes(){const wb=await bkWorkbook();return XLSX.write(wb,{bookType:"xlsx",type:"array",cellDates:true})}
 function allData(){const strip=o=>{const {id,...d}=o;return d};const pil={},bk={};P.forEach(p=>pil[p.id]=strip(p));B.forEach(b=>bk[b.id]=strip(b));return{pilots:pil,bookings:bk,settings:{main:G,...FS},clients:typeof CL!=="undefined"?CL:null,upApp:(()=>{try{return JSON.parse(localStorage.getItem("upApp1")||"null")}catch(e){return null}})(),xtra:(()=>{const o={};for(const k of["centres","defLocFl","joinTxt","expEdge"]){try{const v=localStorage.getItem(k);if(v!=null)o[k]=v}catch(e){}}return o})(),exported:new Date().toISOString()}}
 document.addEventListener("click",async e=>{
  if(e.target.id==="jsoncopy"){const t=JSON.stringify(allData());try{await navigator.clipboard.writeText(t);$("#jsonn").textContent=`Copied ${P.length} pilots and ${B.length} bookings.`}catch(err){$("#jsonn").textContent="Copy was blocked – use Download instead."}return}
