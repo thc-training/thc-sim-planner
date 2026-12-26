@@ -2912,7 +2912,7 @@ function nvisInfo(p){const n=p.nvis;if(!n||!n.req)return null;
   else out.NVE=st({due:ym(0,g),grace:ym(0,g),exp:ep.exp},up(["NVIS EP","NVIS REC"]))}
  const near=a=>{const y=Math.floor(a/12);let bst=null;for(const yy of[y-1,y,y+1]){const v=yy*12+nbi;if(bst==null||Math.abs(v-a)<Math.abs(bst-a))bst=v}return bst};
  if(nbi>=0){out.base=NB;if(!out.NVR){let due;
-   if(rec&&rec.done){const c=ymd(rec.done);const S=c;if(MON[S%12]!==NB)out.baseNow=MON[S%12];due=S+12}
+   if(rec&&rec.done){const c=ymd(rec.done);const v=near(c);/* same window as REC: early month, base month, grace month keep the base */if(Math.abs(c-v)<=1){due=v+12;out.rec={...rec,exp:eom(due+1)}}else{out.baseNow=MON[((c%12)+12)%12];due=c+12}}
    else if(rec&&rec.exp)due=near(ymd(rec.exp)-1);
    else{due=near(nowN);if(due+1<nowN)due+=12}
    out.NVR=st({due:ym(0,due),grace:ym(0,due+1)},up(["NVIS REC","NVIS NP"]));if(!rec)out.rec={exp:"",done:""}}
