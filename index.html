@@ -2094,7 +2094,7 @@ const clD=d=>d?pd(d).toLocaleDateString("en-GB",{day:"2-digit",month:"short",yea
 const clRange=c=>rng(c.start,c.end);
 const CLST={"COMPLETED":"D","IN PROGRESS":"P","BOOKED":"C","CANCELLED":"X","POSTPONED":"N"};
 const clPill=s=>`<span class="pill ${CLST[s]||"N"}">${s.charAt(0)+s.slice(1).toLowerCase()}</span>`;
-const CLC=["#0f6b4a","#d97706","#2563eb","#7c3aed","#0891b2","#be185d","#65a30d","#64748b"];
+const CLC=["#FF4100","#d97706","#2563eb","#7c3aed","#0891b2","#be185d","#65a30d","#64748b"];
 
 function clients(){
  if(!CL||!CL.rows.length){$("#view").innerHTML=`<div class="sec" style="max-width:780px"><h3>Client training</h3>
@@ -2141,18 +2141,28 @@ function clients(){
 }
 /* ---- reports ---- */
 function clDoc(title,body){const w=window.open("","_blank");if(!w){toast("Allow pop-ups for this site to open the report");return}
+ const U=f=>new URL(f,location.href).href;
  w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
- @page{size:A4;margin:16mm 14mm}*{box-sizing:border-box}body{font:12px/1.45 "Segoe UI",Arial,sans-serif;color:#0f1d17;margin:0;padding:24px;background:#eef2ef}
- .pg{background:#fff;max-width:800px;margin:0 auto 24px;padding:34px 38px;box-shadow:0 2px 10px #0002;page-break-after:always}.pg:last-child{page-break-after:auto}
- .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0f6b4a;padding-bottom:10px;margin-bottom:18px}.hd b{font-size:15px;color:#0c2b20}.hd span{color:#5b6b63;font-size:11px}
- h1{font-size:20px;margin:0 0 14px;color:#0c2b20}.meta{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 24px;margin-bottom:18px}.meta div{display:flex;gap:8px;border-bottom:1px solid #e3e9e5;padding:4px 0}.meta i{font-style:normal;color:#5b6b63;min-width:110px}
- table{width:100%;border-collapse:collapse;margin:6px 0 14px}th{background:#0f6b4a;color:#fff;text-align:left;font-weight:600;padding:6px 8px;font-size:11px}td{padding:6px 8px;border-bottom:1px solid #e3e9e5}tr:nth-child(even) td{background:#f6f9f7}.r{text-align:right}tfoot td{font-weight:700;border-top:2px solid #0f6b4a;background:#fff!important}
- .note{color:#5b6b63;font-size:11px}.kp{display:flex;gap:12px;margin:0 0 16px}.kp div{flex:1;border:1px solid #d5e2da;border-radius:8px;padding:10px 12px}.kp b{display:block;font-size:20px;color:#0f6b4a}.kp span{color:#5b6b63;font-size:11px}
- .sig{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:42px}.sig div{border-top:1px solid #0f1d17;padding-top:6px;font-size:11px;color:#3b4a43}
- .tb{position:sticky;top:0;text-align:center;margin-bottom:16px}.tb button{font:600 13px "Segoe UI",Arial;background:#0f6b4a;color:#fff;border:0;border-radius:6px;padding:9px 18px;cursor:pointer}
- @media print{body{background:#fff;padding:0}.pg{box-shadow:none;margin:0;padding:0;max-width:none}.tb{display:none}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
- </style></head><body><div class="tb"><button onclick="print()">Print / Save as PDF</button></div>${body}</body></html>`);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},400)}
-const clHd=()=>`<div class="hd"><div><b>${esc(clHead())}</b></div><span>Generated ${clD(today)}</span></div>`;
+ @font-face{font-family:"InterV";src:url("${U("fonts/inter-var.woff2")}") format("woff2");font-weight:100 900}
+ @page{size:A4;margin:14mm 12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{font:11.5px/1.5 "Akkurat","Akkurat Pro","InterV",Inter,Tahoma,Arial,sans-serif;color:#000032;margin:0;padding:24px;background:#E1D7CD}
+ .pg{position:relative;background:#fff;max-width:820px;margin:0 auto 24px;padding:0 38px 40px;box-shadow:0 6px 24px rgba(0,0,50,.18);page-break-after:always;overflow:hidden}.pg:last-child{page-break-after:auto}
+ .pg::after{content:"THC Training Academy · Riyadh";display:block;margin-top:26px;padding-top:8px;border-top:1px solid #E1D7CD;color:#826450;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;text-align:right}
+ .hd{display:flex;justify-content:space-between;align-items:center;gap:16px;background:#000032;color:#F5F5F5;margin:0 -38px 0;padding:18px 38px;border-bottom:4px solid #FF4100}
+ .hd img{height:62px;display:block;margin:-6px 0}.hd .hdr{text-align:right}.hd b{display:block;font-size:13px;font-weight:600;color:#F5F5F5;letter-spacing:.01em}.hd span{color:#D2BEAA;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+ .chev{height:8px;margin:0 -38px 22px;background:repeating-linear-gradient(135deg,#FF4100 0 6px,transparent 6px 14px);opacity:.9}
+ h1{font-size:22px;font-weight:400;letter-spacing:-.02em;line-height:1.25;margin:0 0 6px;color:#000032}h1::after{content:"";display:block;width:46px;height:3px;background:#FF4100;margin:10px 0 16px}
+ h2,h3,h4{color:#000032;font-weight:600}h3{font-size:13px!important;color:#000032!important;border-left:3px solid #FF4100;padding-left:8px}
+ .meta{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 24px;margin-bottom:18px}.meta div{display:flex;gap:8px;border-bottom:1px solid #E1D7CD;padding:5px 0}.meta i{font-style:normal;color:#826450;min-width:110px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em}
+ table{width:100%;border-collapse:collapse;margin:6px 0 14px}th{background:#000032;color:#F5F5F5;text-align:left;font-weight:600;padding:7px 8px;font-size:10px;letter-spacing:.06em;text-transform:uppercase;border-bottom:2px solid #FF4100}
+ td{padding:6px 8px;border-bottom:1px solid #E1D7CD;vertical-align:top}tr:nth-child(even) td{background:#F5F5F5}.r{text-align:right}tfoot td{font-weight:700;border-top:2px solid #FF4100;background:#fff!important}
+ .note{color:#826450;font-size:10.5px}.kp{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}.kp div{flex:1 1 110px;border:1px solid #E1D7CD;border-top:3px solid #FF4100;border-radius:4px;padding:10px 12px;background:#fff}.kp b{display:block;font-size:22px;font-weight:600;color:#000032}.kp span{color:#826450;font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+ .sig{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:42px}.sig div{border-top:1px solid #000032;padding-top:6px;font-size:10.5px;color:#826450}
+ .tb{position:sticky;top:0;text-align:center;margin-bottom:16px;z-index:5}.tb button{font:600 13px "InterV",Inter,Tahoma,Arial;background:#FF4100;color:#fff;border:0;border-radius:6px;padding:10px 20px;cursor:pointer;box-shadow:0 3px 0 #a82b00}
+ .red,.bad{color:#EB1900}.gsw{color:#EB1900!important}
+ @media print{body{background:#fff;padding:0}.pg{box-shadow:none;margin:0;max-width:none}.tb{display:none}}
+ </style></head><body><div class="tb"><button onclick="print()">Print / Save as PDF</button></div>${body.replace(/<div class="hd">([\s\S]*?)<\/div><span>/,'<div class="hd">$1</div><span>')}</body></html>`);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},600)}
+const clHd=()=>`<div class="hd"><img src="${new URL("brand/thc-lockup.svg",location.href).href}" alt="THC"><div class="hdr"><b>${esc(clHead())}</b><span>Generated ${clD(today)}</span></div></div><div class="chev"></div>`;
 const clSessHead=()=>`<th>#</th><th>Date</th><th>Time</th><th>Training</th><th>Pilot Flying (PF)</th><th>Pilot Monitoring (PM)</th><th>Instructor</th><th class="r">Hours</th><th>Status</th>`;
 const clSessRow=(r,i)=>`<td>${i+1}</td><td>${clD(r.start)}</td><td>${r.tS?esc(r.tS+(r.tE?"–"+r.tE:"")):""}</td><td>${esc(r.course)}${r.lease?` <small>(${esc(r.lease)})</small>`:""}</td><td>${esc(r.pfName||r.trainee)}</td><td>${esc(r.pmName)}</td><td>${esc(r.instr)}</td><td class="r">${clH(r.pf)}</td><td>${esc(r.status.charAt(0)+r.status.slice(1).toLowerCase())}</td>`;
 function clSessPage(c){return`<div class="pg">${clHd()}<h1>Simulator Session Report</h1>
@@ -2616,7 +2626,7 @@ function upReport(){const L=upItems();const by=UPST.map(([k,n])=>[n,L.filter(r=>
  <div class="meta"><div><i>Programme</i>${upF.prog==="ALL"?"Upgrades + Initial TR":upF.prog==="TR"?"Initial type rating":"Upgrades"}</div><div><i>Fleet</i>${upF.fleet==="ALL"?"All fleets":esc(upF.fleet)}</div><div><i>Status as of</i>${clD(today)}</div><div><i>Crew</i>${L.length}</div></div>
  <div class="kp">${by.map(([n,a])=>`<div><b>${a.length}</b><span>${n}</span></div>`).join("")}<div><b style="color:#c00">${L.filter(r=>r.overdue).length}</b><span>Overdue</span></div></div>
  ${UPA.note?`<p class="note"><b>Remarks:</b> ${esc(UPA.note)}</p>`:""}
- ${by.map(([n,a])=>`<h3 style="margin:16px 0 4px;font-size:13px;color:#0c2b20">${n} (${a.length})</h3><table><thead><tr><th>Crew</th><th>ID</th><th>Programme</th><th>Fleet</th><th>Simulator</th><th>Line (done/req)</th><th>IOE / GACA</th><th>Target</th><th>Remarks</th></tr></thead><tbody>${a.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.sid)}</td><td>${r.prog==="TR"?"Initial TR":esc(r.type)}</td><td>${esc(r.fleet)}</td><td>${r.simS?upDR(r.simS,r.simE):""} ${esc(r.simSt)}</td><td>${r.req?`${clH(r.done)}/${clH(r.req)}`:esc(r.lineSt)}</td><td>${[r.ioe&&"IOE "+short(r.ioe),r.gacaD&&"GACA "+short(r.gacaD),esc(r.gacaSt)].filter(Boolean).join(" · ")}</td><td>${r.exp&&r.stage!=="DONE"?short(r.exp)+(r.overdue?" (overdue)":""):""}</td><td>${esc(r.rem)}</td></tr>`).join("")}</tbody></table>`).join("")}</div>`;
+ ${by.map(([n,a])=>`<h3 style="margin:16px 0 4px;font-size:13px;color:#000032">${n} (${a.length})</h3><table><thead><tr><th>Crew</th><th>ID</th><th>Programme</th><th>Fleet</th><th>Simulator</th><th>Line (done/req)</th><th>IOE / GACA</th><th>Target</th><th>Remarks</th></tr></thead><tbody>${a.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.sid)}</td><td>${r.prog==="TR"?"Initial TR":esc(r.type)}</td><td>${esc(r.fleet)}</td><td>${r.simS?upDR(r.simS,r.simE):""} ${esc(r.simSt)}</td><td>${r.req?`${clH(r.done)}/${clH(r.req)}`:esc(r.lineSt)}</td><td>${[r.ioe&&"IOE "+short(r.ioe),r.gacaD&&"GACA "+short(r.gacaD),esc(r.gacaSt)].filter(Boolean).join(" · ")}</td><td>${r.exp&&r.stage!=="DONE"?short(r.exp)+(r.overdue?" (overdue)":""):""}</td><td>${esc(r.rem)}</td></tr>`).join("")}</tbody></table>`).join("")}</div>`;
  clDoc("Initial TR status "+today,body)}
 async function upTemplate(){await loadXLSX();toast("Ask Claude for the formatted template – this quick version has the same columns");const H=["#","Crew Name","Staff ID","Fleet","Role","Course Type","GS Start","GS End","GS Status","Sim Start","Sim End","Sim Status","Skill Test / LPC Date","LPC Status","Base Training Status","Line Start","Line Status","Sectors / Hrs Done","Sectors / Hrs Req.","Progress","Expected Completion","Days Left","IOE Date","GACA Obs Date","GACA Obs Status","Overall Status","Remarks"];
  const rows=[H,...Array.from({length:17},(_,i)=>[i+1,"","","","","Initial type rating"])];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),"Initial TR");XLSX.writeFile(wb,"THC_Initial_TR_Tracker.xlsx")}
@@ -2763,7 +2773,7 @@ function welcomePDF(bid){const b=B.find(x=>x.id===bid);if(!b)return;const p=pByI
  ${b.tOut||b.tBack?`<div><i>Travel</i>${b.tOut?"out "+nice(b.tOut):""}${b.tBack?" · back "+nice(b.tBack):""}</div>`:""}${part.length?`<div><i>Training with</i>${part.map(x=>esc(nameOf(x))).join(", ")}</div>`:""}</div>
  <table><thead><tr><th>Date</th><th>Day</th><th>Training</th><th>Time</th><th>Instructor</th><th>PM / partner</th></tr></thead><tbody>
  ${days.map(x=>`<tr><td>${nice(x.d)}</td><td>${wd(x.d)}</td><td>${esc(x.t||"")}</td><td>${x.on||x.off?`${tm(x.on)}–${tm(x.off)}`:""}</td><td>${esc(x.cp||"")}</td><td>${esc(x.pm||"")}</td></tr>`).join("")}</tbody></table>
- <h3 style="font-size:13px;margin:14px 0 4px;color:#0c2b20">Joining instructions</h3><p class="note" style="white-space:pre-line;font-size:12px;color:#1d2b24">${esc(join)}</p></div>`;
+ <h3 style="font-size:13px;margin:14px 0 4px;color:#000032">Joining instructions</h3><p class="note" style="white-space:pre-line;font-size:12px;color:#1d2b24">${esc(join)}</p></div>`;
  clDoc(`Training programme – ${p?p.name:nameOf(b)} – ${span(b)}`,body)}
 
 /* ---- 2. monthly management report ---- */
@@ -2781,9 +2791,9 @@ function monthlyReport(mk){mk=mk||today.slice(0,7);const f0=fleet,d0=dRange;cons
  <table><thead><tr><th>Fleet</th><th class="r">Active crew</th><th class="r">Current</th><th class="r">Expired</th><th class="r">Completed ${MON[m-1]}</th><th class="r">Due next month</th><th class="r">Booked</th><th class="r">Slot use ${MON[m-1]}</th></tr></thead><tbody>
  ${rows.map(r=>`<tr><td><b>${r.f}</b></td><td class="r">${r.act}</td><td class="r">${pct(r)}%</td><td class="r">${r.exp.length}</td><td class="r">${r.done.length}</td><td class="r">${r.nextDue.length}</td><td class="r">${r.nextBk}</td><td class="r">${r.cap?`${r.used}/${r.cap} (${Math.round(r.used/r.cap*100)}%)`:"—"}</td></tr>`).join("")}</tbody></table>
  ${rows.some(r=>r.exp.length)?`<h3 style="font-size:13px;margin:12px 0 4px;color:#b91c1c">Expired</h3><table><thead><tr><th>Fleet</th><th>Pilot</th><th>Training</th><th>Since</th><th>Booked</th></tr></thead><tbody>${rows.flatMap(r=>r.exp.map(x=>`<tr><td>${r.f}</td><td>${esc(x.p.name)}</td><td>${esc(lbl(x.k))}</td><td>${esc(expSince(x))}</td><td>${x.st.st==="SCHED"?esc(span(x.st.b)):"not yet"}</td></tr>`)).join("")}</tbody></table>`:""}
- <h3 style="font-size:13px;margin:12px 0 4px;color:#0c2b20">Completed in ${mN}</h3><table><thead><tr><th>Fleet</th><th>Pilot</th><th>Training</th><th>Dates</th></tr></thead><tbody>${rows.flatMap(r=>r.done.sort((a,b)=>first(a)<first(b)?-1:1).map(b=>`<tr><td>${r.f}</td><td>${esc(nameOf(b))}</td><td>${esc(kindName(b))}</td><td>${esc(span(b))}</td></tr>`)).join("")||'<tr><td colspan="4">None recorded.</td></tr>'}</tbody></table>
- ${nv?`<h3 style="font-size:13px;margin:12px 0 4px;color:#0c2b20">AW139 NVIS</h3><p class="note">${nv.n} crew on NVIS · ${nv.ep} 1 h emergency due · ${nv.pend} initial pending · ${nv.exp} expired / full recurrent required</p>`:""}
- ${tr?`<h3 style="font-size:13px;margin:12px 0 4px;color:#0c2b20">Initial Type Rating</h3><p class="note">${tr.map(([n,v])=>`${n}: ${v}`).join(" · ")}</p>`:""}</div>`;
+ <h3 style="font-size:13px;margin:12px 0 4px;color:#000032">Completed in ${mN}</h3><table><thead><tr><th>Fleet</th><th>Pilot</th><th>Training</th><th>Dates</th></tr></thead><tbody>${rows.flatMap(r=>r.done.sort((a,b)=>first(a)<first(b)?-1:1).map(b=>`<tr><td>${r.f}</td><td>${esc(nameOf(b))}</td><td>${esc(kindName(b))}</td><td>${esc(span(b))}</td></tr>`)).join("")||'<tr><td colspan="4">None recorded.</td></tr>'}</tbody></table>
+ ${nv?`<h3 style="font-size:13px;margin:12px 0 4px;color:#000032">AW139 NVIS</h3><p class="note">${nv.n} crew on NVIS · ${nv.ep} 1 h emergency due · ${nv.pend} initial pending · ${nv.exp} expired / full recurrent required</p>`:""}
+ ${tr?`<h3 style="font-size:13px;margin:12px 0 4px;color:#000032">Initial Type Rating</h3><p class="note">${tr.map(([n,v])=>`${n}: ${v}`).join(" · ")}</p>`:""}</div>`;
  clDoc(`Crew training monthly report ${mN}`,body)}
 
 /* ---- 3. instructors ---- */
@@ -3598,7 +3608,27 @@ async function restoreFromBackup(id){const d=bkPilots[id];if(!d)return;await sav
 
 
 /* ---------- import booking workbook ---------- */
-function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="lib/xlsx.full.min.js";sc.onload=ok;sc.onerror=()=>no(new Error("Couldn't load the Excel reader – reload the app and try again."));document.head.appendChild(sc)})}
+function loadXLSX(){const one=(src,ok,no)=>{const sc=document.createElement("script");sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)};
+ const base=window.XLSX?Promise.resolve():new Promise((ok,no)=>one("lib/xlsx.full.min.js",ok,()=>no(new Error("Couldn't load the Excel reader – reload the app and try again."))));
+ return base.then(()=>window.XLSXS?0:new Promise(ok=>one("lib/xlsx-style.js",ok,ok))).then(thcXlsPatch)}
+/* every Excel file the app writes gets the THC brand look (obsidian header, orange rule, Tahoma, light grey bands) */
+function thcXlsStyle(wb){const X=window.XLSX;const bd=c=>({style:"thin",color:{rgb:c}});
+ for(const n of wb.SheetNames){const ws=wb.Sheets[n];if(!ws||!ws["!ref"])continue;const R=X.utils.decode_range(ws["!ref"]);
+  const filled=r=>{let k=0;for(let c=R.s.c;c<=R.e.c;c++){const v=ws[X.utils.encode_cell({r,c})];if(v&&v.v!==""&&v.v!=null)k++}return k};
+  let hr=R.s.r;for(let r=R.s.r;r<=Math.min(R.e.r,R.s.r+6);r++){if(filled(r)>=2||R.e.c===R.s.c){hr=r;break}}
+  for(let r=R.s.r;r<=R.e.r;r++)for(let c=R.s.c;c<=R.e.c;c++){const a=X.utils.encode_cell({r,c});let cell=ws[a];
+   if(!cell){if(r!==hr)continue;cell=ws[a]={t:"s",v:""}}
+   if(r<hr){cell.s={font:{name:"Tahoma",sz:r===R.s.r?14:10,bold:r===R.s.r,color:{rgb:r===R.s.r?"000032":"826450"}}};continue}
+   if(r===hr){cell.s={font:{name:"Tahoma",sz:10,bold:true,color:{rgb:"F5F5F5"}},fill:{patternType:"solid",fgColor:{rgb:"000032"}},alignment:{vertical:"center",wrapText:true},border:{bottom:{style:"medium",color:{rgb:"FF4100"}},right:bd("1A1A5A")}};continue}
+   const txt=typeof cell.v==="string"?cell.v:"";const bad=/^(expired|overdue|failed|repeat required)/i.test(txt),warn=/^(due soon|in grace|grace|pending|due this month)/i.test(txt);
+   cell.s={font:{name:"Tahoma",sz:10,color:{rgb:bad?"EB1900":warn?"C2410C":"000032"},bold:bad},alignment:{vertical:"top",wrapText:txt.length>60},border:{bottom:bd("E1D7CD")}};
+   if((r-hr)%2===0)cell.s.fill={patternType:"solid",fgColor:{rgb:"F5F5F5"}}}
+  ws["!rows"]=ws["!rows"]||[];ws["!rows"][hr]={hpt:22};if(!ws["!cols"]){ws["!cols"]=[];for(let c=R.s.c;c<=R.e.c;c++)ws["!cols"][c]={wch:16}}}
+ return wb}
+function thcXlsPatch(){const X=window.XLSX,S=window.XLSXS;if(!X||X.__thc)return;X.__thc=1;if(!S)return;
+ const wf=X.writeFile.bind(X),w=X.write.bind(X);
+ X.writeFile=(wb,f,o)=>{try{thcXlsStyle(wb);return S.writeFile(wb,f,Object.assign({cellStyles:true},o||{}))}catch(e){console.warn("brand style failed",e);return wf(wb,f,o)}};
+ X.write=(wb,o)=>{try{thcXlsStyle(wb);return S.write(wb,Object.assign({cellStyles:true},o||{}))}catch(e){console.warn("brand style failed",e);return w(wb,o)}}}
 const xd=v=>typeof v==="number"&&v>20000&&v<80000?new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5).toISOString().slice(0,10):null;
 const nrm=t=>String(t||"").toLowerCase().replace(/-/g," ").replace(/[^a-z ]/g,"").split(/\s+/).filter(Boolean);
 const MERGE=new Set(["al","el","abu","abou","bin","bn","abd","abdul","de","van","von","da"]);
