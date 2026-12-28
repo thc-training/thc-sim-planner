@@ -1914,7 +1914,18 @@ body:not(.locked) .lshud{display:none}
 @media (prefers-reduced-motion:reduce){.kafd .ktrain2{animation:none;transform:translateX(1290px)}}
 .clrev .hero{margin:6px 0 10px}.clrev .hi{font-size:15px;font-weight:700}.clrev tr.tot td{font-weight:700;border-top:2px solid var(--line,#ccc)}
 </style>
+<style>
+/* desktop screen mode (?screen): scene + clock only, no login */
+html.screen .lscard,html.screen #lockbtn,html.screen #dlg,html.screen #npanel,html.screen .thcheli.app{display:none!important}
+html.screen .lsmain{justify-content:flex-end!important;bottom:84px!important}
+html.screen #lkclock{font-size:clamp(72px,min(10vw,16vh),168px)!important}
+html.screen .lsclock .lstag{display:block!important}
+html.nocur,html.nocur *{cursor:none!important}
+html.screen .scrhint{position:fixed;right:24px;bottom:20px;z-index:20;font:500 11px "InterV",Inter,Tahoma,sans-serif;color:#D2BEAA;letter-spacing:.06em;opacity:.0;animation:scrHint 6s ease 1s 1 both;pointer-events:none}
+@keyframes scrHint{0%,100%{opacity:0}15%,75%{opacity:.85}}
+</style>
 <div id="tipbox" hidden></div>
+<div class="scrhint" aria-hidden="true">Double-click or press F11 for full screen</div>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg"><div class="dh"><h2 id="dlgT"></h2><button id="dlgX" aria-label="Close">Close</button></div><div class="db" id="dlgB"></div></dialog>
 
@@ -4087,7 +4098,13 @@ window.simLockVerify=async pw=>{const L=get();if(!L)return false;return await ha
   const L=get();if(!L)return unlock();$l("lkgo").disabled=true;const ok=await hash(pw,L.salt)===L.h;$l("lkgo").disabled=false;
   if(ok)unlock();else{fail("Wrong password. Try again.");$l("lkpw").select()}};
  const L=get();let open=false;try{open=sessionStorage.getItem(SK)==="1"}catch(e){}
- if(L&&!open)show("login");else{$l("lockbtn").hidden=!L;arm()}
+ const SCR=/[?&](screen|saver)\b/.test(location.search);
+ if(SCR){document.documentElement.classList.add("screen");show("login");window.simLock=()=>{};
+  // desktop screen mode: no login card, cursor hides when idle, double-click = full screen
+  let ct;const hide=()=>{document.documentElement.classList.add("nocur")};document.addEventListener("pointermove",()=>{document.documentElement.classList.remove("nocur");clearTimeout(ct);ct=setTimeout(hide,2500)});ct=setTimeout(hide,2500);
+  document.addEventListener("dblclick",()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}});
+  document.title="THC · Screen";}
+ else if(L&&!open)show("login");else{$l("lockbtn").hidden=!L;arm()}
 })();
 </script>
 <script>(function(){const b=document.getElementById("lkbg");if(!b)return;let h="";for(let i=0;i<28;i++){const x=(i*37.7)%100,d=8+((i*7)%10),dl=-((i*1.9)%d),z=(1+(i%3)*.6).toFixed(1);h+=`<i class="pt" style="left:${x.toFixed(1)}%;animation-duration:${d}s;animation-delay:${dl.toFixed(1)}s;transform:scale(${z})"></i>`}b.insertAdjacentHTML("beforeend",h)})();</script>
