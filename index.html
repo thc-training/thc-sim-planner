@@ -1912,6 +1912,7 @@ body:not(.locked) .lshud{display:none}
 .kafd .ktrain2{animation:kTrain2 30s linear infinite}
 @keyframes kTrain2{0%{transform:translateX(-700px);animation-timing-function:cubic-bezier(.2,.6,.35,1)}32%{transform:translateX(1290px)}48%{transform:translateX(1290px);animation-timing-function:cubic-bezier(.55,0,.8,.4)}82%,100%{transform:translateX(2300px)}}
 @media (prefers-reduced-motion:reduce){.kafd .ktrain2{animation:none;transform:translateX(1290px)}}
+.clrev .hero{margin:6px 0 10px}.clrev .hi{font-size:15px;font-weight:700}.clrev tr.tot td{font-weight:700;border-top:2px solid var(--line,#ccc)}
 </style>
 <div id="tipbox" hidden></div>
 <div id="toast" role="status" hidden></div>
@@ -2131,8 +2132,20 @@ const clFleet=v=>{const s=String(v??"").trim();if(!s)return"";const u=s.toUpperC
 function clStatus(v,s,e){const n=clN(v);if(/cancel/.test(n))return"CANCELLED";if(/complet|done|finish|closed/.test(n))return"COMPLETED";if(/progress|ongoing|running/.test(n))return"IN PROGRESS";if(/postpon|resched/.test(n))return"POSTPONED";
  if(n&&/book|confirm|plan|sched|reserv|pending/.test(n)){if((e||s)&&(e||s)<today)return"COMPLETED";return s&&s<=today?"IN PROGRESS":"BOOKED"}
  if((e||s)&&(e||s)<today)return"COMPLETED";if(s&&s<=today)return"IN PROGRESS";return"BOOKED"}
-function clParse(wb){const rows=[],sheets=[];
- for(const sn of wb.SheetNames){if(/dashboard|summary|lookup|list|setting|read ?me|template|report|chart|pivot/i.test(sn))continue;
+function clRevParse(sn,ws){const A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});const txt=v=>v!=null&&typeof v==="string"&&v.trim()!==""&&isNaN(+v);
+ const blocks=[];let i=0;const nonEmpty=r=>(r||[]).some(v=>v!=null&&String(v).trim()!=="");
+ while(i<A.length){const r=A[i]||[];const nt=r.filter(txt).length;const nx=A[i+1]||[];
+  if(nt>=2&&nonEmpty(nx)){let w=r.length;while(w>0&&(r[w-1]==null||String(r[w-1]).trim()===""))w--;const hdr=r.slice(0,w).map(v=>v==null?"":String(v).trim());
+   const title=(()=>{for(let k=i-1;k>=Math.max(0,i-3);k--){const t=(A[k]||[]).filter(txt);if(t.length===1)return t[0].trim();if(t.length>1)break}return""})();
+   const body=[];let j=i+1;for(;j<A.length;j++){const rr=A[j]||[];if(!nonEmpty(rr))break;const rt=rr.slice(0,w).filter(txt).length;if(rt>=Math.max(3,w-1)&&!rr.slice(0,w).some(v=>typeof v==="number"))break;
+    body.push(rr.slice(0,w).map(v=>v instanceof Date?v.toISOString().slice(0,10):v))}
+   if(body.length&&hdr.filter(Boolean).length>=2)blocks.push({title,hdr,rows:body});i=j;continue}
+  i++}
+ const cur=(JSON.stringify(A.slice(0,60)).match(/\b(SAR|USD|EUR|AED|GBP)\b/i)||[])[1]||"SAR";
+ return{name:sn,cur:cur.toUpperCase(),blocks}}
+function clParse(wb){const rows=[],sheets=[],rev=[];
+ for(const sn of wb.SheetNames){if(/revenue|billing|invoic|financ|income|earning/i.test(sn)){try{const R=clRevParse(sn,wb.Sheets[sn]);if(R.blocks.length){rev.push(R);sheets.push({name:sn,rows:R.blocks.reduce((a,b)=>a+b.rows.length,0),cols:["revenue"],hdr:"–",rev:1})}else sheets.push({name:sn,rows:0,why:"revenue sheet – no table found"})}catch(e){sheets.push({name:sn,rows:0,why:"revenue sheet couldn't be read"})}continue}
+  if(/dashboard|summary|lookup|list|setting|read ?me|template|report|chart|pivot/i.test(sn))continue;
   const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});let best=null;
   for(let i=0;i<Math.min(20,A.length);i++){const ks=(A[i]||[]).map(clKey);const set=new Set(ks.filter(Boolean));const sc=set.size;const hasH=set.has("pf")||set.has("sim")||set.has("hrs")||(set.has("tstart")&&set.has("tend"))||set.has("sess");if((set.has("start")||set.has("end"))&&((set.has("trainee")||set.has("course"))&&sc>=3||hasH&&sc>=2)&&(!best||sc>best.sc))best={i,ks,sc}}
   if(!best){sheets.push({name:sn,rows:0,why:"no heading row with a date column found"});continue}
@@ -2154,7 +2167,7 @@ function clParse(wb){const rows=[],sheets=[];
    if(!x.client)x.client=sheetClient;x.client=x.client.toUpperCase()===x.client?x.client:x.client;
    x.status=clStatus(x.rawSt,x.start||x.end,x.end||x.start);x.assumed=!x.rawSt;rows.push(x);prev=x;n++}
   sheets.push({name:sn,rows:n,cols:Object.keys(ix),hdr:best.i+1})}
- return{rows,sheets}}
+ return{rows,sheets,rev}}
 const clWeek=d=>{const t=pd(d);t.setDate(t.getDate()-t.getDay());return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`};
 function clCourses(){if(!CL)return[];const M=new Map();
  for(const r of CL.rows){const k=r.sessn?`${r.client}|${r.fleet}|${(r.start||r.end).slice(0,7)}|S`:r.ref?`${r.client}|${r.ref}`:`${r.client}|${r.course}|${r.fleet}|${clWeek(r.start||r.end)}`;if(!M.has(k))M.set(k,{key:k,client:r.client,course:r.course||"Training",fleet:r.fleet,device:r.device,ref:r.sessn?"":r.ref,sessn:r.sessn,rows:[]});const c=M.get(k);c.rows.push(r);if(!c.fleet&&r.fleet)c.fleet=r.fleet;if(!c.device&&r.device)c.device=r.device;if((!c.course||c.course==="Training")&&r.course)c.course=r.course}
@@ -2205,6 +2218,7 @@ function clients(){
   <section class="sec"><div class="ch"><div><h3>Sim hours by client</h3><p class="note">Completed · ${clF.yr}</p></div></div>${hbars(byC)}
    <div class="dleg" style="margin-top:14px"><div><i style="background:${CC.done}"></i>Completed ${clF.yr}<b>${done.length}</b></div><div><i style="background:${CC.sched}"></i>Booked (all upcoming)<b>${upAll.filter(c=>c.status==="BOOKED").length}</b></div><div><i style="background:${CC.need}"></i>In progress<b>${upAll.filter(c=>c.status==="IN PROGRESS").length}</b></div></div></section>
  </div>
+ ${CL.rev&&CL.rev.length?`<section class="sec clrev" style="margin-top:16px"><div class="ch"><div><h3>Revenue${clF.client!=="ALL"?" · "+esc(clF.client):""}</h3><p class="note">From the <b>${esc(CL.rev.map(r=>r.name).join(", "))}</b> tab of your tracker · updates when the Excel changes</p></div></div>${clRevHTML(clF.client,false)||'<p class="note">No revenue rows for this client.</p>'}</section>`:""}
  <div class="bar" style="margin-top:16px"><input id="clq" placeholder="Search crew, course or ref" value="${esc(clF.q)}" aria-label="Search courses">
   <div class="chips">${[["ALL","All"],["BOOKED","Booked"],["IN PROGRESS","In progress"],["COMPLETED","Completed"],["CANCELLED","Cancelled"]].map(([k,l])=>`<button data-cls="${k}" aria-pressed="${clF.st===k}">${l} <span class="cnt">${k==="ALL"?listBase.length:listBase.filter(c=>c.status===k).length}</span></button>`).join("")}</div></div>
  <div class="tbl scroll"><table class="simple cltab"><thead><tr><th>Dates</th><th>Client</th><th>Course</th><th>Fleet</th><th class="r">Crew</th><th class="r">Hours</th><th>Status</th><th></th></tr></thead><tbody>
@@ -2212,6 +2226,25 @@ function clients(){
   ${o&&c.sessn?`<tr class="clsub"><td colspan="8"><table class="simple"><thead><tr>${clSessHead()}</tr></thead><tbody>${c.rows.map((r,i)=>`<tr>${clSessRow(r,i)}</tr>`).join("")}</tbody></table></td></tr>`:o?`<tr class="clsub"><td colspan="8"><table class="simple"><thead><tr><th>Crew</th><th>Role</th><th>Dates</th><th class="r">Sessions</th><th class="r">Ground</th><th class="r">${c.hl}</th><th class="r">PM hrs</th><th>Instructor</th><th>Status</th><th>Remarks</th></tr></thead><tbody>${c.rows.map(r=>`<tr><td><div class="pcell">${avatar(r.trainee||"?")}<b>${esc(r.trainee||"—")}</b></div></td><td>${esc(r.role)}</td><td>${esc(r.start===r.end||!r.end?clD(r.start):clD(r.start)+" – "+clD(r.end))}</td><td class="r">${r.sess||""}</td><td class="r">${r.gnd?clH(r.gnd):""}</td><td class="r">${clH(r.pf)}</td><td class="r">${r.pm?clH(r.pm):""}</td><td>${esc(r.instr)}</td><td>${clPill(r.status)}</td><td>${esc(r.rem)}</td></tr>`).join("")}</tbody></table></td></tr>`:""}`}).join("")||'<tr><td colspan="8">No courses match.</td></tr>'}
  </tbody></table></div>`;
 }
+/* ---- revenue (from the tracker's revenue tab) ---- */
+const clRevCol=(h,re)=>{const c=h.map((x,i)=>[x,i]).filter(([x])=>re.test(x));if(!c.length)return-1;const m=c.find(([x])=>/earn|expect|revenue|amount|value|sar|usd|aed|eur|\$|€/i.test(x));return(m||c[0])[1]};
+function clRevData(client){const out=[];let earned=0,expected=0,found=false,cur="SAR";
+ for(const R of (CL&&CL.rev)||[]){cur=R.cur||cur;for(const b of R.blocks){const ci=clRevCol(b.hdr,/client|customer|operator/i),ei=clRevCol(b.hdr,/earn|complet|actual|invoic|realis|achiev/i),xi=clRevCol(b.hdr,/expect|booked|forecast|pending|pipeline|project|upcoming|planned/i);
+   let rows=b.rows;if(client!=="ALL"&&ci>=0)rows=rows.filter(r=>String(r[ci]??"").trim().toUpperCase()===client.toUpperCase());
+   if(client!=="ALL"&&ci<0&&!new RegExp("\\b"+client.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i").test(b.title+" "+R.name))continue;
+   const isTot=r=>r.some(v=>typeof v==="string"&&/^(grand )?total/i.test(v.trim()));const num=v=>typeof v==="number"?v:typeof v==="string"&&/^[\d,.\s]+$/.test(v.trim())?+v.replace(/[,\s]/g,""):0;
+   if((ei>=0||xi>=0)&&!found){found=true;const tots=rows.filter(isTot),det=rows.filter(r=>!isTot(r));const src=client==="ALL"&&tots.length?tots.slice(-1):det;
+    if(ei>=0)earned+=src.reduce((a,r)=>a+num(r[ei]),0);if(xi>=0)expected+=src.reduce((a,r)=>a+num(r[xi]),0)}
+   out.push({sheet:R.name,title:b.title,hdr:b.hdr,rows})}}
+ return{blocks:out,earned,expected,found,cur}}
+const clMoney=(v,c)=>`${c} ${Math.round(v).toLocaleString("en-GB")}`;
+const clCell=(v,h)=>v==null||v===""?"":typeof v==="number"?(/date/i.test(h)&&v>30000&&v<60000?clD(new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10)):/rate|price|amount|revenue|earn|expect|total|sar|usd|cost|value|fee/i.test(h)?Math.round(v*100)/100===Math.round(v)?Math.round(v).toLocaleString("en-GB"):v.toLocaleString("en-GB",{maximumFractionDigits:2}):String(Math.round(v*100)/100)):/^\d{4}-\d{2}-\d{2}$/.test(v)?clD(v):esc(String(v));
+function clRevHTML(client,forPrint){const D=clRevData(client);if(!D.blocks.length)return"";
+ const isNum=(b,j)=>b.rows.filter(r=>typeof r[j]==="number").length>b.rows.length/2;
+ const tbl=b=>`<table class="simple"><thead><tr>${b.hdr.map((h,j)=>`<th${isNum(b,j)?' class="r"':""}>${esc(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r=>`<tr${r.some(v=>typeof v==="string"&&/^(grand )?total/i.test(v.trim()))?' class="tot"':""}>${b.hdr.map((h,j)=>`<td${isNum(b,j)?' class="r"':""}>${clCell(r[j],h)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+ const kp=D.found?`<div class="${forPrint?"kp":"hero"}">${forPrint?`<div><b>${clMoney(D.earned,D.cur)}</b><span>Earned (completed)</span></div><div><b>${clMoney(D.expected,D.cur)}</b><span>Expected (booked)</span></div><div><b>${clMoney(D.earned+D.expected,D.cur)}</b><span>Total</span></div>`:
+  `<div class="hc"><span class="hi g">✓</span><div><b>${clMoney(D.earned,D.cur)}</b><span>Earned</span><small>completed training</small></div></div><div class="hc"><span class="hi a">⏳</span><div><b>${clMoney(D.expected,D.cur)}</b><span>Expected</span><small>booked / upcoming</small></div></div><div class="hc"><span class="hi b">Σ</span><div><b>${clMoney(D.earned+D.expected,D.cur)}</b><span>Total</span><small>earned + expected</small></div></div>`}</div>`:"";
+ return`${kp}${D.blocks.map(b=>`${b.title||D.blocks.length>1?`<h4 style="margin:12px 0 4px">${esc(b.title||b.sheet)}</h4>`:""}${forPrint?tbl(b):`<div class="tbl scroll">${tbl(b)}</div>`}`).join("")}`}
 /* ---- reports ---- */
 function clDoc(title,body){const w=window.open("","_blank");if(!w){toast("Allow pop-ups for this site to open the report");return}
  const U=f=>new URL(f,location.href).href;
@@ -2255,13 +2288,13 @@ function clSumDlg(){const cs=[...new Set(clCourses().map(c=>c.client))].sort();c
  <label>Client<select name="client"><option value="ALL">All clients</option>${cs.map(c=>`<option ${clF.client===c?"selected":""}>${esc(c)}</option>`).join("")}</select></label>
  <label>From<input type="date" name="from" value="${y}-01-01"></label><label>To<input type="date" name="to" value="${y===today.slice(0,4)?today:y+"-12-31"}"></label>
  <label>Courses<select name="st"><option value="COMPLETED">Completed only</option><option value="ALL">All (booked, running, completed)</option></select></label>
- <label style="grid-column:1/-1"><span><input type="checkbox" name="pages" checked> Add a completion page for each course</span></label>
+ <label style="grid-column:1/-1"><span><input type="checkbox" name="pages" checked> Add a completion page for each course</span></label>${CL&&CL.rev&&CL.rev.length?`<label style="grid-column:1/-1"><span><input type="checkbox" name="rev"> Add the revenue page</span></label>`:""}
  <label style="grid-column:1/-1">Report heading<input name="head" value="${esc(clHead())}"></label>
  <div style="display:flex;gap:8px"><button class="primary" name="go" value="pdf">📄 PDF report</button><button name="go" value="xl">⬇ Excel</button></div></form>`;
  $("#dlg").showModal();$("#clsf").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const go=e.submitter&&e.submitter.value;try{localStorage.setItem("clRepHead",f.get("head")||"")}catch(err){}
-  const sel=clSel(f.get("client"),f.get("from"),f.get("to"),f.get("st"));$("#dlg").close();if(go==="xl")clExcel(sel,f.get("client"),f.get("from"),f.get("to"));else clSummary(sel,f.get("client"),f.get("from"),f.get("to"),!!f.get("pages"))}}
+  const sel=clSel(f.get("client"),f.get("from"),f.get("to"),f.get("st"));$("#dlg").close();if(go==="xl")clExcel(sel,f.get("client"),f.get("from"),f.get("to"));else clSummary(sel,f.get("client"),f.get("from"),f.get("to"),!!f.get("pages"),!!f.get("rev"))}}
 const clSel=(cl,from,to,st)=>clCourses().filter(c=>(cl==="ALL"||c.client===cl)&&c.end>=from&&c.start<=to&&(st==="ALL"||c.status==="COMPLETED")).sort((a,b)=>a.start<b.start?-1:1);
-function clSummary(sel,cl,from,to,pages){const tot=sel.reduce((a,c)=>a+c.pf,0);const G=sel.some(c=>c.gnd),M=sel.some(c=>c.pm);const tG=sel.reduce((a,c)=>a+c.gnd,0),tM=sel.reduce((a,c)=>a+c.pm,0);const clients=[...new Set(sel.map(c=>c.client))];
+function clSummary(sel,cl,from,to,pages,rev){const tot=sel.reduce((a,c)=>a+c.pf,0);const G=sel.some(c=>c.gnd),M=sel.some(c=>c.pm);const tG=sel.reduce((a,c)=>a+c.gnd,0),tM=sel.reduce((a,c)=>a+c.pm,0);const clients=[...new Set(sel.map(c=>c.client))];
  const byM={};for(const c of sel){const m=c.end.slice(0,7);byM[m]=(byM[m]||0)+c.pf}
  const body=`<div class="pg">${clHd()}<h1>Client Training Summary</h1>
  <div class="meta"><div><i>Client</i><b>${esc(cl==="ALL"?"All clients":cl)}</b></div><div><i>Period</i>${clD(from)} – ${clD(to)}</div></div>
@@ -2270,7 +2303,7 @@ function clSummary(sel,cl,from,to,pages){const tot=sel.reduce((a,c)=>a+c.pf,0);c
  ${sel.map(c=>`<tr><td>${esc(clRange(c))}</td>${cl==="ALL"?`<td>${esc(c.client)}</td>`:""}<td>${esc(c.course)}</td><td>${esc(c.ref)}</td><td>${esc(c.fleet)}</td><td class="r">${c.trainees.length}</td>${G?`<td class="r">${clH(c.gnd)}</td>`:""}<td class="r">${clH(c.pf)}</td>${M?`<td class="r">${clH(c.pm)}</td>`:""}<td>${esc(c.status.charAt(0)+c.status.slice(1).toLowerCase())}</td></tr>`).join("")||`<tr><td colspan="8">No courses in this period.</td></tr>`}</tbody>
  <tfoot><tr><td colspan="${cl==="ALL"?5:4}">Total</td><td class="r">${new Set(sel.flatMap(c=>c.trainees.map(t=>c.client+"|"+t))).size}</td>${G?`<td class="r">${clH(tG)}</td>`:""}<td class="r">${clH(tot)}</td>${M?`<td class="r">${clH(tM)}</td>`:""}<td></td></tr></tfoot></table>
  ${Object.keys(byM).length>1?`<table style="width:50%"><thead><tr><th>Month</th><th class="r">PF hrs</th></tr></thead><tbody>${Object.keys(byM).sort().map(m=>`<tr><td>${MON[+m.slice(5)-1].slice(0,1)+MON[+m.slice(5)-1].slice(1).toLowerCase()} ${m.slice(0,4)}</td><td class="r">${clH(byM[m])}</td></tr>`).join("")}</tbody></table>`:""}
- <p class="note">${G||M?"Ground, PF (pilot flying) and PM (pilot monitoring) hours shown separately; monthly totals are PF.":"Simulator PF (pilot flying) hours."} Cancelled trainees are excluded from totals.</p></div>${pages?sel.map(clCoursePage).join(""):""}`;
+ <p class="note">${G||M?"Ground, PF (pilot flying) and PM (pilot monitoring) hours shown separately; monthly totals are PF.":"Simulator PF (pilot flying) hours."} Cancelled trainees are excluded from totals.</p></div>${pages?sel.map(clCoursePage).join(""):""}${rev?`<div class="pg">${clHd()}<h1>Revenue${cl==="ALL"?"":" – "+esc(cl)}</h1><div class="meta"><div><i>Client</i><b>${esc(cl==="ALL"?"All clients":cl)}</b></div><div><i>Source</i>${esc((CL.rev||[]).map(r=>r.name).join(", "))} tab · ${esc(CL.file||"")}</div></div>${clRevHTML(cl,true)}</div>`:""}`;
  clDoc(`Client training summary – ${cl==="ALL"?"All clients":cl} – ${from} to ${to}`,body)}
 async function clExcel(sel,cl,from,to){await loadXLSX();const wb=XLSX.utils.book_new();
  const s1=XLSX.utils.json_to_sheet(sel.map(c=>({Client:c.client,"Course ref":c.ref,Course:c.course,Fleet:c.fleet,Device:c.device,Start:c.start,End:c.end,Trainees:c.trainees.length,"Ground hrs":Math.round(c.gnd*10)/10,"PF hrs":Math.round(c.pf*10)/10,"PM hrs":Math.round(c.pm*10)/10,Status:c.status})));
@@ -2284,7 +2317,7 @@ async function clTemplate(){await loadXLSX();const wb=XLSX.utils.book_new();cons
 async function clHGet(){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction("h").objectStore("h").get("clientfile");q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
 async function clHSet(v){const d=await idb();await new Promise(ok=>{const t=d.transaction("h","readwrite");t.objectStore("h").put(v,"clientfile");t.oncomplete=ok;t.onerror=ok})}
 async function clLoad(buf,name){await loadXLSX();const wb=XLSX.read(buf,{type:"array",cellDates:true});const r=clParse(wb);if(!r.rows.length)throw new Error("No training rows found – check the column headings (trainee, course, start date, PF hrs)");
- const before=CL?CL.rows.length:null;CL={file:name,at:Date.now(),rows:r.rows,sheets:r.sheets};clSave();return{n:r.rows.length,before}}
+ const before=CL?CL.rows.length:null;CL={file:name,at:Date.now(),rows:r.rows,sheets:r.sheets,rev:r.rev||[]};clSave();return{n:r.rows.length,before}}
 async function clLinkFile(){let h;try{[h]=await showOpenFilePicker({types:[{description:"Excel workbook",accept:{"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx",".xlsm"]}}]})}catch(e){return}
  await clHSet(h);clLink=h;clState={};await clSync(true)}
 let clBusy=false;
