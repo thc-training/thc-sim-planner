@@ -2997,7 +2997,7 @@ document.addEventListener("change",async e=>{const t=e.target;if(t.matches&&t.ma
 const CPI=[["lic","Licence"],["elpt","ELPT"],["huet","HUET"],["ff","Fire fighting"]];
 const CPST=["To plan","Planned","Booked","Done","On hold"];
 const cpGrace=(p,k,d)=>(k==="huet"||k==="ff")&&d?curEom(d,1):"";   // HUET/FF: one grace month after the due month
-let cpF={item:"ALL",range:90,st:"open",q:"",fl:"ALL"};
+let cpF={item:"ALL",range:120,st:"open",q:"",fl:"ALL"};
 function cpRows(pool){const lim=add(today,cpF.range);const out=[];
  for(const p of (pool||P).filter(p=>!p.inactive&&(!cpF.fl||cpF.fl==="ALL"||fleetsOf(p).includes(cpF.fl)))){const c=p.cur||{},pl=p.cplan||{};
   for(const[k,n]of CPI){if(cpF.item!=="ALL"&&cpF.item!==k)continue;const d=c[k];const x=pl[k]||{};
@@ -3017,7 +3017,7 @@ function currencyPlan(){const ADM=ROLE()!=="currency";const SH=ADM&&cpSrc==="sha
  $("#view").innerHTML=`${cpSrcBar()}<div class="abk"><div class="abkc bad"><i>Expired</i><b>${cnt(r=>r.st==="Expired"&&r.ps!=="Done")}</b><small>past due and grace</small></div><div class="abkc warn"><i>In grace / critical</i><b>${cnt(r=>(r.st==="In grace"||r.st==="Critical")&&r.ps!=="Done")}</b><small>act now</small></div><div class="abkc"><i>Not planned</i><b>${cnt(r=>r.ps==="To plan"&&r.st!=="Valid")}</b><small>due in ${cpF.range} days</small></div><div class="abkc"><i>Planned / booked</i><b>${cnt(r=>r.ps==="Planned"||r.ps==="Booked")}</b><small>${cnt(r=>r.ok===false)} after the expiry</small></div></div>
  <div class="bar"><div class="chips">${[["ALL","All items"],...CPI].map(([k,n])=>`<button data-cpi="${k}" aria-pressed="${cpF.item===k}">${n}</button>`).join("")}</div>
   <select data-cpfl="1">${["ALL","AW139","H145","H160","H125"].map(f=>`<option value="${f}" ${cpF.fl===f?"selected":""}>${f==="ALL"?"All fleets":f}</option>`).join("")}</select>
-   <select data-cpr="1">${[30,60,90,180,365].map(d=>`<option value="${d}" ${cpF.range===d?"selected":""}>Due in ${d} days</option>`).join("")}</select>
+   <select data-cpr="1">${[[30,"Due in 30 days"],[60,"Due in 60 days"],[90,"Due in 3 months"],[120,"Due in 4 months"],[180,"Due in 6 months"],[365,"Due in 12 months"]].map(([d,l])=>`<option value="${d}" ${cpF.range===d?"selected":""}>${l}</option>`).join("")}</select>
   <select data-cps="1">${[["open","Open items"],["noplan","Not planned"],["hold","On hold"],["all","All incl. done"]].map(([k,l])=>`<option value="${k}" ${cpF.st===k?"selected":""}>${l}</option>`).join("")}</select>
   <input id="cpq" placeholder="Search name or EPN" value="${esc(cpF.q)}"><span style="flex:1"></span>
   <button data-cdopen="1">📊 Dashboard</button><button data-cpx="1">⬇ Planning Excel</button>${SH?"":`<label class="btnlike"><input type="file" id="cpfile" accept=".xlsx,.xlsm" hidden><span class="btnfake">⬆ Import planning</span></label>`}<button data-cpprint="1">📄 Planning report</button></div>
@@ -3128,9 +3128,9 @@ function trkParse(wb){const mon=s=>{s=String(s||"").trim().slice(0,3).toLowerCas
  // Planning sheet
  let plans=0,hasPlan=false;const ws=wb.Sheets["Planning"];
  if(ws){hasPlan=true;const A=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});let hr=-1;for(let i=0;i<10;i++){const r=(A[i]||[]).map(v=>String(v??"").trim().toUpperCase());if(r.includes("PILOT")&&r.includes("ITEM")){hr=i;break}}
-  if(hr>=0){const h=A[hr].map(v=>String(v??"").trim().toUpperCase());const ix=n=>h.findIndex(x=>x.startsWith(n));const cD=ix("DATE"),cI=ix("ITEM"),cP=ix("PILOT"),cE=ix("EPN"),cV=ix("PROVIDER"),cS=ix("STATUS"),cN=ix("NOTE");
+  if(hr>=0){const h=A[hr].map(v=>String(v??"").trim().toUpperCase());const ix=n=>h.findIndex(x=>x.startsWith(n));const cD=h.indexOf("PLANNED DATE")>=0?h.indexOf("PLANNED DATE"):ix("DATE"),cI=ix("ITEM"),cP=ix("PILOT"),cE=ix("EPN"),cV=ix("PROVIDER"),cS=ix("STATUS"),cN=ix("NOTE");
    const byName=[...crew.values()];
-   for(const r of A.slice(hr+1)){if(!r)continue;const nm=String(r[cP]??"").trim(),it=String(r[cI]??"").toUpperCase(),d=clDate(r[cD]);if(!nm||!it)continue;const st=String(r[cS]??"").trim().toUpperCase();if(st==="DONE"||st==="CANCELLED")continue;
+   for(const r of A.slice(hr+1)){if(!r)continue;const nm=String(r[cP]??"").trim(),it=String(r[cI]??"").toUpperCase(),d=clDate(r[cD]);if(!nm||!it)continue;const st=String(r[cS]??"").trim().toUpperCase();if(st==="DONE"||st==="CANCELLED")continue;if(!d&&!st&&!String(r[cV]??"").trim())continue;
     const ep=String(r[cE]??"").trim();const c=byName.find(x=>x.name===nm)||byName.find(x=>ep&&x.epn===ep&&nmClose(x.name,nm))||byName.find(x=>nmClose(x.name,nm)&&nmTok(x.name).length&&nmTok(x.name).every(w=>nmTok(nm).includes(w)));if(!c)continue;
     const ks=[];if(/HUET/.test(it))ks.push("huet");if(/FIRE/.test(it))ks.push("ff");if(/ELPT/.test(it))ks.push("elpt");if(/MEDICAL/.test(it))ks.push("med");if(/LICEN/.test(it))ks.push("lic");
     for(const k of ks){const prev=c.cplan[k];if(prev&&prev.d&&d&&prev.d<=d)continue;c.cplan[k]={d:d||"",loc:String(r[cV]??"").trim(),note:String(r[cN]??"").trim(),st:st==="CONFIRMED"?"Booked":"Planned",xl:1};plans++}}}}
