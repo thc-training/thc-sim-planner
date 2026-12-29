@@ -4224,7 +4224,11 @@ window.simLockVerify=async pw=>{const L=get();if(!L)return false;return await ha
  const L=get();let open=false;try{open=sessionStorage.getItem(SK)==="1"}catch(e){}
  const SCR=/[?&](screen|saver)\b/.test(location.search);
  // one-time workspace link for a colleague: ?workspace=currency&user=Name
- let WSNEW=false;try{const u=new URLSearchParams(location.search);if(u.get("workspace")==="currency"){if(localStorage.getItem("simRole")!=="currency"){localStorage.setItem("simRole","currency");WSNEW=true}const nm=(u.get("user")||"").trim().slice(0,40);if(nm)localStorage.setItem("simName",nm);history.replaceState(null,"",location.pathname)}}catch(e){}
+ let WSNEW=false;try{const u=new URLSearchParams(location.search);if(u.get("workspace")==="currency"){const L0=get();const used=!!L0||(()=>{try{const o=JSON.parse(localStorage.getItem("thc-sim-planner-v1")||"null");return!!(o&&o.pilots&&Object.keys(o.pilots).length)}catch(e){return false}})();
+   // only set up a fresh browser – never switch a browser that already has a login or data
+   if(!used&&localStorage.getItem("simRole")!=="currency"){localStorage.setItem("simRole","currency");WSNEW=true;const nm=(u.get("user")||"").trim().slice(0,40);if(nm)localStorage.setItem("simName",nm)}
+   else if(used&&localStorage.getItem("simRole")!=="currency")setTimeout(()=>{try{toast("This setup link is for a colleague's computer – nothing was changed here")}catch(e){}},1500);
+   history.replaceState(null,"",location.pathname)}}catch(e){}
  if(SCR){document.documentElement.classList.add("screen");show("login");window.simLock=()=>{};
   // desktop screen mode: no login card, cursor hides when idle, double-click = full screen
   let ct;const hide=()=>{document.documentElement.classList.add("nocur")};document.addEventListener("pointermove",()=>{document.documentElement.classList.remove("nocur");clearTimeout(ct);ct=setTimeout(hide,2500)});ct=setTimeout(hide,2500);
