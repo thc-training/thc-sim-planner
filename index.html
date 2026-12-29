@@ -594,7 +594,7 @@ html.noanim .lwsh,html.noanim .lwglow{animation:none!important}
 </div></div>
 <div class="shell">
 <aside class="side" id="side">
- <div class="brand"><img class="thclogo" src="brand/thc-lockup.svg" alt="THC"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12h18M12 3v18"/><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="3"/></svg></div><div><b>Sim Planner</b><small>Training scheduler</small></div></div>
+ <div class="brand"><img class="thclogo" src="brand/thc-lockup.svg" alt="THC"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12h18M12 3v18"/><path d="M7 7l10 10M17 7 7 17"/><circle cx="12" cy="12" r="3"/></svg></div><div><b class="appname">Sim Planner</b><small class="appsub">Training scheduler</small></div></div>
  <div class="slabel">Fleet</div><div id="fleets" aria-label="Fleet"></div>
  <div class="slabel">Menu</div><nav id="nav" aria-label="Main"></nav>
  <div class="sfoot"><div id="syncinfo"></div><button id="briefbtn" data-brief="1">☀ Daily brief</button><button id="themebtn" class="ghost" aria-label="Theme" hidden></button><button id="lockbtn" class="ghost" aria-label="Lock app" hidden>🔒 Lock</button></div>
@@ -1924,6 +1924,12 @@ html.nocur,html.nocur *{cursor:none!important}
 html.screen .scrhint{position:fixed;right:24px;bottom:20px;z-index:20;font:500 11px "InterV",Inter,Tahoma,sans-serif;color:#D2BEAA;letter-spacing:.06em;opacity:.0;animation:scrHint 6s ease 1s 1 both;pointer-events:none}
 @keyframes scrHint{0%,100%{opacity:0}15%,75%{opacity:.85}}
 </style>
+<style>
+html.rolecur #bellbtn,html.rolecur #briefbtn,html.rolecur #kpis,html.rolecur #syncinfo,html.rolecur .gtoast,html.rolecur #greet{display:none!important}
+.cptab input[type=date]{min-width:130px}.cptab select{min-width:100px}.cptab tr.cplate td{background:rgba(235,25,0,.08)}
+.cpb{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.cpb.x{background:rgba(235,25,0,.18);color:#ff6b55}.cpb.w{background:rgba(255,125,50,.2);color:#FF7D32}.cpb.a{background:rgba(255,176,32,.16);color:#ffc04d}.cpb.ok{background:rgba(120,160,255,.14);color:#aab8ff}
+</style>
 <div id="tipbox" hidden></div>
 <div class="scrhint" aria-hidden="true">Double-click or press F11 for full screen</div>
 <div id="toast" role="status" hidden></div>
@@ -2046,7 +2052,7 @@ async function savePilot(p){if(!db)return;const {id,...data}=p;try{await db.doc(
 const newId=()=>"b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 
 /* ---------- shell ---------- */
-const TABS=[["home","Dashboard"],["due","Due list"],["slots","Courses"],["crew","Crew"],["upgrades","Initial TR"],["currency","Crew currency"],["clients","Clients"],["revenue","Revenue"],["settings","Setup"]];
+const TABS=[["home","Dashboard"],["due","Due list"],["slots","Courses"],["crew","Crew"],["upgrades","Initial TR"],["currency","Crew currency"],["cplan","Currency planning"],["clients","Clients"],["revenue","Revenue"],["settings","Setup"]];
 const nowN=(()=>{const t=pd(today);return t.getFullYear()*12+t.getMonth()})();
 const ymOf=s=>{const d=pd(s);return{y:d.getFullYear(),m:d.getMonth()}};
 const KN={REC:"Recurrent",PC:"VFR / IFR / PC"};
@@ -2091,7 +2097,7 @@ function kpis(){
  $("#fleets").innerHTML=FLEETS.map(f=>`<button data-fleet="${f}" aria-pressed="${f===fleet}">${f}</button>`).join("");
  $("#kpis").innerHTML="";
 }
-const ICO={"revenue":"<path d='M4 19h16'/><path d='M7 16v-5M12 16V7M17 16v-8'/>","currency":"<rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='11' r='2.2'/><path d='M5.5 16c.6-1.6 1.9-2.5 3.5-2.5s2.9.9 3.5 2.5'/><path d='M15 10h3M15 13h3'/>","upgrades":"<path d='M12 19V5'/><path d='m5 12 7-7 7 7'/><path d='M5 21h14'/>","clients":"<rect x='3' y='7' width='18' height='13' rx='2'/><path d='M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/><path d='M3 13h18'/>","home":"<rect x='3' y='3' width='7' height='9' rx='1.5'/><rect x='14' y='3' width='7' height='5' rx='1.5'/><rect x='14' y='12' width='7' height='9' rx='1.5'/><rect x='3' y='16' width='7' height='5' rx='1.5'/>","due": "<path d=\"M9 5h6M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1z\"/><path d=\"M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2\"/><path d=\"m9 14 2 2 4-4\"/>", "slots": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2\"/>", "crew": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2\"/>", "settings": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>"};
+const ICO={"cplan":"<rect x='4' y='5' width='16' height='15' rx='2'/><path d='M4 10h16M9 3v4M15 3v4M8 14l2 2 4-4'/>","revenue":"<path d='M4 19h16'/><path d='M7 16v-5M12 16V7M17 16v-8'/>","currency":"<rect x='3' y='5' width='18' height='14' rx='2'/><circle cx='9' cy='11' r='2.2'/><path d='M5.5 16c.6-1.6 1.9-2.5 3.5-2.5s2.9.9 3.5 2.5'/><path d='M15 10h3M15 13h3'/>","upgrades":"<path d='M12 19V5'/><path d='m5 12 7-7 7 7'/><path d='M5 21h14'/>","clients":"<rect x='3' y='7' width='18' height='13' rx='2'/><path d='M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/><path d='M3 13h18'/>","home":"<rect x='3' y='3' width='7' height='9' rx='1.5'/><rect x='14' y='3' width='7' height='5' rx='1.5'/><rect x='14' y='12' width='7' height='9' rx='1.5'/><rect x='3' y='16' width='7' height='5' rx='1.5'/>","due": "<path d=\"M9 5h6M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1z\"/><path d=\"M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2\"/><path d=\"m9 14 2 2 4-4\"/>", "slots": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2\"/>", "crew": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2\"/>", "settings": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z\"/>"};
 const ico=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]||""}</svg>`;
 function sideInfo(){const el=$("#syncinfo");if(!el)return;const n=Object.keys(linkState||{}).length;const ok=Object.values(linkState||{}).filter(v=>v.status==="ok");
  el.innerHTML=n?`<div class="sync ${ok.length===n?"ok":"warn"}"><i></i><span>${ok.length===n?"Excel linked":"Excel needs reconnect"}<small>${ok.length?"checked "+ok[0].at.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"click Allow in the bar"}</small></span></div>`:`<div class="sync"><i></i><span>Excel not linked<small>Setup → Linked Excel</small></span></div>`;
@@ -2889,7 +2895,7 @@ document.addEventListener("click",e=>{const t=e.target;
  if(t.closest("[data-bcopy]")){navigator.clipboard.writeText(briefText(window._brief)).then(()=>toast("Brief copied – paste it into Teams or email"));return}
  if(t.closest("[data-bmail]")){const txt=briefText(window._brief);location.href=`mailto:?subject=${encodeURIComponent("Sim Planner – daily brief "+nice(today))}&body=${encodeURIComponent(txt.slice(0,1800))}`;return}});
 document.addEventListener("change",e=>{if(e.target.id==="bauto")try{localStorage.setItem("briefAuto",e.target.checked?"1":"0")}catch(err){}});
-const autoBrief=()=>{try{if(document.body.classList.contains("locked"))return;if(P.length&&localStorage.getItem("briefAuto")!=="0"&&localStorage.getItem("briefDay")!==today&&!$("#dlg").open)openBrief()}catch(e){}};setTimeout(autoBrief,2500);window.addEventListener("simunlocked",()=>setTimeout(autoBrief,900));
+const autoBrief=()=>{try{if(document.body.classList.contains("locked")||ROLE()==="currency")return;if(P.length&&localStorage.getItem("briefAuto")!=="0"&&localStorage.getItem("briefDay")!==today&&!$("#dlg").open)openBrief()}catch(e){}};setTimeout(autoBrief,2500);window.addEventListener("simunlocked",()=>setTimeout(autoBrief,900));
 /* ================= EXTRAS: welcome PDF, monthly report, instructors, locations, currency, suggest plan ================= */
 const CENTRES_DEF=["THC Training Academy – Riyadh","ADATC – Abu Dhabi","Leonardo Training Academy – Sesto Calende, Italy","CopterSafety – Helsinki","Helisim – Marseille, France"];
 const centres=()=>{try{const v=JSON.parse(localStorage.getItem("centres")||"null");return Array.isArray(v)&&v.length?v:CENTRES_DEF}catch(e){return CENTRES_DEF}};
@@ -2976,6 +2982,122 @@ document.addEventListener("click",async e=>{const f=e.target.closest("[data-curf
  $("#dlg").showModal();const F=$("#renf");F.d.addEventListener("change",()=>{F.x.value=curEom(F.d.value,m)});F.onsubmit=async ev=>{ev.preventDefault();if(!F.x.value)return;await savePilot({...p,cur:{...(p.cur||{}),[k]:F.x.value}});$("#dlg").close();toast(`${esc(n)} for ${esc(p.name)} valid until ${nice(F.x.value)}`);render()}});
 document.addEventListener("change",async e=>{const t=e.target;if(t.matches&&t.matches("[data-o60]")){const p=pById(t.dataset.o60);if(p){await savePilot({...p,over60:t.checked});toast(t.checked?"Medical validity 6 months (60+)":"Medical validity 1 year")}}});
 
+
+/* ---------- Currency planning (HUET · Fire fighting · ELPT · Medical) ---------- */
+const CPI=[["huet","HUET"],["ff","Fire fighting"],["elpt","ELPT"],["med","Medical"]];
+const CPST=["To plan","Planned","Booked","Done","On hold"];
+const cpGrace=(p,k,d)=>(k==="huet"||k==="ff")&&d?curEom(d,1):"";   // HUET/FF: one grace month after the due month
+let cpF={item:"ALL",range:90,st:"open",q:""};
+function cpRows(){const lim=add(today,cpF.range);const out=[];
+ for(const p of P.filter(p=>!p.inactive)){const c=p.cur||{},pl=p.cplan||{};
+  for(const[k,n]of CPI){if(cpF.item!=="ALL"&&cpF.item!==k)continue;const d=c[k];const x=pl[k]||{};
+   if(!d&&!x.d)continue;const g=cpGrace(p,k,d);const last=g||d;
+   const st=!d?"no date":last<today?"Expired":d<today?"In grace":d<=add(today,30)?"Critical":d<=add(today,60)?"Due":d<=lim?"Upcoming":"Valid";
+   if(st==="Valid"&&!x.d)continue;const ps=x.st||(x.d?"Planned":"To plan");
+   if(cpF.st==="open"&&(ps==="Done"))continue;if(cpF.st==="noplan"&&ps!=="To plan")continue;if(cpF.st==="hold"&&ps!=="On hold")continue;
+   if(cpF.q&&!`${p.name} ${p.epn}`.toLowerCase().includes(cpF.q.toLowerCase()))continue;
+   out.push({p,k,n,d,g,st,x,ps,days:d?Math.round((pd(d)-pd(today))/864e5):null,ok:x.d?(x.d<=(g||d)):null})}}
+ return out.sort((a,b)=>(a.d||"9")<(b.d||"9")?-1:1)}
+function currencyPlan(){const R=cpRows();const all=(()=>{const s=cpF;const o={...s};cpF={...s,st:"all",item:"ALL"};const r=cpRows();cpF=o;return r})();
+ const cnt=f=>all.filter(f).length;
+ const badge=s=>`<span class="cpb ${s==="Expired"?"x":s==="In grace"||s==="Critical"?"w":s==="Due"?"a":"ok"}">${s}</span>`;
+ $("#view").innerHTML=`<div class="abk"><div class="abkc bad"><i>Expired</i><b>${cnt(r=>r.st==="Expired"&&r.ps!=="Done")}</b><small>past due and grace</small></div><div class="abkc warn"><i>In grace / critical</i><b>${cnt(r=>(r.st==="In grace"||r.st==="Critical")&&r.ps!=="Done")}</b><small>act now</small></div><div class="abkc"><i>Not planned</i><b>${cnt(r=>r.ps==="To plan"&&r.st!=="Valid")}</b><small>due in ${cpF.range} days</small></div><div class="abkc"><i>Planned / booked</i><b>${cnt(r=>r.ps==="Planned"||r.ps==="Booked")}</b><small>${cnt(r=>r.ok===false)} after the expiry</small></div></div>
+ <div class="bar"><div class="chips">${[["ALL","All items"],...CPI].map(([k,n])=>`<button data-cpi="${k}" aria-pressed="${cpF.item===k}">${n}</button>`).join("")}</div>
+  <select data-cpr="1">${[30,60,90,180,365].map(d=>`<option value="${d}" ${cpF.range===d?"selected":""}>Due in ${d} days</option>`).join("")}</select>
+  <select data-cps="1">${[["open","Open items"],["noplan","Not planned"],["hold","On hold"],["all","All incl. done"]].map(([k,l])=>`<option value="${k}" ${cpF.st===k?"selected":""}>${l}</option>`).join("")}</select>
+  <input id="cpq" placeholder="Search name or EPN" value="${esc(cpF.q)}"><span style="flex:1"></span>
+  <button data-cpx="1">⬇ Planning Excel</button><label class="btnlike"><input type="file" id="cpfile" accept=".xlsx,.xlsm" hidden><span class="btnfake">⬆ Import planning</span></label><button data-cpprint="1">📄 Planning report</button></div>
+ <div class="tbl scroll"><table class="simple cptab"><thead><tr><th>Crew</th><th>Item</th><th>Expiry / due</th><th>Grace until</th><th>Days</th><th>Status</th><th>Planned date</th><th>Course / provider</th><th>Plan status</th><th>Note</th><th></th></tr></thead><tbody>
+ ${R.map(r=>{const key=`${esc(r.p.id)}|${r.k}`;return`<tr class="${r.ok===false?"cplate":""}"><td><button class="lnk" data-pilot="${esc(r.p.id)}">${esc(r.p.name)}</button><small>${esc(r.p.epn||"")} · ${esc(fleetsOf(r.p).join("/"))}${r.p.nat?" · "+esc(r.p.nat):""}</small></td><td>${esc(r.n)}${r.k==="elpt"&&r.p.curx&&r.p.curx.elptLvl?` <small>L${esc(r.p.curx.elptLvl)}</small>`:""}</td><td>${r.d?nice(r.d):"—"}</td><td>${r.g?nice(r.g):'<span class="note">no grace</span>'}</td><td class="r">${r.days==null?"":r.days}</td><td>${badge(r.st)}</td>
+  <td><input type="date" data-cpd="${key}" value="${esc(r.x.d||"")}">${r.ok===false?'<small class="red" style="display:block">after expiry</small>':""}</td><td><input data-cpl="${key}" value="${esc(r.x.loc||"")}" placeholder="Course / provider" style="min-width:140px"></td>
+  <td><select data-cpst="${key}">${CPST.map(s=>`<option ${r.ps===s?"selected":""}>${s}</option>`).join("")}</select></td><td><input data-cpn="${key}" value="${esc(r.x.note||"")}" style="min-width:140px"></td><td><button class="sm primary" data-cpdone="${key}" title="Record as completed and set the new expiry">✓ Done</button></td></tr>`}).join("")||`<tr><td colspan="11" class="note">Nothing ${cpF.st==="open"?"open ":""}in this range.</td></tr>`}</tbody></table></div>
+ <p class="note">Rules: HUET and fire fighting every 2 years, due at the end of the month, with one grace month. ELPT exact date, no grace (Level 4 = 3 years, Level 5 = 6 years, Level 6 = no expiry) – after an ELPT renewal the licence must be updated with GACA. Medical 1 year, 6 months if the pilot is 60 or over. A planned date after the expiry is flagged red.</p>`;
+ const q=$("#cpq");if(q)q.oninput=()=>{cpF.q=q.value;clearTimeout(q._t);q._t=setTimeout(()=>{const pos=q.selectionStart;render();const n=$("#cpq");if(n){n.focus();n.setSelectionRange(pos,pos)}},250)}}
+async function cpSet(key,patch){const[id,k]=key.split("|");const p=pById(id);if(!p)return;const pl={...(p.cplan||{})};const x={...(pl[k]||{}),...patch};
+ if(patch.d!==undefined&&patch.d&&(!x.st||x.st==="To plan"))x.st="Planned";if(patch.d===""&&x.st==="Planned")x.st="To plan";pl[k]=x;await savePilot({...p,cplan:pl})}
+document.addEventListener("change",async e=>{const t=e.target;if(!t.dataset)return;
+ if(t.dataset.cpd){await cpSet(t.dataset.cpd,{d:t.value});render();return}
+ if(t.dataset.cpl){await cpSet(t.dataset.cpl,{loc:t.value.trim()});return}
+ if(t.dataset.cpn){await cpSet(t.dataset.cpn,{note:t.value.trim()});return}
+ if(t.dataset.cpst){if(t.value==="Done"){cpDone(t.dataset.cpst);return}await cpSet(t.dataset.cpst,{st:t.value});render();return}
+ if(t.dataset.cpr){cpF.range=+t.value;render();return}if(t.dataset.cps){cpF.st=t.value;render();return}
+ if(t.id==="cpfile"&&t.files[0]){const f=t.files[0];t.value="";cpImport(f);return}
+ if(t.id==="trkfile"&&t.files[0]){const f=t.files[0];t.value="";trkImport(f);return}});
+document.addEventListener("click",e=>{const t=e.target;const i=t.closest("[data-cpi]");if(i){cpF.item=i.dataset.cpi;render();return}
+ const d=t.closest("[data-cpdone]");if(d){cpDone(d.dataset.cpdone);return}if(t.closest("[data-cpx]")){cpExcel();return}if(t.closest("[data-cpprint]")){cpPrint();return}});
+function cpNewExp(p,k,done,lvl){if(k==="elpt"){const L=+lvl||4;if(L>=6)return"";const d=pd(done);d.setFullYear(d.getFullYear()+(L===5?6:3));d.setDate(d.getDate()-1);return fd(d)}return curEom(done,curMonths(p,k))}
+function cpDone(key){const[id,k]=key.split("|");const p=pById(id);if(!p)return;const n=(CPI.find(c=>c[0]===k)||[k,k])[1];const pl=(p.cplan||{})[k]||{};const d0=pl.d&&pl.d<=today?pl.d:today;
+ D=null;QK=null;PB=null;$("#dlgT").textContent=`${n} completed – ${p.name}`;
+ $("#dlgB").innerHTML=`<form id="cpdf" class="f"><label>Date completed<input type="date" name="d" value="${d0}" max="${today}" required></label>${k==="elpt"?`<label>ELPT level<select name="l">${[4,5,6].map(l=>`<option ${(+((p.curx||{}).elptLvl)||4)===l?"selected":""}>${l}</option>`).join("")}</select></label>`:""}<label>New expiry<input type="date" name="x" value="${cpNewExp(p,k,d0,(p.curx||{}).elptLvl)}"></label>
+ <p class="note" style="grid-column:1/-1;margin:0">${k==="elpt"?"ELPT: exact date, no grace. Level 4 = 3 years, Level 5 = 6 years, Level 6 = no expiry. The pilot's licence must then be updated with GACA – it is added to the licence update list.":k==="med"?`Medical valid ${p.over60?"6 months (pilot is 60+)":"1 year"}.`:"Valid 2 years – due at the end of that month, then one grace month."}</p><div style="grid-column:1/-1"><button class="primary">Save</button></div></form>`;
+ $("#dlg").showModal();const F=$("#cpdf");const upd=()=>{F.x.value=cpNewExp(p,k,F.d.value,F.l?F.l.value:0)};F.d.onchange=upd;if(F.l)F.l.onchange=upd;
+ F.onsubmit=async ev=>{ev.preventDefault();const cur={...(p.cur||{}),[k]:F.x.value||""};const curx={...(p.curx||{})};curx[k+"Done"]=F.d.value;if(k==="elpt"){curx.elptLvl=+F.l.value;curx.elptTest=F.d.value;curx.gaca="To submit"}
+  const plan={...(p.cplan||{})};const hist=[...(p.chist||[]),{k,d:F.d.value,x:F.x.value,loc:pl.loc||""}].slice(-60);delete plan[k];
+  await savePilot({...p,cur,curx,cplan:plan,chist:hist});$("#dlg").close();toast(`${esc(n)} for ${esc(p.name)} recorded · valid until ${F.x.value?nice(F.x.value):"no expiry"}`);render()}}
+function cpSheetRows(){const o={...cpF};cpF={...o,item:"ALL",st:"all",range:3650,q:""};const r=cpRows();cpF=o;return r}
+async function cpExcel(){await loadXLSX();const wb=XLSX.utils.book_new();const rows=cpSheetRows();
+ const pr=rows.map(r=>({Fleet:fleetsOf(r.p).join("/"),Name:r.p.name,EPN:r.p.epn||"",Nationality:r.p.nat||"",Item:r.n,"Expiry / due":r.d?pd(r.d):"","Grace until":r.g?pd(r.g):"",Status:r.st,"Planned date":r.x.d?pd(r.x.d):"","Course / provider":r.x.loc||"","Plan status":r.ps,Note:r.x.note||""}));
+ const ws=XLSX.utils.json_to_sheet(pr.length?pr:[{Info:"Nothing to plan"}],{cellDates:true});ws["!cols"]=[8,28,9,13,14,13,13,11,13,22,12,30].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,"Planning");
+ const cr=P.filter(p=>!p.inactive).sort((a,b)=>a.name.localeCompare(b.name)).map(p=>{const c=p.cur||{},x=p.curx||{};return{Fleet:fleetsOf(p).join("/"),Role:p.role||"",Name:p.name,EPN:p.epn||"",Nationality:p.nat||"","Licence no":x.licNo||"","Licence expiry":c.lic?pd(c.lic):(/saudi/i.test(p.nat||"")?"No expiry":""),"ELPT test":x.elptTest?pd(x.elptTest):"","ELPT level":x.elptLvl||"","ELPT expiry":c.elpt?pd(c.elpt):"","GACA licence update":x.gaca||"","HUET done":x.huetDone?pd(x.huetDone):"","HUET due":c.huet?pd(c.huet):"","Fire fighting done":x.ffDone?pd(x.ffDone):"","Fire fighting due":c.ff?pd(c.ff):"","Medical expiry":c.med?pd(c.med):"","60+":p.over60?"Yes":""}});
+ const w2=XLSX.utils.json_to_sheet(cr,{cellDates:true});w2["!cols"]=[8,6,28,9,13,12,13,12,9,12,16,12,12,14,14,13,5].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,w2,"Crew currency");
+ const sm=[];for(const[k,n]of CPI){const r=rows.filter(x=>x.k===k&&x.ps!=="Done");sm.push({Item:n,Expired:r.filter(x=>x.st==="Expired").length,"In grace":r.filter(x=>x.st==="In grace").length,Critical:r.filter(x=>x.st==="Critical").length,Due:r.filter(x=>x.st==="Due").length,Upcoming:r.filter(x=>x.st==="Upcoming").length,"Not planned":r.filter(x=>x.ps==="To plan"&&x.st!=="Valid").length,Planned:r.filter(x=>x.ps==="Planned"||x.ps==="Booked").length})}
+ const w3=XLSX.utils.json_to_sheet(sm);w3["!cols"]=[14,9,9,9,7,10,12,9].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,w3,"Summary");
+ const w4=XLSX.utils.json_to_sheet([{Rule:"HUET",Validity:"2 years",Grace:"1 month after the due month"},{Rule:"Fire fighting",Validity:"2 years",Grace:"1 month after the due month"},{Rule:"ELPT",Validity:"Level 4 = 3 years · Level 5 = 6 years · Level 6 = no expiry",Grace:"None – exact date; update the licence with GACA after renewal"},{Rule:"Medical",Validity:"1 year (6 months if 60 or over)",Grace:"None"},{Rule:"How to use",Validity:"Edit Planned date, Course / provider, Plan status and Note on the Planning sheet, then Import planning in the app.",Grace:""}]);w4["!cols"]=[{wch:14},{wch:60},{wch:50}];XLSX.utils.book_append_sheet(wb,w4,"Rules");
+ XLSX.writeFile(wb,`THC_Crew_Currency_Planning_${today}.xlsx`,{cellDates:true});toast("Planning Excel downloaded")}
+async function cpImport(file){await loadXLSX();const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});const ws=wb.Sheets["Planning"]||wb.Sheets[wb.SheetNames[0]];const A=XLSX.utils.sheet_to_json(ws,{raw:true,defval:""});
+ let n=0,miss=0;const MEM=new Map();const getP=x=>MEM.get(x.id)||x;const ik=s=>{s=String(s||"").toLowerCase();return/huet/.test(s)?"huet":/fire/.test(s)?"ff":/elpt|english/.test(s)?"elpt":/medical/.test(s)?"med":""};
+ for(const r of A){const k=ik(r.Item);if(!k)continue;const ep=String(r.EPN||"").trim();const p0=findCrew(ep,String(r.Name||""));if(!p0){miss++;continue}const p=getP(p0);
+  const pl={...(p.cplan||{})};const x={...(pl[k]||{})};const d=clDate(r["Planned date"]);x.d=d||"";x.loc=String(r["Course / provider"]||"").trim();x.note=String(r.Note||"").trim();const st=CPST.find(s=>s.toLowerCase()===String(r["Plan status"]||"").trim().toLowerCase());x.st=st&&st!=="Done"?st:(x.d?"Planned":"To plan");pl[k]=x;const np={...p,cplan:pl};MEM.set(p.id,np);await savePilot(np);n++}
+ toast(`Planning imported · ${n} rows${miss?` · ${miss} crew not found`:""}`);render()}
+function cpPrint(){const rows=cpRows();const by=CPI.map(([k,n])=>[n,rows.filter(r=>r.k===k)]).filter(([,r])=>r.length);
+ clDoc(`Crew currency planning ${today}`,`<div class="pg">${clHd()}<h1>Crew Currency – Planning</h1><div class="meta"><div><i>Items</i>${cpF.item==="ALL"?"HUET · Fire fighting · ELPT · Medical":esc((CPI.find(c=>c[0]===cpF.item)||[])[1]||"")}</div><div><i>Range</i>Due in the next ${cpF.range} days</div><div><i>As of</i>${clD(today)}</div><div><i>Rows</i>${rows.length}</div></div>
+ ${by.map(([n,r])=>`<h3>${esc(n)} (${r.length})</h3><table><thead><tr><th>Crew</th><th>EPN</th><th>Fleet</th><th>Expiry / due</th><th>Grace</th><th>Status</th><th>Planned</th><th>Course / provider</th><th>Plan</th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(x.p.name)}</td><td>${esc(x.p.epn||"")}</td><td>${esc(fleetsOf(x.p).join("/"))}</td><td>${x.d?clD(x.d):""}</td><td>${x.g?clD(x.g):"–"}</td><td class="${x.st==="Expired"?"red":""}">${x.st}</td><td>${x.x.d?clD(x.x.d):""}</td><td>${esc(x.x.loc||"")}</td><td>${x.ps}</td></tr>`).join("")}</tbody></table>`).join("")||'<p class="note">Nothing to plan in this range.</p>'}</div>`)}
+
+const nmTok=s=>String(s||"").toLowerCase().replace(/[^a-z\u0600-\u06ff ]/g," ").split(/\s+/).filter(w=>w.length>2&&!/^(al|bin|abdul)$/.test(w));
+const nmClose=(a,b)=>{const A=nmTok(a),B=new Set(nmTok(b));return A.some(w=>B.has(w))};
+/* EPN + name: some EPNs are shared by mistake, so an EPN match only counts when the names agree */
+function findCrew(ep,nm,pool){pool=pool||P;const byE=ep?pool.filter(x=>String(x.epn||"")===ep):[];const ok=byE.filter(x=>nmClose(x.name,nm));if(ok.length)return ok[0];if(byE.length&&!nm)return byE[0];return nm?matchPilot(nm):null}
+/* import THC_Crew_Currency_Tracker.xlsx (AW139 / H145 / H160 Crew sheets) */
+async function trkImport(file){await loadXLSX();const wb=XLSX.read(await file.arrayBuffer(),{type:"array",cellDates:true});
+ const mon=s=>{s=String(s||"").trim().slice(0,3).toLowerCase();const i=MON.findIndex(m=>m.toLowerCase().startsWith(s));return i>=0?MON[i]:""};
+ const dt=v=>{const d=clDate(v);return d||""};let nNew=0,nUpd=0,sheets=0;const seen=new Set();const MEM=new Map();
+ for(const sn of wb.SheetNames){const fm=sn.match(/(AW139|H145|H160|H125)\s*crew/i);if(!fm)continue;const fl=fm[1].toUpperCase();const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});
+  let hr=-1;for(let i=0;i<12;i++){const r=(A[i]||[]).map(v=>String(v??"").trim().toUpperCase());if(r.includes("NAME")&&r.includes("EPN")){hr=i;break}}if(hr<0)continue;sheets++;
+  const g=[],sub=(A[hr+1]||[]).map(v=>String(v??"").trim().toUpperCase());let cur="";(A[hr]||[]).forEach((v,j)=>{if(v!=null&&String(v).trim())cur=String(v).trim().toUpperCase();g[j]=cur});for(let j=(A[hr]||[]).length;j<sub.length;j++)g[j]=cur;
+  const col=(G,S)=>{for(let j=0;j<Math.max(g.length,sub.length);j++)if((g[j]||"").includes(G)&&(S==null?!sub[j]:(sub[j]||"").includes(S)))return j;return -1};
+  const C={role:col("ROLE"),epn:col("EPN"),name:col("NAME"),base:col("BASE MONTH"),nat:col("NATIONALITY"),email:col("EMAIL"),licNo:col("LICENSE","LICENSE NO"),licExp:col("LICENSE","AS ON"),licPl:col("LICENSE","PLANNED"),
+   elT:col("ELPT","TEST"),elL:col("ELPT","LEVEL"),elX:col("ELPT","EXPIRY (EXACT"),elPl:col("ELPT","PLANNED"),elOn:col("ELPT","ON LICENSE"),elG:col("ELPT","SUBMITTED"),
+   huD:col("HUET","CONDUCTED"),huX:col("HUET","DUE"),huPl:col("HUET","PLANNED"),ffD:col("FIRE","CONDUCTED"),ffX:col("FIRE","DUE"),ffPl:col("FIRE","PLANNED"),meX:col("MEDICAL","EXPIRY"),mePl:col("MEDICAL","PLANNED")};
+  for(const r of A.slice(hr+2)){if(!r)continue;const nm=C.name>=0?String(r[C.name]??"").trim():"";const ep=C.epn>=0?String(r[C.epn]??"").trim():"";if(!nm||/^#|^name$/i.test(nm))continue;
+   const key=(ep||"")+"|"+nmTok(nm).join(" ");let p=MEM.get(key)||findCrew(ep,nm,P);if(p&&!MEM.has(key)&&[...MEM.values()].some(v=>v.id===p.id))p=null;const isNew=!p;
+   if(!p)p={id:"p"+(ep||"").replace(/\W/g,"")+Math.random().toString(36).slice(2,6),name:nm,epn:ep,role:C.role>=0?String(r[C.role]||"").trim():"",base:C.base>=0?mon(r[C.base]):"",nat:C.nat>=0?String(r[C.nat]||"").trim():"",email:C.email>=0?String(r[C.email]||"").trim():"",recManual:false,pcManual:false,fleets:[fl]};
+   else p={...p,fleets:[...new Set([...fleetsOf(p),fl])],nat:p.nat||(C.nat>=0?String(r[C.nat]||"").trim():""),role:p.role||(C.role>=0?String(r[C.role]||"").trim():"")};
+   if(seen.has(key)){/* dual-fleet crew: dates already read from the first sheet */MEM.set(key,p);await savePilot(p);continue}seen.add(key);
+   const c={...(p.cur||{})},x={...(p.curx||{})},pl={...(p.cplan||{})};const v=j=>j>=0?r[j]:null;
+   if(C.licNo>=0&&v(C.licNo))x.licNo=String(v(C.licNo)).trim();const le=dt(v(C.licExp));if(le)c.lic=le;
+   const et=dt(v(C.elT)),el=+v(C.elL)||0,ex=dt(v(C.elX));if(et)x.elptTest=et;if(el)x.elptLvl=el;if(ex)c.elpt=ex;else if(et&&el&&el<6){c.elpt=cpNewExp(p,"elpt",et,el)}const eo=dt(v(C.elOn));if(eo)x.elptOnLic=eo;if(v(C.elG))x.gaca="Submitted "+(dt(v(C.elG))||"");
+   const hd=dt(v(C.huD)),hx=dt(v(C.huX));if(hd)x.huetDone=hd;if(hx)c.huet=hx;else if(hd)c.huet=curEom(hd,24);
+   const fd0=dt(v(C.ffD)),fx=dt(v(C.ffX));if(fd0)x.ffDone=fd0;if(fx)c.ff=fx;else if(fd0)c.ff=curEom(fd0,24);
+   const mx=dt(v(C.meX));if(mx)c.med=mx;
+   for(const[k,j]of[["elpt",C.elPl],["huet",C.huPl],["ff",C.ffPl],["med",C.mePl]]){const d=dt(v(j));if(d&&!(pl[k]&&pl[k].d))pl[k]={...(pl[k]||{}),d,st:"Planned"}}
+   const np={...p,cur:c,curx:x,cplan:pl};MEM.set(key,np);await savePilot(np);isNew?nNew++:nUpd++}}
+ if(!sheets){toast("No crew sheets found – the file needs sheets named like “AW139 Crew”, “H145 Crew”, “H160 Crew”");return}
+ toast(`Tracker imported · ${nNew} new crew · ${nUpd} updated`);if(typeof logEvt==="function")try{logEvt("Crew currency tracker imported")}catch(e){}view="cplan";render()}
+/* ---------- workspace role: crew currency only ---------- */
+const ROLE=()=>{try{return localStorage.getItem("simRole")||"full"}catch(e){return"full"}};
+async function rolePinHash(pin){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("thc-role|"+pin));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function roleSet(r){if(r==="currency"){const a=prompt("Set an admin PIN (at least 4 digits).\nYou will need it to switch this browser back to the full app.");if(!a||a.length<4){toast("No PIN set – nothing changed");return}const b=prompt("Enter the PIN again");if(a!==b){toast("PINs don't match – nothing changed");return}
+  localStorage.setItem("simRolePin",await rolePinHash(a));localStorage.setItem("simRole","currency");view="cplan";toast("This browser now shows Crew currency only");location.reload()}
+ else{const h=localStorage.getItem("simRolePin");if(h){const a=prompt("Admin PIN to switch back to the full app");if(a==null)return;if(await rolePinHash(a)!==h){toast("Wrong PIN");return}}localStorage.setItem("simRole","full");localStorage.removeItem("simRolePin");toast("Full app restored");location.reload()}}
+document.addEventListener("click",e=>{const r=e.target.closest("[data-role]");if(r)roleSet(r.dataset.role)});
+
+function settingsR(){settings();const RC=ROLE()==="currency";const v=$("#view");
+ const ws=`<div class="sec" id="wssec"><h3>${RC?"Crew currency workspace":"Workspace for a colleague"}</h3>${RC?`<p>This browser shows <b>Crew currency</b> and <b>Currency planning</b> only.</p><div class="row"><label class="btnlike"><input type="file" id="trkfile" accept=".xlsx,.xlsm" hidden><span class="btnfake primary">⬆ Import crew currency tracker</span></label><button data-role="full">Switch to the full app (admin PIN)</button></div><p class="note" style="margin-top:6px">Import reads <i>THC_Crew_Currency_Tracker.xlsx</i> (sheets AW139 Crew, H145 Crew, H160 Crew): crew, licence, ELPT, HUET, fire fighting, medical and planned dates. You can import again at any time – dates are updated, plans you made in the app are kept.</p>`:
+ `<p>Set up this browser for a colleague who only handles <b>crew currency and planning</b> (HUET, fire fighting, ELPT, medical). He will see only Crew currency, Currency planning and a short Setup page. You set an admin PIN that is needed to switch back.</p><div class="row"><button class="primary" data-role="currency">Switch this browser to Crew currency only</button><label class="btnlike"><input type="file" id="trkfile" accept=".xlsx,.xlsm" hidden><span class="btnfake">⬆ Import crew currency tracker</span></label></div><p class="note" style="margin-top:6px">Do this on <b>his</b> computer. His data stays in his browser – he does not see your crew, bookings, clients or revenue.</p>`}</div>`;
+ v.insertAdjacentHTML("afterbegin",ws);
+ if(RC){[...v.children].forEach(el=>{if(el.id==="wssec")return;const keep=el.id==="secsec"||el.querySelector("#bkbox,#jsonfile");if(!keep)el.remove()});
+  const cs=v.querySelector("#curfile");if(cs){const sec=cs.closest(".sec");if(sec)sec.remove()}}}
+
 function currencyView(){const act=P.filter(p=>!p.inactive);const hasD=p=>p.cur&&Object.values(p.cur).some(Boolean);if(curF===null)curF=act.some(hasD)?"dates":"all";const soon=curItems(60);const soonIds=new Set(soon.map(x=>x.p.id));
  const minD=p=>Object.values(p.cur||{}).filter(Boolean).sort()[0]||"9999";
  const ps=act.filter(p=>(!curQ||`${p.name} ${p.epn}`.toLowerCase().includes(curQ.toLowerCase()))&&(curF==="all"||(curF==="dates"&&hasD(p))||(curF==="soon"&&soonIds.has(p.id)))).sort((a,b)=>curF==="all"?a.name.localeCompare(b.name):(minD(a)<minD(b)?-1:minD(a)>minD(b)?1:a.name.localeCompare(b.name)));
@@ -3035,12 +3157,13 @@ document.addEventListener("click",async e=>{const t=e.target;let L=centres().sli
 
 function render(){
  kpis();
- $("#nav").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k||(view==="pilot"&&k===(backTo.view||"crew"))}">${ico(k)}<span>${l}</span></button>`).join("");
- const PT={revenue:["Revenue","Confidential · client training revenue from your tracker"],home:["Dashboard",`Training overview · ${fleet} · ${pd(today).toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"})}`],due:["Due list",`Training due in the next ${dRange} months · ${fleet}`],slots:["Courses",`Weekly course slots · ${fleet}`],crew:["Crew",`${FP().length} active pilots · ${fleet}`],settings:["Setup","Data, imports and planning rules"],instr:["Instructors","Sessions per instructor and double-booking check"],currency:["Crew currency","Licence, medical, ELPT, HUET and fire-fighting expiry dates"],upgrades:["Initial Type Rating","Where every initial TR pilot stands – ground school, sim, line training, IOE / GACA"],clients:["Client training","PSS, SRA and other clients · simulator hours"],pilot:["Pilot profile",fleet],sched:["Planning board",fleet],dash:["Plan",fleet],booked:["Booked",fleet]};
+ const RT=ROLE()==="currency"?["cplan","currency","settings"]:null;if(RT&&!RT.includes(view))view="cplan";document.documentElement.classList.toggle("rolecur",!!RT);if(RT){const an=document.querySelector(".appname"),as=document.querySelector(".appsub");if(an)an.textContent="Crew Currency";if(as)as.textContent="HUET · FF · ELPT · Medical"}
+ $("#nav").innerHTML=TABS.filter(([k])=>!RT||RT.includes(k)).map(([k,l])=>`<button data-tab="${k}" aria-current="${view===k||(view==="pilot"&&k===(backTo.view||"crew"))}">${ico(k)}<span>${l}</span></button>`).join("");
+ const PT={revenue:["Revenue","Confidential · client training revenue from your tracker"],home:["Dashboard",`Training overview · ${fleet} · ${pd(today).toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"})}`],due:["Due list",`Training due in the next ${dRange} months · ${fleet}`],slots:["Courses",`Weekly course slots · ${fleet}`],crew:["Crew",`${FP().length} active pilots · ${fleet}`],settings:["Setup","Data, imports and planning rules"],instr:["Instructors","Sessions per instructor and double-booking check"],currency:["Crew currency","Licence, medical, ELPT, HUET and fire-fighting expiry dates"],cplan:["Currency planning","HUET · fire fighting · ELPT · medical – what is due and when it is planned"],upgrades:["Initial Type Rating","Where every initial TR pilot stands – ground school, sim, line training, IOE / GACA"],clients:["Client training","PSS, SRA and other clients · simulator hours"],pilot:["Pilot profile",fleet],sched:["Planning board",fleet],dash:["Plan",fleet],booked:["Booked",fleet]};
  const pt=PT[view]||PT.due;{const w=String(pt[0]).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).split(" ");$("#ptitle").innerHTML=w.length>1?w.slice(0,-1).join(" ")+" <em>"+w[w.length-1]+"</em>":"<em>"+w[0]+"</em>"}$("#psub").textContent=pt[1];document.title=pt[0]+" · Sim Planner";
  sideInfo();document.body.classList.remove("navopen");
- if(!P.length&&!["settings","clients","revenue","upgrades","instr","currency"].includes(view)){$("#view").innerHTML=`<div class="sec"><h3>Welcome – load your data</h3><p>This planner keeps everything in this browser. Go to <b>Settings → Import backup</b> and choose your backup file, then import your slot booking workbook.</p><button class="primary" id="gotoset">Open Settings</button></div>`;return}
- ({home:homeDash,due:dueList,sched,dash,slots,booked,crew,pilot:profile,rotation,settings,clients,revenue:revenueView,upgrades,instr:instructors,currency:currencyView}[view]||homeDash)();try{if(view==="home")greetCard();nUpdate()}catch(e){console.warn(e)}
+ if(!P.length&&!["settings","clients","revenue","upgrades","instr","currency","cplan"].includes(view)){$("#view").innerHTML=`<div class="sec"><h3>Welcome – load your data</h3><p>This planner keeps everything in this browser. Go to <b>Settings → Import backup</b> and choose your backup file, then import your slot booking workbook.</p><button class="primary" id="gotoset">Open Settings</button></div>`;return}
+ ({home:homeDash,due:dueList,sched,dash,slots,booked,crew,pilot:profile,rotation,settings:settingsR,clients,revenue:revenueView,upgrades,instr:instructors,currency:currencyView,cplan:currencyPlan}[view]||homeDash)();try{if(view==="home")greetCard();nUpdate()}catch(e){console.warn(e)}
 }
 $("#fleets").addEventListener("click",e=>{const b=e.target.closest("[data-fleet]");if(!b)return;fleet=b.dataset.fleet;try{localStorage.setItem("fleet",fleet)}catch(err){}month=null;render()});
 $("#nav").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;slotsScrolled=false;go(t.dataset.tab)});
@@ -3694,7 +3817,7 @@ function greetCard(){const nm=userName();const seen=nSeen();const act=NT.filter(
  const sum=act?`You have <b>${act}</b> item${act>1?"s":""} that need${act>1?"":"s"} attention today.`:"Everything is on track today. ✨";
  $("#view").insertAdjacentHTML("afterbegin",`<div class="sec greet"><div><h2>${greetWord()}${nm?`, <em>${esc(nm)}</em>`:""} <span class="gwave">${greetIcon()}</span></h2><p>${new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})} · ${sum}</p></div>
  <div class="gch"><button class="${exp?"bad":"ok"}" data-gch="due"><b>${exp}</b>expired</button><button class="${act?"warn":"ok"}" data-gch="bell"><b>${act}</b>to action</button><button class="info" data-gch="bell"><b>${wk}</b>starting this week</button><button class="info" data-gch="bell"><b>${nw}</b>new alerts</button></div></div>`)}
-function greetToast(){try{if(sessionStorage.getItem("greeted"))return;sessionStorage.setItem("greeted","1")}catch(e){}
+function greetToast(){try{if(sessionStorage.getItem("greeted")||ROLE()==="currency")return;sessionStorage.setItem("greeted","1")}catch(e){}
  NT=nBuild();const seen=nSeen();const nw=NT.filter(x=>!seen.has(x.id)).length;const nm=userName();
  const t=document.createElement("div");t.id="gtoast";t.setAttribute("role","status");t.innerHTML=`<span class="gi">${greetIcon()}</span><div><b>${greetWord()}${nm?", "+esc(nm):""}!</b><small>${nw?`You have ${nw} new notification${nw>1?"s":""}. Tap the bell to see them.`:"No new notifications – all caught up."}</small></div>`;
  document.body.appendChild(t);if(nw)$("#bellbtn").classList.add("ring");setTimeout(()=>{t.classList.add("out");setTimeout(()=>t.remove(),450)},5500);t.onclick=()=>{t.remove();$("#bellbtn").click()}}
@@ -3975,7 +4098,7 @@ document.addEventListener("click",e=>{if(e.target.id!=="rmauto")return;const lis
 
 /* ---------- settings ---------- */
 function settings(){
- const F=FL();
+ const F=FL();const RC=ROLE()==="currency";
  $("#view").innerHTML=`<div class="sec"><h3>Duplicate bookings</h3><p class="note">Finds the same pilot booked twice for the same training within a week (e.g. one added in the app and one from the linked Excel) and lets you keep one.</p><button class="primary" data-dups="1">Check for duplicates${(()=>{try{const n=findDups().length;return n?` (${n} found)`:""}catch(e){return""}})()}</button></div><div class="sec" id="secsec"><h3>Login &amp; security</h3>${(()=>{const L=window.simLockState&&simLockState();return L?`<p>Password login is <b>on</b> for this browser${L.name?` (${esc(L.name)})`:""}. The app asks for it each time you open it.</p>
 <div class="f"><label>Lock automatically after<select data-lkidle="1">${[0,5,10,15,30,60].map(m=>`<option value="${m}" ${(+L.idle||0)===m?"selected":""}>${m?m+" min without use":"Never"}</option>`).join("")}</select></label></div>
 <div class="row" style="margin-top:10px"><button class="primary" data-lkdo="change">Change password</button><button data-lkdo="lock">🔒 Lock now</button><button data-lkdo="rc">🔑 New recovery code</button><button class="danger" data-lkdo="off">Turn off password</button></div><p class="note" style="margin-top:6px">${L.rh?`Recovery code set ${esc(nice(L.rd||""))} – use it with “Forgot your password?” on the login screen.`:"<b>No recovery code yet</b> – create one so you can reset the password if you forget it."}</p>`:`<p>No password set. Anyone who opens this browser can see the planner.</p><button class="primary" data-lkdo="change">Set a password</button>`})()}
