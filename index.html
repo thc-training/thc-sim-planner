@@ -2206,6 +2206,98 @@ const CLST={"COMPLETED":"D","IN PROGRESS":"P","BOOKED":"C","CANCELLED":"X","POST
 const clPill=s=>`<span class="pill ${CLST[s]||"N"}">${s.charAt(0)+s.slice(1).toLowerCase()}</span>`;
 const CLC=["#FF4100","#d97706","#2563eb","#7c3aed","#0891b2","#be185d","#65a30d","#64748b"];
 
+const clMode=()=>{try{return localStorage.getItem("clMode")||"ops"}catch(e){return"ops"}};
+function clOps(X){const{all,list,listBase,done,up,upAll,pfDone,trn,cl2,col,ser,byC,inF}=X;
+ const D=s=>pd(s).getTime(),DAY=864e5,T0=D(today);
+ const live=all.filter(c=>inF(c)&&c.status!=="CANCELLED"&&c.start<=today&&c.end>=today);
+ const next=all.filter(c=>inF(c)&&(c.status==="BOOKED"||c.status==="IN PROGRESS")&&c.start>today).sort((a,b)=>a.start<b.start?-1:1);
+ const n0=next[0];const yrAll=done.length+all.filter(c=>inF(c)&&c.start.slice(0,4)===clF.yr&&(c.status==="BOOKED"||c.status==="IN PROGRESS")).length;
+ const bkH=upAll.reduce((a,c)=>a+c.pf,0);const crewUp=new Set(upAll.flatMap(c=>c.trainees.map(t=>c.client+"|"+t))).size;
+ const ring=(v,max,lab,sub,c)=>{const r=42,C=2*Math.PI*r,f=max>0?Math.min(1,v/max):0;return`<div class="opg"><svg viewBox="0 0 110 110"><defs><filter id="og${c.slice(1)}"><feGaussianBlur stdDeviation="2.2"/></filter></defs><circle cx="55" cy="55" r="${r}" class="trk"/><circle cx="55" cy="55" r="${r}" stroke="${c}" class="arc" style="stroke-dasharray:${(C*f).toFixed(1)} ${C.toFixed(1)}" filter="url(#og${c.slice(1)})" opacity=".75"/><circle cx="55" cy="55" r="${r}" stroke="${c}" class="arc" style="stroke-dasharray:${(C*f).toFixed(1)} ${C.toFixed(1)}"/>${Array.from({length:36},(_,i)=>{const a=i/36*2*Math.PI;return`<line x1="${55+51*Math.cos(a)}" y1="${55+51*Math.sin(a)}" x2="${55+(i%3?53:54.5)*Math.cos(a)}" y2="${55+(i%3?53:54.5)*Math.sin(a)}" class="tk"/>`}).join("")}</svg><div class="opv"><b>${v}</b><i>${lab}</i></div><small>${sub}</small></div>`};
+ const pct=c=>{const a=D(c.start),b=D(c.end)+DAY;return Math.max(0,Math.min(1,(Date.now()-a)/(b-a)))};
+ const cd=n0?(()=>{const ms=D(n0.start)-Date.now();const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5);return{d:Math.max(0,d),h:Math.max(0,h)}})():null;
+ // timeline: today-7 → +84 days
+ const tS=T0-7*DAY,tE=T0+84*DAY,W=tE-tS;const X1=t=>((t-tS)/W*100);
+ const lanes=cl2.map(cn=>({cn,c:col(cn),it:all.filter(c=>inF(c)&&c.client===cn&&c.status!=="CANCELLED"&&D(c.end)+DAY>=tS&&D(c.start)<=tE)}));
+ const ticks=[];{const d=new Date(tS);d.setDate(1);d.setMonth(d.getMonth()+1);for(;d.getTime()<tE;d.setMonth(d.getMonth()+1))ticks.push(d.getTime())}
+ const wk=[];for(let t=T0-((pd(today).getDay()+6)%7)*DAY;t<tE;t+=7*DAY)if(t>tS)wk.push(t);
+ const tl=`<div class="optl"><div class="optlh">${ticks.map(t=>`<span style="left:${X1(t)}%">${new Date(t).toLocaleDateString("en-GB",{month:"short"}).toUpperCase()}</span>`).join("")}</div>
+  <div class="optlb">${wk.map(t=>`<i class="wk" style="--x:${(X1(t)/100).toFixed(4)}"></i>`).join("")}${ticks.map(t=>`<i class="mo" style="--x:${(X1(t)/100).toFixed(4)}"></i>`).join("")}<i class="now" style="--x:${(X1(Date.now())/100).toFixed(4)}"><em>NOW</em></i>
+  ${lanes.map(L=>`<div class="ln"><span class="lnn"><i style="background:${L.c}"></i>${esc(L.cn)}</span><div class="lnt">${L.it.map(c=>{const a=Math.max(0,X1(D(c.start))),b=Math.min(100,X1(D(c.end)+DAY));return`<div role="button" tabindex="0" class="tb ${c.status==="COMPLETED"?"dn":c.status==="IN PROGRESS"||(c.start<=today&&c.end>=today)?"lv":""}" data-clrep="${esc(c.key)}" style="left:${a}%;width:${Math.max(.8,b-a)}%;--c:${L.c}" title="${esc(c.client)} · ${esc(c.course)} · ${esc(clRange(c))} · ${c.trainees.length} crew · ${clH(c.pf)} h"><span>${esc(c.course)}</span></div>`}).join("")||'<span class="nil">no courses in window</span>'}</div></div>`).join("")}</div></div>`;
+ const spark=v=>{const m=Math.max(1,...v);return`<div class="spk">${v.map((x,i)=>`<i style="height:${Math.max(4,x/m*100)}%" title="${MON[i]} · ${x} h"></i>`).join("")}</div>`};
+ const cards=cl2.map(cn=>{const s=ser.find(x=>x.n===cn);const h=byC.find(x=>x.n===cn);const u=upAll.filter(c=>c.client===cn);const nx=next.find(c=>c.client===cn);const lv=live.filter(c=>c.client===cn).length;
+  return`<div class="opc" style="--c:${col(cn)}"><div class="opch"><b>${esc(cn)}</b>${lv?`<span class="blink">● LIVE ${lv}</span>`:""}</div><div class="opcn"><div><b>${clH(h?h.v:0)}</b><i>Sim hrs ${clF.yr}</i></div><div><b>${u.length}</b><i>Booked</i></div><div><b>${done.filter(c=>c.client===cn).length}</b><i>Completed</i></div></div>${spark(s?s.v:[])}<small>${nx?`Next: ${esc(nx.course)} · ${esc(clRange(nx))}`:"No upcoming course"}</small></div>`}).join("");
+ const stc={BOOKED:"sxb","IN PROGRESS":"sxl",COMPLETED:"sxd",CANCELLED:"sxc"};
+ const feed=list.slice().sort((a,b)=>{const ua=a.status==="BOOKED"||a.status==="IN PROGRESS",ub=b.status==="BOOKED"||b.status==="IN PROGRESS";if(ua!==ub)return ua?-1:1;return ua?(a.start<b.start?-1:1):(a.start<b.start?1:-1)}).slice(0,60);
+ return`<style>
+ .ops{--o:#FF4100;--cy:#5ad1ff;--ln:rgba(120,170,255,.16);position:relative;display:grid;gap:16px}
+ .ops .pan{position:relative;border:1px solid var(--ln);border-radius:16px;padding:16px 18px;background:linear-gradient(180deg,rgba(40,70,160,.10),rgba(0,0,40,.35)),radial-gradient(120% 140% at 0 0,rgba(90,209,255,.07),transparent 50%);overflow:hidden}
+ .ops .pan:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--ln) 1px,transparent 1px),linear-gradient(90deg,var(--ln) 1px,transparent 1px);background-size:28px 28px;opacity:.22;mask-image:linear-gradient(180deg,#000,transparent 85%)}
+ .ops .pan>*{position:relative}
+ .ops .cr:after{content:"";position:absolute;top:8px;right:8px;width:14px;height:14px;border-top:2px solid var(--o);border-right:2px solid var(--o);border-radius:0 4px 0 0;opacity:.8}
+ .ops .hd{display:flex;align-items:center;gap:12px;font:600 11px "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:#9fb4e8;margin-bottom:12px}
+ .ops .hd b{color:#F5F5F5;letter-spacing:.14em}.ops .hd .sp{flex:1;height:1px;background:linear-gradient(90deg,var(--ln),transparent)}
+ .ops .mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace}
+ .optop{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.optop .t{font:600 13px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.22em;color:#cfe2ff}.optop .t em{font-style:normal;color:var(--o)}
+ .optop .clk{margin-left:auto;font:500 22px "JetBrains Mono",ui-monospace,monospace;color:#F5F5F5;letter-spacing:.06em}.optop .clk small{font-size:11px;color:#8ea3d6;margin-left:6px}
+ .chip2{font:600 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;padding:4px 9px;border-radius:999px;border:1px solid rgba(34,197,94,.5);color:#4ade80;background:rgba(34,197,94,.08)}
+ .opgs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}@media(max-width:980px){.opgs{grid-template-columns:repeat(2,1fr)}}
+ .opg{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}.opg svg{width:150px;height:150px}
+ .opg .trk{fill:none;stroke:rgba(255,255,255,.07);stroke-width:7}.opg .arc{fill:none;stroke-width:7;stroke-linecap:round;transform:rotate(-90deg);transform-origin:55px 55px;transition:stroke-dasharray 1.2s}.opg .tk{stroke:rgba(160,190,255,.35);stroke-width:1}
+ .opv{position:absolute;top:0;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center}.opv b{font:600 32px "JetBrains Mono",ui-monospace,monospace;color:#F5F5F5}.opv i{font-style:normal;font:600 9.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;color:#9fb4e8;text-transform:uppercase;text-align:center;max-width:96px}
+ .opg small{color:#8ea3d6;font-size:11.5px;text-align:center}
+ .op2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}@media(max-width:980px){.op2{grid-template-columns:1fr}}
+ .lvrow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 0;border-bottom:1px dashed var(--ln)}.lvrow:last-child{border:0}
+ .lvrow b{color:#F5F5F5}.lvrow small{color:#9fb4e8}.lvbar{grid-column:1/-1;height:6px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}.lvbar span{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--o));box-shadow:0 0 12px rgba(255,65,0,.6)}
+ .tminus{text-align:center;padding:6px 0}.tminus .big{font:600 54px "JetBrains Mono",ui-monospace,monospace;color:#F5F5F5;letter-spacing:.02em;text-shadow:0 0 24px rgba(90,209,255,.35)}.tminus .big em{font-style:normal;color:var(--o);font-size:24px;margin:0 6px 0 2px}
+ .tminus p{margin:6px 0 0;color:#cfd8f5}.tminus small{color:#8ea3d6}
+ .optl{position:relative}.optlh{position:relative;height:18px;margin-left:150px}.optlh span{position:absolute;transform:translateX(-50%);font:600 10px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;color:#8ea3d6}
+ .optlb{position:relative;padding-bottom:16px}.optlb .wk,.optlb .mo,.optlb .now{position:absolute;top:0;bottom:0;width:1px}
+ .optlb .wk{background:rgba(255,255,255,.04)}.optlb .mo{background:rgba(160,190,255,.18)}
+ .optlb .now{background:var(--o);box-shadow:0 0 10px var(--o);z-index:2}.optlb .now em{position:absolute;bottom:-15px;left:-13px;font:700 9px "JetBrains Mono",ui-monospace,monospace;color:var(--o);letter-spacing:.14em;font-style:normal}
+ .optlb .wk,.optlb .mo,.optlb .now{left:calc(150px + (100% - 150px) * var(--x,0))}
+ .ln{display:grid;grid-template-columns:150px 1fr;align-items:center;min-height:38px;border-top:1px solid rgba(255,255,255,.04)}
+ .lnn{display:flex;align-items:center;gap:8px;color:#dfe6ff;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lnn i{width:8px;height:8px;border-radius:2px;box-shadow:0 0 8px currentColor}
+ .lnt{position:relative;height:28px}.nil{color:#56628f;font-size:12px;line-height:28px}
+ .tb{position:absolute;top:3px;height:22px;box-sizing:border-box;border-radius:6px;border:1px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,transparent),color-mix(in srgb,var(--c) 20%,transparent));color:#fff;padding:0 6px;font:600 10.5px/20px Inter,system-ui;overflow:hidden;white-space:nowrap;cursor:pointer;box-shadow:0 0 10px color-mix(in srgb,var(--c) 50%,transparent)}.tb:hover{filter:brightness(1.3)}
+ .tb span{display:block;overflow:hidden;text-overflow:ellipsis}.tb.dn{opacity:.45;box-shadow:none}.tb.lv{animation:opPulse 1.8s ease-in-out infinite}
+ @keyframes opPulse{50%{box-shadow:0 0 18px var(--c);filter:brightness(1.25)}}
+ .opcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+ .opc{position:relative;padding:14px 16px;border-radius:14px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 14%,transparent),rgba(0,0,40,.4) 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+ .opch{display:flex;justify-content:space-between;align-items:center}.opch b{color:#fff;font-size:15px}.blink{font:700 10px "JetBrains Mono",monospace;color:#4ade80;letter-spacing:.12em;animation:opBl 1.2s steps(2) infinite}@keyframes opBl{50%{opacity:.35}}
+ .opcn{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.opcn b{display:block;font:600 20px "JetBrains Mono",monospace;color:#F5F5F5}.opcn i{font-style:normal;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#9fb4e8}
+ .spk{display:flex;align-items:flex-end;gap:3px;height:34px;margin-bottom:8px}.spk i{flex:1;border-radius:2px 2px 0 0;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 25%,transparent))}
+ .opc small{color:#b9c3e6;font-size:11.5px}
+ .opfeed{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
+ .opf{position:relative;padding:12px 14px 12px 16px;border-radius:12px;border:1px solid var(--ln);background:rgba(0,0,40,.45);cursor:pointer;transition:transform .15s,border-color .15s}
+ .opf:hover{transform:translateY(-2px);border-color:rgba(90,209,255,.45)}
+ .opf:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--c);box-shadow:0 0 10px var(--c)}
+ .opf .r1{display:flex;justify-content:space-between;gap:8px;align-items:center}.opf .r1 b{color:#fff;font-size:13.5px}.opf .r2{color:#9fb4e8;font-size:12px;margin-top:4px}
+ .opf .r3{display:flex;gap:14px;margin-top:8px;font:600 12px "JetBrains Mono",monospace;color:#dfe6ff}.opf .r3 i{font-style:normal;color:#8ea3d6;font-weight:500;margin-right:4px}
+ .stx{font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.14em;padding:3px 7px;border-radius:6px;border:1px solid}
+ .stx{border-style:solid!important;background:transparent!important}.stx.sxb{color:#5ad1ff;border-color:rgba(90,209,255,.45)!important}.stx.sxl{color:#4ade80;border-color:rgba(74,222,128,.5)!important}.stx.sxd{color:#a3a9c9;border-color:rgba(163,169,201,.35)!important}.stx.sxc{color:#f87171;border-color:rgba(248,113,113,.4)!important}
+ .opfilt{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+ @media (prefers-reduced-motion:reduce){.tb.lv,.blink{animation:none}}
+ </style>
+ <div class="ops">
+  <div class="pan cr optop"><span class="t">◈ CLIENT <em>TRAINING</em> · MISSION CONTROL</span><span class="chip2">${clState.status==="ok"?"● LINK OK":"● DATA LOADED"}</span><span class="chip2" style="border-color:rgba(90,209,255,.45);color:#5ad1ff;background:rgba(90,209,255,.06)">${clF.yr}${clF.client!=="ALL"?" · "+esc(clF.client):" · ALL CLIENTS"}</span><span class="clk" id="opsclk">--:--:--<small>AST</small></span></div>
+  <div class="pan opgs">
+   ${ring(done.length,Math.max(1,yrAll),"Courses done",`${done.length} of ${yrAll} in ${clF.yr}`,"#FF4100")}
+   ${ring(Math.round(pfDone),Math.max(1,Math.round(pfDone+bkH)),"Sim hours",`${clH(pfDone)} done · ${clH(bkH)} booked`,"#5ad1ff")}
+   ${ring(up.length,Math.max(1,up.length+live.length),"Booked / live",`${live.length} running now`,"#a78bfa")}
+   ${ring(trn,Math.max(1,trn+crewUp),"Crew trained",`${crewUp} more booked`,"#4ade80")}
+  </div>
+  <div class="op2">
+   <section class="pan"><div class="hd"><b>Live now</b><span class="sp"></span>${live.length} active</div>${live.length?live.map(c=>`<div class="lvrow"><div><b>${esc(c.client)} · ${esc(c.course)}</b><br><small>${esc(clRange(c))} · ${c.trainees.length} crew · ${clH(c.pf)} h${c.fleet?" · "+esc(c.fleet):""}</small></div><span class="mono" style="color:#4ade80">${Math.round(pct(c)*100)}%</span><div class="lvbar"><span style="width:${(pct(c)*100).toFixed(1)}%"></span></div></div>`).join(""):'<p class="note">No client course running today.</p>'}</section>
+   <section class="pan cr"><div class="hd"><b>Next course</b><span class="sp"></span>T-minus</div>${n0?`<div class="tminus"><div class="big">${String(cd.d).padStart(2,"0")}<em>D</em>${String(cd.h).padStart(2,"0")}<em>H</em></div><p><b>${esc(n0.client)}</b> · ${esc(n0.course)}</p><small>${esc(clRange(n0))} · ${n0.trainees.length} crew · ${clH(n0.pf)} h</small></div>${next.slice(1,4).map(c=>`<div class="lvrow"><div><b>${esc(c.client)}</b> <small>${esc(c.course)}</small></div><span class="mono">${esc(clRange(c))}</span></div>`).join("")}`:'<p class="note">Nothing booked ahead.</p>'}</section>
+  </div>
+  <section class="pan"><div class="hd"><b>Training horizon</b><span class="sp"></span>−7 → +84 days · click a bar for its report</div>${tl}</section>
+  <section class="pan"><div class="hd"><b>Client status</b><span class="sp"></span>sim hours per month · ${clF.yr}</div><div class="opcs">${cards}</div></section>
+  <section class="pan"><div class="hd"><b>Course feed</b><span class="sp"></span>${list.length} course${list.length===1?"":"s"}</div>
+   <div class="opfilt"><input id="clq" placeholder="Search crew, course or ref" value="${esc(clF.q)}" aria-label="Search courses"><div class="chips">${[["ALL","All"],["BOOKED","Booked"],["IN PROGRESS","In progress"],["COMPLETED","Completed"],["CANCELLED","Cancelled"]].map(([k,l])=>`<button data-cls="${k}" aria-pressed="${clF.st===k}">${l} <span class="cnt">${k==="ALL"?listBase.length:listBase.filter(c=>c.status===k).length}</span></button>`).join("")}</div></div>
+   <div class="opfeed">${feed.map(c=>`<div class="opf" data-clrep="${esc(c.key)}" style="--c:${col(c.client)}" title="Open the course report"><div class="r1"><b>${esc(c.client)} · ${esc(c.course)}</b><span class="stx ${stc[c.status]||"sxb"}">${esc(c.status)}</span></div><div class="r2">${esc(c.sessn?c.mlab:clRange(c))}${c.fleet?" · "+esc(c.fleet):""}${c.device?" · "+esc(c.device):""}${c.ref?" · Ref "+esc(c.ref):""}</div><div class="r3"><span><i>CREW</i>${c.trainees.length}</span><span><i>HRS</i>${clH(c.pf)}</span>${c.sessn?`<span><i>SESS</i>${c.ns}</span>`:""}</div></div>`).join("")||'<p class="note">No courses match.</p>'}</div>${list.length>60?`<p class="note" style="margin-top:8px">Showing the first 60 – use search or the status filter, or switch to Classic for the full table.</p>`:""}</section>
+ </div>`}
+setInterval(()=>{const e=document.getElementById("opsclk");if(e)e.innerHTML=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"Asia/Riyadh"})+"<small>AST</small>"},1000);
 function clients(){
  if(!CL||!CL.rows.length){$("#view").innerHTML=`<div class="sec" style="max-width:780px"><h3>Client training</h3>
   <p style="margin:6px 0 12px">Link your client training tracker Excel (PSS, SRA and others). The app reads it whenever you open the planner, so you keep updating the Excel as usual – the app never changes your file.</p>
@@ -2229,7 +2321,7 @@ function clients(){
  <div class="bar"><div class="chips">${["ALL",...clientsL].map(c=>`<button data-clc="${esc(c)}" aria-pressed="${clF.client===c}">${c==="ALL"?"All clients":esc(c)}</button>`).join("")}</div>
   <select id="clfl" aria-label="Fleet"><option value="ALL">All fleets</option>${fleets.map(f=>`<option ${clF.fleet===f?"selected":""}>${esc(f)}</option>`).join("")}</select>
   <select id="clyr" aria-label="Year">${yrs.map(y=>`<option ${clF.yr===y?"selected":""}>${y}</option>`).join("")}</select>
-  <span style="flex:1"></span><button data-clsum="1">📄 Client report</button><button data-clxl="1">⬇ Excel</button></div>
+  <span style="flex:1"></span><div class="chips clmode"><button data-clmode="ops" aria-pressed="${clMode()==="ops"}">◈ Mission control</button><button data-clmode="classic" aria-pressed="${clMode()!=="ops"}">▤ Classic</button></div><button data-clsum="1">📄 Client report</button><button data-clxl="1">⬇ Excel</button></div>
  <details class="note" style="margin:-4px 0 12px"><summary>${ls} · <a href="#" data-clsync="1">Refresh</a>${canLink?` · <a href="#" data-cllink="1">${clLink?"Change file":"Link file"}</a>`:""} · sheets read ▾</summary><div style="margin-top:6px">${(CL.sheets||[]).map(x=>`<div><b>${esc(x.name)}</b>: ${x.rows?`${x.rows} rows (headings on row ${x.hdr}: ${esc(x.cols.join(", "))})`:x.why?esc(x.why):`headings found on row ${x.hdr} (${esc((x.cols||[]).join(", "))}) but no rows with a valid date`}</div>`).join("")}</div></details>
  <div class="hero">
   <div class="hc"><span class="hi g">${ico("clients")}</span><div><b>${done.length}</b><span>Courses completed</span><small>${clF.yr}${clF.client!=="ALL"?" · "+esc(clF.client):""}</small></div></div>
@@ -2248,6 +2340,7 @@ function clients(){
  ${list.sort((a,b)=>{const ua=a.status==="BOOKED"||a.status==="IN PROGRESS",ub=b.status==="BOOKED"||b.status==="IN PROGRESS";if(ua!==ub)return ua?-1:1;return ua?(a.start<b.start?-1:1):(a.start<b.start?1:-1)}).map(c=>{const o=clOpen.has(c.key);return`<tr class="click" data-clrow="${esc(c.key)}"><td><b>${esc(c.sessn?c.mlab:clRange(c))}</b>${c.sessn?`<small>${c.ns} session${c.ns===1?"":"s"} · ${esc(clRange(c))}</small>`:c.ref?`<small>Ref ${esc(c.ref)}</small>`:""}</td><td><span class="cldot" style="background:${col(c.client)}"></span>${esc(c.client)}</td><td>${esc(c.course)}${c.device?`<small>${esc(c.device)}</small>`:""}</td><td>${esc(c.fleet||"—")}</td><td class="r">${c.trainees.length}</td><td class="r"><b>${clH(c.pf)}</b></td><td>${clPill(c.status)}</td><td class="r"><button class="sm" data-clrep="${esc(c.key)}">📄 Report</button></td></tr>
   ${o&&c.sessn?`<tr class="clsub"><td colspan="8"><table class="simple"><thead><tr>${clSessHead()}</tr></thead><tbody>${c.rows.map((r,i)=>`<tr>${clSessRow(r,i)}</tr>`).join("")}</tbody></table></td></tr>`:o?`<tr class="clsub"><td colspan="8"><table class="simple"><thead><tr><th>Crew</th><th>Role</th><th>Dates</th><th class="r">Sessions</th><th class="r">Ground</th><th class="r">${c.hl}</th><th class="r">PM hrs</th><th>Instructor</th><th>Status</th><th>Remarks</th></tr></thead><tbody>${c.rows.map(r=>`<tr><td><div class="pcell">${avatar(r.trainee||"?")}<b>${esc(r.trainee||"—")}</b></div></td><td>${esc(r.role)}</td><td>${esc(r.start===r.end||!r.end?clD(r.start):clD(r.start)+" – "+clD(r.end))}</td><td class="r">${r.sess||""}</td><td class="r">${r.gnd?clH(r.gnd):""}</td><td class="r">${clH(r.pf)}</td><td class="r">${r.pm?clH(r.pm):""}</td><td>${esc(r.instr)}</td><td>${clPill(r.status)}</td><td>${esc(r.rem)}</td></tr>`).join("")}</tbody></table></td></tr>`:""}`}).join("")||'<tr><td colspan="8">No courses match.</td></tr>'}
  </tbody></table></div>`;
+ if(clMode()==="ops"){const v=$("#view");[...v.children].slice(2).forEach(el=>el.remove());v.insertAdjacentHTML("beforeend",clOps({all,list,listBase,done,up,upAll,pfDone,trn,cl2,col,ser,byC,inF}))}
 }
 /* ---- revenue (from the tracker's revenue tab) ---- */
 const clRevCol=(h,re)=>{const c=h.map((x,i)=>[x,i]).filter(([x])=>re.test(x));if(!c.length)return-1;const m=c.find(([x])=>/earn|expect|revenue|amount|value|sar|usd|aed|eur|\$|€/i.test(x));return(m||c[0])[1]};
@@ -2376,7 +2469,7 @@ document.addEventListener("click",e=>{const t=e.target;
  if(t.closest("[data-cltpl]")){clTemplate();return}
  if(t.closest("[data-clsum]")){clSumDlg();return}
  if(t.closest("[data-clxl]")){const y=clF.yr||today.slice(0,4);clExcel(clSel(clF.client,y+"-01-01",y+"-12-31","ALL"),clF.client,y+"-01-01",y+"-12-31");return}
- const rp=t.closest("[data-clrep]");if(rp){clCourseReport(rp.dataset.clrep);return}
+ const cm=t.closest("[data-clmode]");if(cm){try{localStorage.setItem("clMode",cm.dataset.clmode)}catch(err){}render();return}const rp=t.closest("[data-clrep]");if(rp){clCourseReport(rp.dataset.clrep);return}
  const c=t.closest("[data-clc]");if(c){clF.client=c.dataset.clc;render();return}
  const s=t.closest("[data-cls]");if(s){clF.st=s.dataset.cls;render();return}
  const row=t.closest("[data-clrow]");if(row){const k=row.dataset.clrow;clOpen.has(k)?clOpen.delete(k):clOpen.add(k);render()}});
