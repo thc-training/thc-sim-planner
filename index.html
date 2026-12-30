@@ -2613,13 +2613,27 @@ function upEdit(key){const r=key?UPA.rows.find(x=>x.key===key):null;
   if(UPA.rows.some(x=>x!==r&&clN(x.name)===clN(vals.name))){toast(`${esc(vals.name)} is already in the list`);return}
   if(r){Object.assign(r,vals,{ph});delete r.stageX}else UPA.rows.push({...vals,ph,key:"u"+Date.now().toString(36)});
   upaSave();$("#dlg").close();toast("Training details saved");render()}}
+function upProgSet(){const OPT=["Initial type rating","Cadet extended type rating","Additional multi-engine type rating"];
+ const rows=[...UPA.rows].sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+ $("#dlgT").textContent="Set programme – Initial TR crew";
+ $("#dlgB").innerHTML=`<p class="note" style="margin:0 0 8px">Pick each pilot's programme. Choosing Cadet or Additional multi-engine adds that programme's phases (Not scheduled) where missing; dates already entered stay.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><span class="note">Set all to</span>${OPT.map((o,i)=>`<button type="button" class="sm" data-psall="${i}">${o.replace(" type rating"," TR")}</button>`).join("")}</div>
+ <div class="tbl" style="max-height:60vh;overflow:auto"><table class="simple"><thead><tr><th>#</th><th>Crew</th><th>Fleet</th><th>Programme</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.fleet||"")}</td><td><select data-psk="${esc(r.key)}">${[...new Set([...OPT,String(r.type||"")])].filter(Boolean).map(o=>`<option ${String(r.type||"")===o?"selected":""}>${esc(o)}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table></div>
+ <div style="display:flex;gap:8px;margin-top:10px"><button class="primary" id="pssave">Save programmes</button></div>`;
+ $("#dlg").showModal();
+ $("#dlgB").querySelectorAll("[data-psall]").forEach(b=>b.onclick=()=>{const v=OPT[+b.dataset.psall];$("#dlgB").querySelectorAll("[data-psk]").forEach(sl=>sl.value=v)});
+ $("#pssave").onclick=()=>{let n=0;$("#dlgB").querySelectorAll("[data-psk]").forEach(sl=>{const r=UPA.rows.find(x=>x.key===sl.dataset.psk);if(!r||r.type===sl.value)return;r.type=sl.value;n++;
+   const tp=TRTPL[trCat(r.type)]||[];const all=[...TRTPL.cadet,...TRTPL.me].map(clN);r.ph=(r.ph||[]).filter(x=>!(all.includes(clN(x.t))&&!tp.map(clN).includes(clN(x.t))&&!x.s));
+   for(const t of tp)if(!r.ph.some(x=>clN(x.t)===clN(t)))r.ph.push({t,s:"",e:"",i:"",st:"Not scheduled",n:""});
+   r.ph.sort((a,b)=>(a.s||"9")<(b.s||"9")?-1:(a.s||"9")>(b.s||"9")?1:0)});
+  upaSave();$("#dlg").close();toast(n?`Programme updated for ${n} pilot${n===1?"":"s"}`:"No changes");render()}}
 async function upExport(){await loadXLSX();const L=upItems();const H=["Crew Name","Staff ID","Fleet","Role","Programme","GS Start","GS End","GS Status","Sim Start","Sim End","Sim Status","LPC Date","LPC Status","Base Training","Phase 8 GS","Phase 8 Flight","C2-D2 Diff.","Line Start","Line Status","Done","Req.","Expected Completion","IOE Date","GACA Obs Date","GACA Obs Status","Stage","Remarks" ];
  const rows=L.map(r=>[r.name,r.sid,r.fleet,r.role,r.type,r.gsS,r.gsE,r.gsSt,r.simS,r.simE,r.simSt,r.lpc,r.lpcSt,r.baseSt,(a=>a.length?`${a[0].s}${a[a.length-1].e&&a[a.length-1].e!==a[0].s?" – "+a[a.length-1].e:""} · ${a[a.length-1].st}`:"")(upP8G(r)),(a=>a.length?`${a[0].s}${a[a.length-1].e&&a[a.length-1].e!==a[0].s?" – "+a[a.length-1].e:""} · ${a[a.length-1].st}`:"")(upP8F(r)),r.fleet==="H145"?((a=>a.length?`${a[0].s} · ${a[a.length-1].st}`:"")(upD2(r))||r.d2||""):"",r.lineS,r.lineSt,r.done||"",r.req||"",r.exp,r.ioe,r.gacaD,r.gacaSt,upStN(r.stage),r.rem]);
  const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet([H,...rows]);ws["!cols"]=H.map((h,i)=>({wch:i===0?30:i===H.length-1?40:13}));XLSX.utils.book_append_sheet(wb,ws,"Initial TR");XLSX.writeFile(wb,`Initial_TR_status_${today}.xlsx`)}
 document.addEventListener("click",async e=>{const rm=e.target.closest("[data-uprm]");if(rm){e.preventDefault();e.stopPropagation();const f=rm.dataset.uprm;if(!confirm(`Remove the data from ${f}?`))return;UP.rows=UP.rows.filter(r=>r.file!==f);UP.files=UP.files.filter(x=>x!==f);UP.sheets=(UP.sheets||[]).filter(x=>x.file!==f);upSave();upLinks=(upLinks||await upHGet()).filter(h=>h.name!==f);await upHSet(upLinks);render()}},true);
 document.addEventListener("click",e=>{if(e.target.closest("[data-upnote]")){const v=prompt("Remarks shown on the page and in reports:",UPA.note||"");if(v!==null){UPA.note=v.trim();upaSave();render()}}});
 document.addEventListener("click",e=>{const t=e.target;const ed=t.closest("[data-upedit]");if(ed){e.stopPropagation();upEdit(ed.dataset.upedit);return}
- if(t.closest("[data-upadd]")){upEdit(null);return}if(t.closest("[data-upxl]")){upExport();return}
+ if(t.closest("[data-upadd]")){upEdit(null);return}if(t.closest("[data-upprog]")){upProgSet();return}if(t.closest("[data-upxl]")){upExport();return}
  const c=t.closest(".upc[data-upo]");if(c){upEdit(c.dataset.upo)}},true);
 
 function upItems(){const q=upF.q.toLowerCase();return upAll().filter(r=>(upF.prog==="ALL"||r.prog===upF.prog)&&(upF.fleet==="ALL"||r.fleet===upF.fleet)&&(!q||`${r.name} ${r.sid} ${r.type}`.toLowerCase().includes(q)))}
@@ -2702,7 +2716,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-upbatch]"))upBa
 function upgrades(){
  const top=`<div class="bar"><div class="chips"><span class="upttl">Initial TR <span class="cnt">${upAll().length}</span></span></div>
   ${UPA.rows.length?`<select id="upfl" aria-label="Fleet"><option value="ALL">All fleets</option>${[...new Set(upAll().map(r=>r.fleet).filter(Boolean))].sort().map(f=>`<option ${upF.fleet===f?"selected":""}>${esc(f)}</option>`).join("")}</select><input id="upq" placeholder="Find crew…" value="${esc(upF.q)}" aria-label="Find crew">`:""}
-  <span style="flex:1"></span><button data-upbatch="1">👥 Ground school batch</button><button class="primary" data-upadd="1">+ Add pilot</button><button data-uprep="1">📄 Status report</button><button data-upgsrep="1">🎓 Ground school report</button><button data-upxl="1">⬇ Export Excel</button></div>`;
+  <span style="flex:1"></span><button data-upbatch="1">👥 Ground school batch</button><button class="primary" data-upadd="1">+ Add pilot</button><button data-upprog="1">🏷 Set programme</button><button data-uprep="1">📄 Status report</button><button data-upgsrep="1">🎓 Ground school report</button><button data-upxl="1">⬇ Export Excel</button></div>`;
  const ls=`<p class="note" style="margin:-4px 0 12px">Managed in the app · ${UPA.rows.length} pilots · <label class="lnk" style="cursor:pointer">Import more from Excel<input type="file" id="upfile" accept=".xlsx,.xlsm" multiple hidden></label> (adds new names only)</p>`;
  if(!UPA.rows.length){$("#view").innerHTML=top+`<div class="sec" style="max-width:820px"><h3>Initial TR tracking</h3><p style="margin:6px 0 12px">Load your <b>AW139 Initial TR Tracker</b> Excel file <b>once</b>. After that everything is managed here – update dates, statuses and scheduled phases, add or remove pilots. The Excel files are not used again.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btnlike"><input type="file" id="upfile" accept=".xlsx,.xlsm" multiple hidden><span class="btnfake primary">Load Excel files (one time)</span></label><button data-upadd="1">+ Add pilot manually</button></div></div>`;return}
