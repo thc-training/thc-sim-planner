@@ -2198,6 +2198,7 @@ function clCourses(){if(!CL)return[];const M=new Map();
  const out=[...M.values()];for(const c of out){const ds=c.rows.flatMap(r=>[r.start,r.end]).filter(Boolean).sort();c.start=ds[0];c.end=ds[ds.length-1];const st=new Set(c.rows.map(r=>r.status));
   c.status=st.size===1?[...st][0]:[...st].every(x=>x==="CANCELLED"||x==="COMPLETED")?"COMPLETED":st.has("IN PROGRESS")||st.has("COMPLETED")?"IN PROGRESS":"BOOKED";
   const act=c.rows.filter(r=>r.status!=="CANCELLED");c.pf=act.reduce((a,r)=>a+r.pf,0);c.gnd=act.reduce((a,r)=>a+(r.gnd||0),0);c.pm=act.reduce((a,r)=>a+(r.pm||0),0);c.sess=act.reduce((a,r)=>a+r.sess,0);c.trainees=[...new Set(act.flatMap(r=>String(r.trainee||"").split(/\s*(?:,|\/|&|;|\n|\band\b)\s*/)).map(x=>x.trim()).filter(x=>x&&x!=="—"))];c.hl=act.length&&act.every(r=>r.hk==="bk")?"Booked hrs":"PF hrs";if(c.sessn){c.rows.sort((a,b)=>(a.start+a.tS)<(b.start+b.tS)?-1:1);c.course=[...new Set(c.rows.map(r=>r.course).filter(Boolean))].join(" / ")||"Simulator sessions";c.trainees=c.trainees.filter(t=>!/^(tbc|tba|tbd|n\/?a|-)$/i.test(t));c.ns=act.length;c.mlab=pd(c.start).toLocaleDateString("en-GB",{month:"long",year:"numeric"})}c.instr=[...new Set(c.rows.map(r=>r.instr).filter(Boolean))].join(", ")}
+ {const g=new Map();for(const c of out.filter(c=>/^pss\b/i.test(c.client)&&c.status!=="CANCELLED"&&c.start).sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:0)){const k=c.client+"|"+c.start.slice(0,7);const n=(g.get(k)||0)+1;g.set(k,n);c.xref=c.ref;c.ref=`${MON[+c.start.slice(5,7)-1].slice(0,3).toUpperCase()}-${String(n).padStart(2,"0")}/${c.start.slice(0,4)}`;c.pssRef=1}}
  return out.sort((a,b)=>a.start<b.start?1:-1)}
 const clH=n=>{const v=Math.round(n*10)/10;return v%1?v.toFixed(1):String(v)};
 const clD=d=>d?pd(d).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"—";
@@ -2209,8 +2210,7 @@ const CLC=["#FF4100","#d97706","#2563eb","#7c3aed","#0891b2","#be185d","#65a30d"
 const clMode=()=>"ops";
 function clOps(X){const{all,list,listBase,done,up,upAll,pfDone,trn,cl2,col,ser,byC,inF}=X;
  const D=s=>pd(s).getTime(),DAY=864e5,T0=D(today);
- const REF=new Map();{const g=new Map();for(const c of all.filter(c=>/^pss\b/i.test(c.client)&&c.status!=="CANCELLED"&&c.start).sort((a,b)=>a.start<b.start?-1:1)){const k=c.client+"|"+c.start.slice(0,7);const n=(g.get(k)||0)+1;g.set(k,n);REF.set(c.key,`${MON[+c.start.slice(5,7)-1].slice(0,3).toUpperCase()}-${String(n).padStart(2,"0")}/${c.start.slice(0,4)}`)}}
- const rf=c=>REF.get(c.key)||"";const names=c=>c.trainees.length?c.trainees.join(" · "):"Crew to be confirmed";
+ const rf=c=>c.pssRef?c.ref:"";const names=c=>c.trainees.length?c.trainees.join(" · "):"Crew to be confirmed";
  const live=all.filter(c=>inF(c)&&c.status!=="CANCELLED"&&c.start<=today&&c.end>=today);
  const next=all.filter(c=>inF(c)&&(c.status==="BOOKED"||c.status==="IN PROGRESS")&&c.start>today).sort((a,b)=>a.start<b.start?-1:1);
  const n0=next[0];const yrAll=done.length+all.filter(c=>inF(c)&&c.start.slice(0,4)===clF.yr&&(c.status==="BOOKED"||c.status==="IN PROGRESS")).length;
