@@ -4583,7 +4583,7 @@ function thunder(delayMs){try{ensureAC();if(!AC||AC.state!=="running")return;con
 function strike(now){bolt=makeBolt();flashA=.9;const d=700+Math.random()*1900;thunder(d);nextStrike=now+2600+Math.random()*6800}
 function setRain(on){rainOn=on;bolt=null;flashA=0;flashEl.style.opacity="0";if(on){rSize();nextStrike=performance.now()+1500}}
 function drawBolt(b,alpha){const path=pts=>{rctx.beginPath();pts.forEach((p,i)=>i?rctx.lineTo(p[0],p[1]):rctx.moveTo(p[0],p[1]));rctx.stroke()};rctx.save();rctx.lineJoin="round";rctx.lineCap="round";rctx.shadowColor="rgba(170,200,255,1)";rctx.shadowBlur=20;rctx.strokeStyle=`rgba(180,210,255,${.5*alpha})`;rctx.lineWidth=5;path(b.pts);b.br.forEach(path);rctx.shadowBlur=0;rctx.strokeStyle=`rgba(255,255,255,${alpha})`;rctx.lineWidth=1.7;path(b.pts);b.br.forEach(path);rctx.restore()}
-function rFrame(ts){requestAnimationFrame(rFrame);const dt=Math.min(.05,Math.max(0,(ts-rLast)/1000));rLast=ts;if(!rainOn&&!bolt&&flashA<=0)return;rctx.clearRect(0,0,rW,rH);
+function rFrame(ts){requestAnimationFrame(rFrame);const dt=Math.min(.05,Math.max(0,(ts-rLast)/1000));rLast=ts;if(lv.classList.contains("film"))return;if(!rainOn&&!bolt&&flashA<=0)return;rctx.clearRect(0,0,rW,rH);
  if(rainOn){for(const d of drops){d.y+=d.v*dt*60;d.x-=d.v*.3*dt*60;if(d.y>rH+30||d.x<-40){d.y=-30-Math.random()*60;d.x=Math.random()*(rW+120)}rctx.strokeStyle=`rgba(200,220,245,${d.a})`;rctx.lineWidth=1.1;rctx.beginPath();rctx.moveTo(d.x,d.y);rctx.lineTo(d.x+d.l*.3,d.y-d.l);rctx.stroke()}
   if(!bolt&&ts>=nextStrike)strike(ts)}
  if(bolt){bolt.t+=dt;if(bolt.t>=bolt.life)bolt=null;else{let a=bolt.t<.1?1:Math.max(0,1-(bolt.t-.1)/(bolt.life-.1));if(bolt.t>.1&&Math.random()<.25)a*=.35;drawBolt(bolt,a)}}
@@ -4633,7 +4633,7 @@ function pickScen(slot){let h=Math.imul(slot^(slot>>>9),0x9E3779B1)>>>0;let i=h%
 function loadScen(i){const sc=SCEN[i];M=sc.M.map(m=>({...m}));CYC=sc.cyc;wkt=sc.kt;
  H.forEach(g=>g.setAttribute("opacity","0"));st.forEach(x=>{x.hd=1;x.vx=0;x.tl=0;x.tgt=undefined});
  if(rainEl)rainEl.style.opacity=sc.rain?"1":"0";setRain(!!sc.rain);t0=performance.now();last=0;window.__scen=sc.name;const cp=document.getElementById("lscap");if(cp)cp.textContent=sc.name}
-function tickScen(){const slot=Math.floor(Date.now()/300000);if(slot!==SL){SL=slot;loadScen(pickScen(slot))}}
+function tickScen(){if(window.__scenHold)return;const slot=Math.floor(Date.now()/300000);if(slot!==SL){SL=slot;loadScen(pickScen(slot))}}
 function herm(p,t){const n=p.length;if(t<=p[0][0])return[p[0][1],p[0][2],p[0][3],0,0,-1];if(t>=p[n-1][0])return[p[n-1][1],p[n-1][2],p[n-1][3],0,0,9];
  let i=0;while(p[i+1][0]<t)i++;const a=p[i],b=p[i+1],T=b[0]-a[0],u=(t-a[0])/T;
  const tg=k=>{const q=p[k];if(q[4])return[0,0,0];const l=p[Math.max(0,k-1)],r=p[Math.min(n-1,k+1)],d=(r[0]-l[0])||1;return[(r[1]-l[1])/d,(r[2]-l[2])/d,(r[3]-l[3])/d]};
@@ -4677,7 +4677,7 @@ function frame(now){if(!running)return;requestAnimationFrame(frame);tickScen();
   const sub=act!=null?`<div class="hs">${M[act].name}</div>`:"";
   const txt=`<div class="hw"><svg viewBox="-10 -10 20 20"><path d="M0 -8L5 6L0 3L-5 6Z" fill="#FF4100" transform="rotate(${wdeg+180})"/></svg><span>WIND ${String(wdeg).padStart(3,"0")}° / ${wkt} KT</span></div>${ln}${sub}`;
   if(txt!==hudTxt){hud.innerHTML=txt;hudTxt=txt}}}
-function vis(){return !document.hidden&&getComputedStyle(lv).display!=="none"&&lv.getClientRects().length>0}
+function vis(){return !document.hidden&&!lv.classList.contains("film")&&getComputedStyle(lv).display!=="none"&&lv.getClientRects().length>0}
 function still(){const m=M[0],g=H[0];H.forEach(h=>h.setAttribute("opacity","0"));g.setAttribute("transform",`translate(${PX} ${PY}) scale(1 1)`);g.setAttribute("opacity","1");if(dust)dust.style.opacity="0"}
 function sync(){const red=matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.classList.contains("noanim");
  if(red){running=false;still();if(hud)hud.hidden=true;return}

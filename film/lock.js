@@ -27,7 +27,7 @@ const cap=document.createElement("div");cap.className="lscap";cap.id="lfcap";lv.
 const dots=document.createElement("div");dots.id="lsdots";dots.hidden=true;dots.style.display="none";dots.innerHTML='<span class="d" role="button" tabindex="0" aria-label="City film"></span><span class="d" role="button" tabindex="0" aria-label="KAFD scene"></span><span class="k" role="button" tabindex="0"></span>';lv.appendChild(dots);
 const cv=box.firstChild,dip=box.lastChild,B=[...dots.children],pin=B[2];
 const pref=()=>{try{const v=localStorage.getItem('lockScene');return v==='film'||v==='kafd'?v:'both'}catch(e){return'both'}};
-function setPref(v){try{v==='both'?localStorage.removeItem('lockScene'):localStorage.setItem('lockScene',v)}catch(e){}since=Date.now();paint()}
+function setPref(v){try{v==='both'?localStorage.removeItem('lockScene'):localStorage.setItem('lockScene',v)}catch(e){}if(v!=='both')window.__scenHold=false;since=Date.now();paint()}
 function paint(){const ok=!dead&&!calm(),kept=pref()===(film?'film':'kafd');dots.hidden=!ok;dots.style.display=ok?'':'none';B[0].setAttribute('aria-pressed',film);B[1].setAttribute('aria-pressed',!film);pin.setAttribute('aria-pressed',kept);pin.textContent=kept?'✓ Always this one':'Keep this one'}
 const locked=()=>document.body.classList.contains("locked"),calm=()=>rm.matches||root.classList.contains("noanim"),usable=()=>ready&&!dead&&!calm();
 const script=u=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>{s.remove();no(new Error(u))};document.head.appendChild(s)});
@@ -39,7 +39,10 @@ function kill(){dead=true;show(false)}
 function size(){if(ready)City.size(lv.clientWidth,lv.clientHeight,!root.classList.contains("screen"))}
 function sky(f){const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Riyadh",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date()).split(":"),m=p[0]*60+ +p[1];if(m===minute&&!f)return;minute=m;
  const d=new Date(),c=Math.cos(2*Math.PI*((d-new Date(d.getFullYear(),0,0))/864e5+10)/365);City.sky(m/60,5.95+.75*c,18.2-.7*c)}
-let hideT;function show(on){on=on&&usable();since=Date.now();if(on&&!film){City.seek(45.5);size();sky(true)}film=on;clearTimeout(hideT);
+function nextStory(){const f=window.__fleet;if(!f)return;let i=0;try{i=(+localStorage.getItem('lockStory')||0)%f.SCEN.length;localStorage.setItem('lockStory',(i+1)%f.SCEN.length)}catch(e){}window.__scenHold=true;f.loadScen(i)}
+let hideT;function show(on){on=on&&usable();since=Date.now();if(on&&!film){City.seek(45.5);size();sky(true)}const back=film&&!on;film=on;clearTimeout(hideT);
+ /* while swapping, each KAFD turn plays the next of its six flight stories, so all six come round within an hour */
+ if(back&&usable()&&locked()&&pref()==='both')nextStory();else if(!on)window.__scenHold=false;
  if(on)hideT=setTimeout(()=>{if(film)lv.classList.add("filmon")},950);else lv.classList.remove("filmon");
  lv.classList.toggle("film",on);paint();run()}
 function pick(f){want=f;if(f&&!ready)load();else show(f)}
