@@ -1816,7 +1816,7 @@ body.locked #lockv.ls2{display:block}
 #lockv.ls2 .lkfoot{margin-top:6px;color:#b9aea6;font-size:12.5px;text-align:center}#lockv.ls2 .lkfoot a{color:#F5F5F5;text-decoration:underline;cursor:pointer}
 #lockv.ls2 #lksub{display:none!important}
 .lsfoot{position:absolute;z-index:3;left:64px;bottom:26px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(210,190,170,.6)}
-#lockv.ls2>.thcheli{z-index:1}#lockv.ls2 .lscard{position:absolute!important;left:64px!important;top:68%!important;transform:translateY(-50%)!important;width:min(380px,calc(100vw - 100px))!important;max-width:none!important;margin:0!important;zoom:1!important;z-index:3}@media (max-width:760px){#lockv.ls2 .lscard{left:24px!important;right:24px!important;width:auto!important;top:auto!important;bottom:70px!important;transform:none!important}}to{transform:translateX(120vw)}}@media (max-width:760px){}
+#lockv.ls2>.thcheli{z-index:1}.lscap{position:absolute;z-index:3;right:64px;bottom:26px;font-size:11px;letter-spacing:.02em;text-transform:none;color:rgba(210,190,170,.55);pointer-events:none;max-width:60%;text-align:right}@media (max-width:760px){.lscap{right:36px;bottom:20px}}#lockv.ls2 .lscard{position:absolute!important;left:64px!important;top:68%!important;transform:translateY(-50%)!important;width:min(380px,calc(100vw - 100px))!important;max-width:none!important;margin:0!important;zoom:1!important;z-index:3}@media (max-width:760px){#lockv.ls2 .lscard{left:24px!important;right:24px!important;width:auto!important;top:auto!important;bottom:70px!important;transform:none!important}}to{transform:translateX(120vw)}}@media (max-width:760px){}
 .lsscene .hmove2{animation:lsMove 12s cubic-bezier(.45,.05,.4,1) infinite}
 @keyframes lsMove{0%,12%{transform:translate(0,0)}22%{transform:translate(0,-130px)}38%{transform:translate(260px,-560px)}44%{transform:translate(620px,-800px)}44.01%{transform:translate(-900px,-640px)}62%{transform:translate(-380px,-380px)}76%{transform:translate(0,-100px)}86%,100%{transform:translate(0,0)}}
 .lsscene .htilt{transform-box:fill-box;transform-origin:50% 50%;animation:scTilt 12s ease-in-out infinite}
@@ -4390,7 +4390,7 @@ const PX=1100,PY=554;
 let rainEl=null,rainOn=false,rW=0,rH=0,drops=[],bolt=null,flashA=0,nextStrike=0,rLast=0,AC=null;
 const rs=document.createElement("style");rs.textContent=".lsrain{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none;opacity:0;transition:opacity 3s}.lsflash{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(70% 55% at 60% 22%,rgba(228,236,255,.95),rgba(170,195,255,.38) 58%,rgba(120,150,230,0) 100%)}";document.head.appendChild(rs);
 rainEl=document.createElement("canvas");rainEl.className="lsrain";lv.appendChild(rainEl);
-const flashEl=document.createElement("div");flashEl.className="lsflash";lv.appendChild(flashEl);
+const flashEl=document.createElement("div");flashEl.className="lsflash";lv.appendChild(flashEl);const capEl=document.createElement("div");capEl.className="lscap";capEl.id="lscap";lv.appendChild(capEl);
 const rctx=rainEl.getContext("2d");
 function rSize(){const r=lv.getBoundingClientRect();rW=Math.max(1,Math.round(r.width)||innerWidth);rH=Math.max(1,Math.round(r.height)||innerHeight);const d=Math.min(2,devicePixelRatio||1);rainEl.width=Math.round(rW*d);rainEl.height=Math.round(rH*d);rctx.setTransform(d,0,0,d,0,0);const n=Math.min(420,Math.round(rW*rH/7000));drops=Array.from({length:n},()=>({x:Math.random()*rW,y:Math.random()*rH,v:(10+Math.random()*8),l:14+Math.random()*22,a:.18+Math.random()*.4}))}
 function makeBolt(){const x0=rW*(.12+Math.random()*.76);const pts=[[x0,-4]];let x=x0,y=-4;const end=rH*(.42+Math.random()*.28);while(y<end){y+=18+Math.random()*24;x+=(Math.random()-.5)*44;pts.push([x,y])}const br=[];if(Math.random()<.75){let k=pts[Math.floor(pts.length*.4)];let bx=k[0],by=k[1];const bp=[[bx,by]];for(let i=0;i<5;i++){by+=16+Math.random()*16;bx+=(Math.random()<.5?-1:1)*(10+Math.random()*24);bp.push([bx,by])}br.push(bp)}return{pts,br,t:0,life:.5}}
@@ -4448,7 +4448,7 @@ let SL=-1,lastIdx=-1,M=[],CYC=46;
 function pickScen(slot){let h=Math.imul(slot^(slot>>>9),0x9E3779B1)>>>0;let i=h%SCEN.length;if(i===lastIdx)i=(i+1)%SCEN.length;lastIdx=i;return i}
 function loadScen(i){const sc=SCEN[i];M=sc.M.map(m=>({...m}));CYC=sc.cyc;wkt=sc.kt;
  H.forEach(g=>g.setAttribute("opacity","0"));st.forEach(x=>{x.hd=1;x.vx=0;x.tl=0;x.tgt=undefined});
- if(rainEl)rainEl.style.opacity=sc.rain?"1":"0";setRain(!!sc.rain);t0=performance.now();last=0;window.__scen=sc.name}
+ if(rainEl)rainEl.style.opacity=sc.rain?"1":"0";setRain(!!sc.rain);t0=performance.now();last=0;window.__scen=sc.name;const cp=document.getElementById("lscap");if(cp)cp.textContent=sc.name}
 function tickScen(){const slot=Math.floor(Date.now()/300000);if(slot!==SL){SL=slot;loadScen(pickScen(slot))}}
 function herm(p,t){const n=p.length;if(t<=p[0][0])return[p[0][1],p[0][2],p[0][3],0,0,-1];if(t>=p[n-1][0])return[p[n-1][1],p[n-1][2],p[n-1][3],0,0,9];
  let i=0;while(p[i+1][0]<t)i++;const a=p[i],b=p[i+1],T=b[0]-a[0],u=(t-a[0])/T;
