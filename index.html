@@ -3368,7 +3368,7 @@ const nvLab=b=>{const t=String(b.label||"")+" "+(b.days||[]).map(x=>x.t||"").joi
 function nvisInfo(p){const n=p.nvis;if(!n||!n.req)return null;
  let rec=n.recExp?{exp:n.recExp,done:n.recDone||""}:null;let ep=n.epExp?{exp:n.epExp,base:n.epBase}:null;const NB=n.base||"";const nbi=MON.indexOf(NB);let pending=NB?"":(n.pending||"");
  const since=[n.recDone||"",n.epIssue||""].sort().pop()||"0000";
- const bs=B.filter(b=>b.pilot===p.id&&b.status==="COMPLETED"&&nvLab(b)&&!/^nvis$/i.test(String(b.label).trim())).map(b=>({l:nvLab(b),d:b.doneTo||lastDay(b)})).filter(x=>x.d>since).sort((a,b)=>a.d<b.d?-1:1);
+ const bs=B.filter(b=>b.pilot===p.id&&b.status==="COMPLETED"&&nvLab(b)).map(b=>({l:nvLab(b),d:b.doneTo||lastDay(b)})).filter(x=>x.d>since).sort((a,b)=>a.d<b.d?-1:1);
  for(const x of bs){const c=ymd(x.d);
   if(x.l==="NVIS EP"){if(ep)ep=null;else if(!rec)rec={exp:eom(c+13),done:x.d};continue}
   let nb=c+12;
