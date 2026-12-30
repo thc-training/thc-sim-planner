@@ -4387,9 +4387,27 @@ window.simLockVerify=async pw=>{const L=get();if(!L)return false;return await ha
 const lv=document.getElementById("lockv"),root=document.getElementById("lsfleet");if(!lv||!root)return;
 const H=[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>document.getElementById("flh"+i)),sock=document.getElementById("wsock"),sh=document.getElementById("flshadow"),dust=lv.querySelector(".lsscene .dust"),hud=document.getElementById("lshud");
 const PX=1100,PY=554;
-let rainEl=null;
-const rs=document.createElement("style");rs.textContent=".lsrain{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 4s;background:repeating-linear-gradient(104deg,transparent 0 22px,rgba(190,215,235,.28) 22px 23px,transparent 23px 41px);animation:lsRain .55s linear infinite}@keyframes lsRain{to{background-position:-60px 120px}}";document.head.appendChild(rs);
-rainEl=document.createElement("div");rainEl.className="lsrain";lv.appendChild(rainEl);
+let rainEl=null,rainOn=false,rW=0,rH=0,drops=[],bolt=null,flashA=0,nextStrike=0,rLast=0,AC=null;
+const rs=document.createElement("style");rs.textContent=".lsrain{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none;opacity:0;transition:opacity 3s}.lsflash{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(70% 55% at 60% 22%,rgba(228,236,255,.95),rgba(170,195,255,.38) 58%,rgba(120,150,230,0) 100%)}";document.head.appendChild(rs);
+rainEl=document.createElement("canvas");rainEl.className="lsrain";lv.appendChild(rainEl);
+const flashEl=document.createElement("div");flashEl.className="lsflash";lv.appendChild(flashEl);
+const rctx=rainEl.getContext("2d");
+function rSize(){const r=lv.getBoundingClientRect();rW=Math.max(1,Math.round(r.width)||innerWidth);rH=Math.max(1,Math.round(r.height)||innerHeight);const d=Math.min(2,devicePixelRatio||1);rainEl.width=Math.round(rW*d);rainEl.height=Math.round(rH*d);rctx.setTransform(d,0,0,d,0,0);const n=Math.min(420,Math.round(rW*rH/7000));drops=Array.from({length:n},()=>({x:Math.random()*rW,y:Math.random()*rH,v:(10+Math.random()*8),l:14+Math.random()*22,a:.18+Math.random()*.4}))}
+function makeBolt(){const x0=rW*(.12+Math.random()*.76);const pts=[[x0,-4]];let x=x0,y=-4;const end=rH*(.42+Math.random()*.28);while(y<end){y+=18+Math.random()*24;x+=(Math.random()-.5)*44;pts.push([x,y])}const br=[];if(Math.random()<.75){let k=pts[Math.floor(pts.length*.4)];let bx=k[0],by=k[1];const bp=[[bx,by]];for(let i=0;i<5;i++){by+=16+Math.random()*16;bx+=(Math.random()<.5?-1:1)*(10+Math.random()*24);bp.push([bx,by])}br.push(bp)}return{pts,br,t:0,life:.5}}
+function ensureAC(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){AC=null}}
+function thunder(delayMs){try{ensureAC();if(!AC||AC.state!=="running")return;const len=3.5,sr=AC.sampleRate,buf=AC.createBuffer(1,Math.round(sr*len),sr),ch=buf.getChannelData(0);let last=0;for(let i=0;i<ch.length;i++){const w=Math.random()*2-1;last=(last+.025*w)/1.025;ch[i]=last*4*Math.exp(-i/sr*1.3)}const src=AC.createBufferSource(),g=AC.createGain();g.gain.value=.85;src.buffer=buf;src.connect(g).connect(AC.destination);src.start(AC.currentTime+delayMs/1000)}catch(e){}}
+function strike(now){bolt=makeBolt();flashA=.9;const d=700+Math.random()*1900;thunder(d);nextStrike=now+2600+Math.random()*6800}
+function setRain(on){rainOn=on;bolt=null;flashA=0;flashEl.style.opacity="0";if(on){rSize();nextStrike=performance.now()+1500}}
+function drawBolt(b,alpha){const path=pts=>{rctx.beginPath();pts.forEach((p,i)=>i?rctx.lineTo(p[0],p[1]):rctx.moveTo(p[0],p[1]));rctx.stroke()};rctx.save();rctx.lineJoin="round";rctx.lineCap="round";rctx.shadowColor="rgba(170,200,255,1)";rctx.shadowBlur=20;rctx.strokeStyle=`rgba(180,210,255,${.5*alpha})`;rctx.lineWidth=5;path(b.pts);b.br.forEach(path);rctx.shadowBlur=0;rctx.strokeStyle=`rgba(255,255,255,${alpha})`;rctx.lineWidth=1.7;path(b.pts);b.br.forEach(path);rctx.restore()}
+function rFrame(ts){requestAnimationFrame(rFrame);const dt=Math.min(.05,Math.max(0,(ts-rLast)/1000));rLast=ts;if(!rainOn&&!bolt&&flashA<=0)return;rctx.clearRect(0,0,rW,rH);
+ if(rainOn){for(const d of drops){d.y+=d.v*dt*60;d.x-=d.v*.3*dt*60;if(d.y>rH+30||d.x<-40){d.y=-30-Math.random()*60;d.x=Math.random()*(rW+120)}rctx.strokeStyle=`rgba(200,220,245,${d.a})`;rctx.lineWidth=1.1;rctx.beginPath();rctx.moveTo(d.x,d.y);rctx.lineTo(d.x+d.l*.3,d.y-d.l);rctx.stroke()}
+  if(!bolt&&ts>=nextStrike)strike(ts)}
+ if(bolt){bolt.t+=dt;if(bolt.t>=bolt.life)bolt=null;else{let a=bolt.t<.1?1:Math.max(0,1-(bolt.t-.1)/(bolt.life-.1));if(bolt.t>.1&&Math.random()<.25)a*=.35;drawBolt(bolt,a)}}
+ flashA=Math.max(0,flashA-dt*2.4);flashEl.style.opacity=rainOn?String(flashA.toFixed(3)):"0"}
+window.addEventListener("resize",()=>{if(rainOn)rSize()});
+document.addEventListener("pointerdown",ensureAC,{passive:true});
+window.__rain={strike:()=>strike(performance.now())};
+requestAnimationFrame(rFrame);
 // waypoints: [t, x, y, depth, stop]
 const PAD=[PX,490,PY];
 // scenario library: a new one is picked every 20 minutes (same for everyone, by time slot)
@@ -4430,7 +4448,7 @@ let SL=-1,lastIdx=-1,M=[],CYC=46;
 function pickScen(slot){let h=Math.imul(slot^(slot>>>9),0x9E3779B1)>>>0;let i=h%SCEN.length;if(i===lastIdx)i=(i+1)%SCEN.length;lastIdx=i;return i}
 function loadScen(i){const sc=SCEN[i];M=sc.M.map(m=>({...m}));CYC=sc.cyc;wkt=sc.kt;
  H.forEach(g=>g.setAttribute("opacity","0"));st.forEach(x=>{x.hd=1;x.vx=0;x.tl=0;x.tgt=undefined});
- if(rainEl)rainEl.style.opacity=sc.rain?"1":"0";t0=performance.now();last=0;window.__scen=sc.name}
+ if(rainEl)rainEl.style.opacity=sc.rain?"1":"0";setRain(!!sc.rain);t0=performance.now();last=0;window.__scen=sc.name}
 function tickScen(){const slot=Math.floor(Date.now()/300000);if(slot!==SL){SL=slot;loadScen(pickScen(slot))}}
 function herm(p,t){const n=p.length;if(t<=p[0][0])return[p[0][1],p[0][2],p[0][3],0,0,-1];if(t>=p[n-1][0])return[p[n-1][1],p[n-1][2],p[n-1][3],0,0,9];
  let i=0;while(p[i+1][0]<t)i++;const a=p[i],b=p[i+1],T=b[0]-a[0],u=(t-a[0])/T;
