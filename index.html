@@ -2206,7 +2206,7 @@ const CLST={"COMPLETED":"D","IN PROGRESS":"P","BOOKED":"C","CANCELLED":"X","POST
 const clPill=s=>`<span class="pill ${CLST[s]||"N"}">${s.charAt(0)+s.slice(1).toLowerCase()}</span>`;
 const CLC=["#FF4100","#d97706","#2563eb","#7c3aed","#0891b2","#be185d","#65a30d","#64748b"];
 
-const clMode=()=>{try{return localStorage.getItem("clMode")||"ops"}catch(e){return"ops"}};
+const clMode=()=>"ops";
 function clOps(X){const{all,list,listBase,done,up,upAll,pfDone,trn,cl2,col,ser,byC,inF}=X;
  const D=s=>pd(s).getTime(),DAY=864e5,T0=D(today);
  const live=all.filter(c=>inF(c)&&c.status!=="CANCELLED"&&c.start<=today&&c.end>=today);
@@ -2280,7 +2280,7 @@ function clOps(X){const{all,list,listBase,done,up,upAll,pfDone,trn,cl2,col,ser,b
  @media (prefers-reduced-motion:reduce){.tb.lv,.blink{animation:none}}
  </style>
  <div class="ops">
-  <div class="pan cr optop"><span class="t">◈ CLIENT <em>TRAINING</em> · MISSION CONTROL</span><span class="chip2">${clState.status==="ok"?"● LINK OK":"● DATA LOADED"}</span><span class="chip2" style="border-color:rgba(90,209,255,.45);color:#5ad1ff;background:rgba(90,209,255,.06)">${clF.yr}${clF.client!=="ALL"?" · "+esc(clF.client):" · ALL CLIENTS"}</span><span class="clk" id="opsclk">--:--:--<small>AST</small></span></div>
+  <div class="pan cr optop"><span class="t">◈ CLIENT <em>TRAINING</em></span><span class="chip2">${clState.status==="ok"?"● LINK OK":"● DATA LOADED"}</span><span class="chip2" style="border-color:rgba(90,209,255,.45);color:#5ad1ff;background:rgba(90,209,255,.06)">${clF.yr}${clF.client!=="ALL"?" · "+esc(clF.client):" · ALL CLIENTS"}</span><span class="clk" id="opsclk">--:--:--<small>AST</small></span></div>
   <div class="pan opgs">
    ${ring(done.length,Math.max(1,yrAll),"Courses done",`${done.length} of ${yrAll} in ${clF.yr}`,"#FF4100")}
    ${ring(Math.round(pfDone),Math.max(1,Math.round(pfDone+bkH)),"Sim hours",`${clH(pfDone)} done · ${clH(bkH)} booked`,"#5ad1ff")}
@@ -2295,7 +2295,7 @@ function clOps(X){const{all,list,listBase,done,up,upAll,pfDone,trn,cl2,col,ser,b
   <section class="pan"><div class="hd"><b>Client status</b><span class="sp"></span>sim hours per month · ${clF.yr}</div><div class="opcs">${cards}</div></section>
   <section class="pan"><div class="hd"><b>Course feed</b><span class="sp"></span>${list.length} course${list.length===1?"":"s"}</div>
    <div class="opfilt"><input id="clq" placeholder="Search crew, course or ref" value="${esc(clF.q)}" aria-label="Search courses"><div class="chips">${[["ALL","All"],["BOOKED","Booked"],["IN PROGRESS","In progress"],["COMPLETED","Completed"],["CANCELLED","Cancelled"]].map(([k,l])=>`<button data-cls="${k}" aria-pressed="${clF.st===k}">${l} <span class="cnt">${k==="ALL"?listBase.length:listBase.filter(c=>c.status===k).length}</span></button>`).join("")}</div></div>
-   <div class="opfeed">${feed.map(c=>`<div class="opf" data-clrep="${esc(c.key)}" style="--c:${col(c.client)}" title="Open the course report"><div class="r1"><b>${esc(c.client)} · ${esc(c.course)}</b><span class="stx ${stc[c.status]||"sxb"}">${esc(c.status)}</span></div><div class="r2">${esc(c.sessn?c.mlab:clRange(c))}${c.fleet?" · "+esc(c.fleet):""}${c.device?" · "+esc(c.device):""}${c.ref?" · Ref "+esc(c.ref):""}</div><div class="r3"><span><i>CREW</i>${c.trainees.length}</span><span><i>HRS</i>${clH(c.pf)}</span>${c.sessn?`<span><i>SESS</i>${c.ns}</span>`:""}</div></div>`).join("")||'<p class="note">No courses match.</p>'}</div>${list.length>60?`<p class="note" style="margin-top:8px">Showing the first 60 – use search or the status filter, or switch to Classic for the full table.</p>`:""}</section>
+   <div class="opfeed">${feed.map(c=>`<div class="opf" data-clrep="${esc(c.key)}" style="--c:${col(c.client)}" title="Open the course report"><div class="r1"><b>${esc(c.client)} · ${esc(c.course)}</b><span class="stx ${stc[c.status]||"sxb"}">${esc(c.status)}</span></div><div class="r2">${esc(c.sessn?c.mlab:clRange(c))}${c.fleet?" · "+esc(c.fleet):""}${c.device?" · "+esc(c.device):""}${c.ref?" · Ref "+esc(c.ref):""}</div><div class="r3"><span><i>CREW</i>${c.trainees.length}</span><span><i>HRS</i>${clH(c.pf)}</span>${c.sessn?`<span><i>SESS</i>${c.ns}</span>`:""}</div></div>`).join("")||'<p class="note">No courses match.</p>'}</div>${list.length>60?`<p class="note" style="margin-top:8px">Showing the first 60 – use search or the status filter to find a course, or the Excel export for the full list.</p>`:""}</section>
  </div>`}
 setInterval(()=>{const e=document.getElementById("opsclk");if(e)e.innerHTML=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"Asia/Riyadh"})+"<small>AST</small>"},1000);
 function clients(){
@@ -2321,7 +2321,7 @@ function clients(){
  <div class="bar"><div class="chips">${["ALL",...clientsL].map(c=>`<button data-clc="${esc(c)}" aria-pressed="${clF.client===c}">${c==="ALL"?"All clients":esc(c)}</button>`).join("")}</div>
   <select id="clfl" aria-label="Fleet"><option value="ALL">All fleets</option>${fleets.map(f=>`<option ${clF.fleet===f?"selected":""}>${esc(f)}</option>`).join("")}</select>
   <select id="clyr" aria-label="Year">${yrs.map(y=>`<option ${clF.yr===y?"selected":""}>${y}</option>`).join("")}</select>
-  <span style="flex:1"></span><div class="chips clmode"><button data-clmode="ops" aria-pressed="${clMode()==="ops"}">◈ Mission control</button><button data-clmode="classic" aria-pressed="${clMode()!=="ops"}">▤ Classic</button></div><button data-clsum="1">📄 Client report</button><button data-clxl="1">⬇ Excel</button></div>
+  <span style="flex:1"></span><button data-clsum="1">📄 Client report</button><button data-clxl="1">⬇ Excel</button></div>
  <details class="note" style="margin:-4px 0 12px"><summary>${ls} · <a href="#" data-clsync="1">Refresh</a>${canLink?` · <a href="#" data-cllink="1">${clLink?"Change file":"Link file"}</a>`:""} · sheets read ▾</summary><div style="margin-top:6px">${(CL.sheets||[]).map(x=>`<div><b>${esc(x.name)}</b>: ${x.rows?`${x.rows} rows (headings on row ${x.hdr}: ${esc(x.cols.join(", "))})`:x.why?esc(x.why):`headings found on row ${x.hdr} (${esc((x.cols||[]).join(", "))}) but no rows with a valid date`}</div>`).join("")}</div></details>
  <div class="hero">
   <div class="hc"><span class="hi g">${ico("clients")}</span><div><b>${done.length}</b><span>Courses completed</span><small>${clF.yr}${clF.client!=="ALL"?" · "+esc(clF.client):""}</small></div></div>
@@ -2469,7 +2469,7 @@ document.addEventListener("click",e=>{const t=e.target;
  if(t.closest("[data-cltpl]")){clTemplate();return}
  if(t.closest("[data-clsum]")){clSumDlg();return}
  if(t.closest("[data-clxl]")){const y=clF.yr||today.slice(0,4);clExcel(clSel(clF.client,y+"-01-01",y+"-12-31","ALL"),clF.client,y+"-01-01",y+"-12-31");return}
- const cm=t.closest("[data-clmode]");if(cm){try{localStorage.setItem("clMode",cm.dataset.clmode)}catch(err){}render();return}const rp=t.closest("[data-clrep]");if(rp){clCourseReport(rp.dataset.clrep);return}
+ const rp=t.closest("[data-clrep]");if(rp){clCourseReport(rp.dataset.clrep);return}
  const c=t.closest("[data-clc]");if(c){clF.client=c.dataset.clc;render();return}
  const s=t.closest("[data-cls]");if(s){clF.st=s.dataset.cls;render();return}
  const row=t.closest("[data-clrow]");if(row){const k=row.dataset.clrow;clOpen.has(k)?clOpen.delete(k):clOpen.add(k);render()}});
