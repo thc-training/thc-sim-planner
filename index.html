@@ -4390,22 +4390,51 @@ window.simLockVerify=async pw=>{const L=get();if(!L)return false;return await ha
 const lv=document.getElementById("lockv"),root=document.getElementById("lsfleet");if(!lv||!root)return;
 const H=[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>document.getElementById("flh"+i)),sock=document.getElementById("wsock"),sh=document.getElementById("flshadow"),dust=lv.querySelector(".lsscene .dust"),hud=document.getElementById("lshud");
 const PX=1100,PY=554;
+let rainEl=null;
+const rs=document.createElement("style");rs.textContent=".lsrain{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 4s;background:repeating-linear-gradient(104deg,transparent 0 22px,rgba(190,215,235,.28) 22px 23px,transparent 23px 41px);animation:lsRain .55s linear infinite}@keyframes lsRain{to{background-position:-60px 120px}}";document.head.appendChild(rs);
+rainEl=document.createElement("div");rainEl.className="lsrain";lv.appendChild(rainEl);
 // waypoints: [t, x, y, depth, stop]
-const M=[
- {h:0,w:1,name:"Straight-in, low over the city",p:[[0,-950,230,1],[2.2,-320,340,1],[4.4,450,440,1],[5.9,860,492,1],[7.0,1040,496,1],[7.9,PX,490,1,1],[8.9,PX,490,1,1],[10.2,PX,PY,1,1],[13.4,PX,PY,1,1],[14.4,PX,496,1,1],[14.9,PX,494,1],[16.0,1300,430,1],[17.3,1560,330,.78],[18.5,1760,280,.48],[19.6,1880,262,.3]]},
- {h:1,w:-1,name:"Steep descent past PIF Tower",p:[[0,2050,-470,1],[2.1,1760,-190,1],[4.2,1460,200,1],[5.9,1230,420,1],[7.0,1160,482,1],[8.0,PX,490,1,1],[8.8,PX,490,1,1],[10.1,PX,PY,1,1],[13.2,PX,PY,1,1],[14.2,PX,494,1,1],[14.8,1080,490,1],[16.0,840,400,1],[17.4,380,200,1],[18.8,-300,-80,1],[20,-950,-260,1]]},
- {h:2,w:1,name:"Long descent from the distance, into wind",p:[[0,-700,-210,.32],[2.2,-260,-70,.5],[4.2,300,150,.72],[6.0,700,355,.92],[7.4,960,462,1],[8.6,1060,488,1],[9.3,PX,488,1,1],[10.0,PX,488,1,1],[11.2,PX,PY,1,1],[14.0,PX,PY,1,1],[15.0,PX,494,1,1],[15.5,1120,490,1],[16.6,1330,420,1],[17.8,1560,300,.72],[19.0,1760,250,.45],[20.0,1880,236,.28]]},
- 
- 
- 
- 
- 
- {h:8,w:-1,far:1,name:"Far pad from the east",p:[[0,900,150,.32],[2.4,700,300,.35],[4.6,450,420,.38],[6.0,350,452,.38],[6.8,295,450,.38,1],[7.6,295,450,.38,1],[8.8,295,466,.38,1],[11.8,295,466,.38,1],[12.6,295,448,.38,1],[13.1,265,446,.38],[14.4,40,340,.35],[15.8,-300,200,.31],[17,-550,120,.28]]},
- {h:9,w:1,far:1,name:"Far pad from the west",p:[[0,-500,150,.3],[2.4,-250,300,.34],[4.6,120,420,.38],[6.0,240,452,.38],[6.8,295,450,.38,1],[7.6,295,450,.38,1],[8.8,295,466,.38,1],[11.8,295,466,.38,1],[12.6,295,448,.38,1],[13.1,325,446,.38],[14.4,560,330,.35],[15.8,850,180,.31],[17,1050,100,.28]]},
- 
- 
+const PAD=[PX,490,PY];
+// scenario library: a new one is picked every 20 minutes (same for everyone, by time slot)
+const SCEN=[
+ {name:"Clear day – straight-in approaches",cyc:46,kt:12,rain:0,M:[
+  {h:0,w:1,off:0,name:"Straight-in, low over the city",p:[[0,-950,230,1],[2.2,-320,340,1],[4.4,450,440,1],[5.9,860,492,1],[7.0,1040,496,1],[7.9,PX,490,1,1],[8.9,PX,490,1,1],[10.2,PX,PY,1,1],[13.4,PX,PY,1,1],[14.4,PX,496,1,1],[14.9,PX,494,1],[16.0,1300,430,1],[17.3,1560,330,.78],[18.5,1760,280,.48],[19.6,1880,262,.3]]},
+  {h:1,w:-1,off:15,name:"Steep descent past PIF Tower",p:[[0,2050,-470,1],[2.1,1760,-190,1],[4.2,1460,200,1],[5.9,1230,420,1],[7.0,1160,482,1],[8.0,PX,490,1,1],[8.8,PX,490,1,1],[10.1,PX,PY,1,1],[13.2,PX,PY,1,1],[14.2,PX,494,1,1],[14.8,1080,490,1],[16.0,840,400,1],[17.4,380,200,1],[18.8,-300,-80,1],[20,-950,-260,1]]},
+  {h:2,w:1,off:30.5,name:"Long descent from the distance, into wind",p:[[0,-700,-210,.32],[2.2,-260,-70,.5],[4.2,300,150,.72],[6.0,700,355,.92],[7.4,960,462,1],[8.6,1060,488,1],[9.3,PX,488,1,1],[10.0,PX,488,1,1],[11.2,PX,PY,1,1],[14.0,PX,PY,1,1],[15.0,PX,494,1,1],[15.5,1120,490,1],[16.6,1330,420,1],[17.8,1560,300,.72],[19.0,1760,250,.45],[20.0,1880,236,.28]]},
+  {h:8,w:-1,far:1,off:0,name:"Far pad from the east",p:[[0,900,150,.32],[2.4,700,300,.35],[4.6,450,420,.38],[6.0,350,452,.38],[6.8,295,450,.38,1],[7.6,295,450,.38,1],[8.8,295,466,.38,1],[11.8,295,466,.38,1],[12.6,295,448,.38,1],[13.1,265,446,.38],[14.4,40,340,.35],[15.8,-300,200,.31],[17,-550,120,.28]]},
+  {h:9,w:1,far:1,off:31,name:"Far pad from the west",p:[[0,-500,150,.3],[2.4,-250,300,.34],[4.6,120,420,.38],[6.0,240,452,.38],[6.8,295,450,.38,1],[7.6,295,450,.38,1],[8.8,295,466,.38,1],[11.8,295,466,.38,1],[12.6,295,448,.38,1],[13.1,325,446,.38],[14.4,560,330,.35],[15.8,850,180,.31],[17,1050,100,.28]]}
+ ]},
+ {name:"Rain – holding over the city, slow approach",cyc:52,kt:6,rain:1,M:[
+  {h:0,w:1,off:0,name:"Rain: holding over the city, then approach",p:[[0,-950,250,.9],[2.5,-350,300,1],[4.5,-80,240,1],[6.5,200,220,1],[8.5,420,250,1],[10.0,560,320,1],[11.5,720,400,1],[13.0,900,455,1],[14.2,PX,490,1,1],[15.3,PX,490,1,1],[16.9,PX,PY,1,1],[19.8,PX,PY,1,1],[20.9,PX,496,1,1],[22.0,1300,440,.8],[23.5,1600,330,.6],[24.8,1850,260,.4]]},
+  {h:1,w:-1,off:6,name:"Rain: skyline transit at low level",p:[[0,2050,-120,.8],[3,1500,60,.9],[6,900,180,.95],[9,300,160,.95],[12,-300,180,.9],[15,-1000,200,.8]]},
+  {h:9,w:1,far:1,off:24,name:"Rain: far pad, short hold",p:[[0,-500,150,.3],[2.4,-250,300,.34],[4.6,120,420,.38],[6.0,240,452,.38],[6.8,295,450,.38,1],[7.6,295,450,.38,1],[8.8,295,466,.38,1],[11.8,295,466,.38,1],[12.6,295,448,.38,1],[13.1,325,446,.38],[14.4,560,330,.35],[15.8,850,180,.31],[17,1050,100,.28]]}
+ ]},
+ {name:"Strong gust – go-around, then landing",cyc:50,kt:19,rain:0,M:[
+  {h:0,w:1,off:0,name:"Gust on short final: go-around",p:[[0,-950,230,1],[2.2,-320,340,1],[4.4,450,440,1],[6.0,900,470,1],[7.6,1060,470,1],[8.8,1180,380,1],[10.2,1340,300,.9],[11.6,1260,230,.85],[13.0,1040,290,.95],[14.2,PX,470,1],[15.4,PX,490,1,1],[16.4,PX,490,1,1],[18.0,PX,PY,1,1],[21.0,PX,PY,1,1],[22.0,PX,496,1,1],[22.8,1300,430,1],[24.2,1600,320,.7],[25.6,1880,250,.4]]},
+  {h:2,w:1,off:14,name:"Gust: crosswind approach to far pad",p:[[0,-700,-210,.32],[2.2,-260,-70,.5],[4.2,300,150,.72],[6.0,700,355,.92],[7.4,960,462,1],[8.6,1060,488,1],[9.3,PX,488,1,1],[10.0,PX,488,1,1],[11.2,PX,PY,1,1],[14.0,PX,PY,1,1],[15.0,PX,494,1,1],[15.5,1120,490,1],[16.6,1330,420,1],[17.8,1560,300,.72],[19.0,1760,250,.45],[20.0,1880,236,.28]]},
+  {h:8,w:-1,far:1,off:0,name:"Gust: far pad, hover in the wind",p:[[0,900,150,.32],[2.4,700,300,.35],[4.6,450,420,.38],[6.0,350,452,.38],[6.8,295,450,.38,1],[7.6,295,450,.38,1],[8.8,295,466,.38,1],[11.8,295,466,.38,1],[12.6,295,448,.38,1],[13.1,265,446,.38],[14.4,40,340,.35],[15.8,-300,200,.31],[17,-550,120,.28]]}
+ ]},
+ {name:"EMERGENCY – precautionary landing (engine warning)",cyc:40,kt:14,rain:0,M:[
+  {h:0,w:-1,off:0,name:"EMERGENCY: fast steep approach, precautionary landing",p:[[0,2100,-250,1],[1.5,1780,60,1],[3.0,1500,300,1],[4.2,1280,420,1],[5.2,1150,470,1],[6.0,PX,490,1,1],[6.8,PX,490,1,1],[7.8,PX,PY,1,1],[9.8,PX,PY,1,1],[10.6,PX,496,1,1],[11.4,1300,400,.9],[12.5,1600,300,.7],[13.8,1900,220,.4]]},
+  {h:8,w:-1,far:1,off:12,name:"Rescue crew to the far pad",p:[[0,900,150,.32],[2.4,700,300,.35],[4.6,450,420,.38],[6.0,350,452,.38],[6.8,295,450,.38,1],[7.6,295,450,.38,1],[8.8,295,466,.38,1],[11.8,295,466,.38,1],[12.6,295,448,.38,1],[13.1,265,446,.38],[14.4,40,340,.35],[15.8,-300,200,.31],[17,-550,120,.28]]}
+ ]},
+ {name:"Medical diversion – transit across the skyline",cyc:44,kt:9,rain:0,M:[
+  {h:2,w:-1,off:0,name:"Medical diversion: transit across the skyline",p:[[0,2050,200,.6],[3,1400,260,.75],[6,700,300,.85],[9,0,280,.9],[12,-700,240,.8],[15,-1100,220,.6]]},
+  {h:0,w:1,off:10,name:"Normal approach to the main pad",p:[[0,-950,230,1],[2.2,-320,340,1],[4.4,450,440,1],[5.9,860,492,1],[7.0,1040,496,1],[7.9,PX,490,1,1],[8.9,PX,490,1,1],[10.2,PX,PY,1,1],[13.4,PX,PY,1,1],[14.4,PX,496,1,1],[14.9,PX,494,1],[16.0,1300,430,1],[17.3,1560,330,.78],[18.5,1760,280,.48],[19.6,1880,262,.3]]},
+  {h:9,w:1,far:1,off:20,name:"Far pad, quick turnaround",p:[[0,-500,150,.3],[2.4,-250,300,.34],[4.6,120,420,.38],[6.0,240,452,.38],[6.8,295,450,.38,1],[7.6,295,450,.38,1],[8.8,295,466,.38,1],[11.8,295,466,.38,1],[12.6,295,448,.38,1],[13.1,325,446,.38],[14.4,560,330,.35],[15.8,850,180,.31],[17,1050,100,.28]]}
+ ]},
+ {name:"Unforeseen – hover check, then departs",cyc:46,kt:11,rain:0,M:[
+  {h:1,w:-1,off:0,name:"Hover check on the pad, then departs",p:[[0,2050,-470,1],[2.1,1760,-190,1],[4.2,1460,200,1],[5.9,1230,420,1],[6.8,PX,490,1,1],[8.0,PX,490,1,1],[9.2,PX,490,1,1],[10.2,PX,490,1,1],[11.0,PX,490,1,1],[12.2,1200,440,1],[13.6,1400,380,.9],[15.0,1700,300,.6],[16.2,1900,260,.4]]},
+  {h:0,w:1,off:14,name:"Approach after the check",p:[[0,-950,230,1],[2.2,-320,340,1],[4.4,450,440,1],[5.9,860,492,1],[7.0,1040,496,1],[7.9,PX,490,1,1],[8.9,PX,490,1,1],[10.2,PX,PY,1,1],[13.4,PX,PY,1,1],[14.4,PX,496,1,1],[14.9,PX,494,1],[16.0,1300,430,1],[17.3,1560,330,.78],[18.5,1760,280,.48],[19.6,1880,262,.3]]},
+  {h:9,w:1,far:1,off:31,name:"Far pad from the west",p:[[0,-500,150,.3],[2.4,-250,300,.34],[4.6,120,420,.38],[6.0,240,452,.38],[6.8,295,450,.38,1],[7.6,295,450,.38,1],[8.8,295,466,.38,1],[11.8,295,466,.38,1],[12.6,295,448,.38,1],[13.1,325,446,.38],[14.4,560,330,.35],[15.8,850,180,.31],[17,1050,100,.28]]}
+ ]}
 ];
-const OFF=[0,15,30.5,10,31],CYC=46;
+let SL=-1,lastIdx=-1,M=[],CYC=46;
+function pickScen(slot){let h=Math.imul(slot^(slot>>>9),0x9E3779B1)>>>0;let i=h%SCEN.length;if(i===lastIdx)i=(i+1)%SCEN.length;lastIdx=i;return i}
+function loadScen(i){const sc=SCEN[i];M=sc.M.map(m=>({...m}));CYC=sc.cyc;wkt=sc.kt;
+ H.forEach(g=>g.setAttribute("opacity","0"));st.forEach(x=>{x.hd=1;x.vx=0;x.tl=0;x.tgt=undefined});
+ if(rainEl)rainEl.style.opacity=sc.rain?"1":"0";t0=performance.now();last=0;window.__scen=sc.name}
+function tickScen(){const slot=Math.floor(Date.now()/1200000);if(slot!==SL){SL=slot;loadScen(pickScen(slot))}}
 function herm(p,t){const n=p.length;if(t<=p[0][0])return[p[0][1],p[0][2],p[0][3],0,0,-1];if(t>=p[n-1][0])return[p[n-1][1],p[n-1][2],p[n-1][3],0,0,9];
  let i=0;while(p[i+1][0]<t)i++;const a=p[i],b=p[i+1],T=b[0]-a[0],u=(t-a[0])/T;
  const tg=k=>{const q=p[k];if(q[4])return[0,0,0];const l=p[Math.max(0,k-1)],r=p[Math.min(n-1,k+1)],d=(r[0]-l[0])||1;return[(r[1]-l[1])/d,(r[2]-l[2])/d,(r[3]-l[3])/d]};
@@ -4415,13 +4444,13 @@ function herm(p,t){const n=p.length;if(t<=p[0][0])return[p[0][1],p[0][2],p[0][3]
  return[f(1),f(2),f(3),v(1),v(2),i]}
 const st=H.map(()=>({hd:1,vx:0,tl:0}));
 let wind=1,wdir=-1,wkt=12,wdeg=90,last=0,hudTxt="",t0=performance.now(),running=false;
-function phase(m,t){const p=m.p;if(t<0||t>p[p.length-1][0])return"";const ts=p.filter(q=>q[4]).map(q=>q[0]);// stop times
+function phase(m,t){const p=m.p;if(t<0||t>p[p.length-1][0])return"";const ts=p.filter(q=>q[4]).map(q=>q[0]);if(!ts.length)return"Transit";// stop times
  const [h1,h2,td,g2,l1]=[ts[0],ts[1],ts[2],ts[3],ts[4]];
  if(t<h1-2.2)return"Inbound";if(t<h1)return"Final approach";if(t<td-.01&&t<h2)return"Hover";if(t<td)return"Landing";if(t<g2)return"On the pad";if(t<l1+.6)return"Lifting";return"Departing"}
-function frame(now){if(!running)return;requestAnimationFrame(frame);
+function frame(now){if(!running)return;requestAnimationFrame(frame);tickScen();
  const dt=Math.min(.05,(now-(last||now))/1000);last=now;const T=((now-t0)/1000)%CYC;
  let near=1e9,nx=0,lines=[],act=null;
- M.forEach((m,k)=>{let t=T-OFF[k];if(t<-1)t+=CYC;const g=H[m.h],s=st[m.h],end=m.p[m.p.length-1][0];
+ M.forEach((m,k)=>{let t=T-m.off;if(t<-1)t+=CYC;const g=H[m.h],s=st[m.h],end=m.p[m.p.length-1][0];
   if(!m.far&&t>=-0.6&&t<0.4&&m.w!==wind){wind=m.w;wkt=8+Math.round(Math.random()*10);wdeg=(wind>0?90:270)+Math.round((Math.random()-.5)*40)}
   if(t<0||t>end){g.setAttribute("opacity","0");return}
   const [x,y,d,vx,vy]=herm(m.p,t);
@@ -4457,7 +4486,7 @@ function sync(){const red=matchMedia("(prefers-reduced-motion: reduce)").matches
 document.addEventListener("visibilitychange",sync);addEventListener("simunlocked",()=>setTimeout(sync,50));addEventListener("resize",sync);
 new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});new MutationObserver(sync).observe(lv,{attributes:true});
 setInterval(sync,2000);sync();
-window.__fleet={M,OFF,CYC,setT:s=>{t0=performance.now()-s*1000}};
+window.__fleet={get M(){return M},SCEN,get CYC(){return CYC},loadScen,pickScen,setT:s=>{t0=performance.now()-s*1000}};
 })();</script>
 
 <script>(function(){/* lock screen sky follows the time of day in Riyadh */
