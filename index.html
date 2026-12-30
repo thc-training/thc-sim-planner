@@ -4434,7 +4434,7 @@ function pickScen(slot){let h=Math.imul(slot^(slot>>>9),0x9E3779B1)>>>0;let i=h%
 function loadScen(i){const sc=SCEN[i];M=sc.M.map(m=>({...m}));CYC=sc.cyc;wkt=sc.kt;
  H.forEach(g=>g.setAttribute("opacity","0"));st.forEach(x=>{x.hd=1;x.vx=0;x.tl=0;x.tgt=undefined});
  if(rainEl)rainEl.style.opacity=sc.rain?"1":"0";t0=performance.now();last=0;window.__scen=sc.name}
-function tickScen(){const slot=Math.floor(Date.now()/1200000);if(slot!==SL){SL=slot;loadScen(pickScen(slot))}}
+function tickScen(){const slot=Math.floor(Date.now()/300000);if(slot!==SL){SL=slot;loadScen(pickScen(slot))}}
 function herm(p,t){const n=p.length;if(t<=p[0][0])return[p[0][1],p[0][2],p[0][3],0,0,-1];if(t>=p[n-1][0])return[p[n-1][1],p[n-1][2],p[n-1][3],0,0,9];
  let i=0;while(p[i+1][0]<t)i++;const a=p[i],b=p[i+1],T=b[0]-a[0],u=(t-a[0])/T;
  const tg=k=>{const q=p[k];if(q[4])return[0,0,0];const l=p[Math.max(0,k-1)],r=p[Math.min(n-1,k+1)],d=(r[0]-l[0])||1;return[(r[1]-l[1])/d,(r[2]-l[2])/d,(r[3]-l[3])/d]};
