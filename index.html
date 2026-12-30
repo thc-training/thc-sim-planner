@@ -3326,6 +3326,10 @@ const fixSeen=new Set();
 function fixKinds(){if(!db)return;for(const b of B){if(!b.pilot||(b.kind!=="REC"&&b.kind!=="PC")||b.source==="app"||b.source==="manual"||fixSeen.has(b.id))continue;fixSeen.add(b.id);const k=kindByBase(pById(b.pilot),wkFirst(b),b.kind,b.fleet);if(k!==b.kind)saveBooking({...b,kind:k,label:KLAB[k],kindWas:b.kind})}}
 /* ---------- auto-complete past training ---------- */
 const autoSeen=new Set();
+/* new day while the app is open: reload (when idle, locked or in the background) so past sessions are marked Completed */
+(function(){const chk=()=>{try{if(fd(new Date())===today)return;const dl=document.getElementById("dlg");const busy=dl&&dl.open;const ae=document.activeElement;const typing=ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&!document.body.classList.contains("locked");if(busy||typing)return;if(document.hidden||document.body.classList.contains("locked")||Date.now()-(window.__lastAct||0)>10*60000)location.reload()}catch(e){}};
+ ["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,()=>{window.__lastAct=Date.now()},{passive:true}));window.__lastAct=Date.now();
+ setInterval(chk,5*60000);document.addEventListener("visibilitychange",chk)})();
 function autoComplete(){if(!db)return;for(const b of B){if(booked_(b)&&isOpenSt(b)&&!b.noAuto&&b.days.some(x=>x.d)&&lastDay(b)<today&&!autoSeen.has(b.id)){autoSeen.add(b.id);saveBooking({...b,status:"COMPLETED",autoCompleted:today,doneFrom:b.doneFrom||wkFirst(b),doneTo:b.doneTo||lastDay(b)})}}}
 
 /* ---------- quick book + toast ---------- */
