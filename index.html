@@ -3594,7 +3594,7 @@ function donut(parts,center,sub){const R0=62,T=16,C=2*Math.PI*R0;const tot=parts
 function hbars(rows,max){max=max||Math.max(1,...rows.map(r=>r.v));return`<div class="hbars">${rows.map(r=>`<div class="hb"${tipAttr(`<b>${esc(r.n)}</b><br>${esc(r.tip||r.v)}`)}><span class="hl">${esc(r.n)}</span><span class="ht"><i style="width:${(r.v/max*100).toFixed(1)}%;background:${r.c||"var(--acc)"}"></i>${r.cap?`<em style="left:${(r.cap/max*100).toFixed(1)}%"></em>`:""}</span><span class="hv">${esc(r.lab??r.v)}</span></div>`).join("")}</div>`}
 const legend=items=>`<div class="lg2">${items.map(i=>`<span><i style="background:${i.c}"></i>${esc(i.n)}</span>`).join("")}</div>`;
 let homeMode=(()=>{try{return localStorage.getItem("homeMode2")||"year"}catch(e){return"board"}})();
-function homeDash(){window.__opsCC=true;try{if(homeMode==="charts")homeCharts();else homeYear();dashSkin()}finally{window.__opsCC=false}}
+function homeDash(){if(homeMode==="charts")homeCharts();else homeYear();dashSkin()}
 function dashSkin(){const v=$("#view");if(!v)return;
  const d0=dRange;dRange=12;const all=dueItems().filter(x=>!x.hold);dRange=d0;
  const bk=all.filter(x=>x.st.st==="SCHED").length,ex=all.filter(isExpd).length,todo=all.length-bk;
