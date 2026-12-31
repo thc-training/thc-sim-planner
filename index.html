@@ -2378,8 +2378,57 @@ function revenueView(){const has=CL&&CL.rev&&CL.rev.length;
   return}
  const clientsL=[...new Set(CL.rev.flatMap(R=>R.blocks.flatMap(b=>{const ci=clRevCol(b.hdr,/client|customer|operator/i);return ci<0?[]:b.rows.map(r=>String(r[ci]??"").trim()).filter(x=>x&&!/^(grand )?total/i.test(x))})))].sort();
  if(revF.client!=="ALL"&&!clientsL.includes(revF.client))revF.client="ALL";
- $("#view").innerHTML=`<div class="bar"><div class="chips">${["ALL",...clientsL].map(c=>`<button data-revc="${esc(c)}" aria-pressed="${revF.client===c}">${c==="ALL"?"All clients":esc(c)}</button>`).join("")}</div><span style="flex:1"></span><button data-revpdf="1">📄 Revenue report</button><button data-revhide="1">🔒 Hide</button></div>
- <section class="sec clrev"><div class="ch"><div><h3>Revenue${revF.client!=="ALL"?" · "+esc(revF.client):""}</h3><p class="note">From the <b>${esc(CL.rev.map(r=>r.name).join(", "))}</b> tab of ${esc(CL.file||"your tracker")} · updates when the Excel changes</p></div></div>${clRevHTML(revF.client,false)||'<p class="note">No revenue rows for this client.</p>'}</section>`}
+ const D=clRevData(revF.client);const cur=D.cur;const M=v=>clMoney(v,cur);
+ // aggregate detail rows by client and by month
+ const isTot=r=>r.some(v=>typeof v==="string"&&/^(grand )?total/i.test(v.trim()));const num=v=>typeof v==="number"?v:typeof v==="string"&&/^[\d,.\s]+$/.test(v.trim())?+v.replace(/[,\s]/g,""):0;
+ const toYM=v=>{if(typeof v==="number"&&v>30000&&v<60000)return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,7);if(typeof v==="string"){const m=v.match(/^(\d{4})-(\d{2})/);if(m)return m[1]+"-"+m[2];const mi=MON.findIndex(x=>new RegExp("^"+x.slice(0,3),"i").test(v.trim()));const y=(v.match(/(20\d\d)/)||[])[1];if(mi>=0&&y)return y+"-"+String(mi+1).padStart(2,"0")}return""};
+ const byC=new Map(),byM=new Map();let nRows=0;
+ for(const b of D.blocks){const ci=clRevCol(b.hdr,/client|customer|operator/i),ei=clRevCol(b.hdr,/earn|complet|actual|invoic|realis|achiev/i),xi=clRevCol(b.hdr,/expect|booked|forecast|pending|pipeline|project|upcoming|planned/i),di=clRevCol(b.hdr,/date|month|period|start/i);
+  if(ei<0&&xi<0)continue;for(const r of b.rows){if(isTot(r))continue;const e=ei>=0?num(r[ei]):0,x=xi>=0?num(r[xi]):0;if(!e&&!x)continue;nRows++;
+   const c=ci>=0?String(r[ci]??"").trim()||"Other":(b.title||"All");const o=byC.get(c)||{n:c,e:0,x:0};o.e+=e;o.x+=x;byC.set(c,o);
+   if(di>=0){const k=toYM(r[di]);if(k){const q=byM.get(k)||{k,e:0,x:0};q.e+=e;q.x+=x;byM.set(k,q)}}}}
+ const C=[...byC.values()].sort((a,b)=>(b.e+b.x)-(a.e+a.x));const Ms=[...byM.values()].sort((a,b)=>a.k<b.k?-1:1).slice(-12);
+ const tot=D.earned+D.expected,ep=tot?D.earned/tot:0;
+ const cmax=Math.max(1,...C.map(c=>c.e+c.x)),mmax=Math.max(1,...Ms.map(m=>m.e+m.x));
+ const ring=(f,lab,c)=>{const r=42,Cc=2*Math.PI*r;return`<svg viewBox="0 0 110 110" class="rvr"><circle cx="55" cy="55" r="${r}" class="trk"/><circle cx="55" cy="55" r="${r}" stroke="${c}" class="arc" style="stroke-dasharray:${(Cc*f).toFixed(1)} ${Cc.toFixed(1)};filter:drop-shadow(0 0 5px ${c})"/><text x="55" y="56" text-anchor="middle" class="rvt">${Math.round(f*100)}%</text><text x="55" y="72" text-anchor="middle" class="rvs">${lab}</text></svg>`};
+ const nC=v=>Math.round(v).toLocaleString("en-GB");
+ $("#view").innerHTML=`<style>${OPS_CSS}
+ .rv{display:grid;gap:16px}.rv .bar{margin:0}
+ .rvk{display:grid;grid-template-columns:repeat(3,1fr) 1.1fr;gap:14px}@media(max-width:1000px){.rvk{grid-template-columns:1fr 1fr}}
+ .rvc{padding:18px 20px}.rvc i{display:block;font:600 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#9fb4e8}
+ .rvc b{display:block;margin-top:8px;font:600 28px "JetBrains Mono",ui-monospace,monospace;color:#F5F5F5;white-space:nowrap}.rvc b small{font-size:13px;color:#8ea3d6;margin-right:6px;font-weight:500}
+ .rvc em{display:block;font-style:normal;margin-top:4px;color:#a9b4d8;font-size:12px}
+ .rvc.e{box-shadow:inset 3px 0 0 #4ade80}.rvc.x{box-shadow:inset 3px 0 0 #5ad1ff}.rvc.t{box-shadow:inset 3px 0 0 #FF4100}
+ .rvsp{display:flex;align-items:center;gap:16px}.rvr{width:118px;height:118px;flex:none}.rvr .trk{fill:none;stroke:rgba(90,209,255,.25);stroke-width:8}.rvr .arc{fill:none;stroke-width:8;stroke-linecap:round;transform:rotate(-90deg);transform-origin:55px 55px}
+ .rvt{font:600 22px "JetBrains Mono",ui-monospace,monospace;fill:#F5F5F5}.rvs{font:600 8px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;fill:#9fb4e8;text-transform:uppercase}
+ .rvlg{display:grid;gap:6px;font-size:12.5px;color:#dfe6ff}.rvlg span{display:flex;align-items:center;gap:8px}.rvlg i{width:10px;height:10px;border-radius:3px}
+ .rv2{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}@media(max-width:1000px){.rv2{grid-template-columns:1fr}}
+ .rvb{display:grid;grid-template-columns:150px 1fr 130px;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed rgba(120,170,255,.12)}.rvb:last-child{border:0}
+ .rvb .n{color:#F5F5F5;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rvb .v{text-align:right;font:600 12.5px "JetBrains Mono",ui-monospace,monospace;color:#dfe6ff}.rvb .v small{display:block;color:#8ea3d6;font-weight:500;font-size:10.5px}
+ .rvtr{height:14px;border-radius:5px;background:rgba(255,255,255,.05);overflow:hidden;display:flex}.rvtr span{height:100%}
+ .rvm{display:flex;align-items:flex-end;gap:8px;height:190px;padding-top:10px}.rvm>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+ .rvm .st{width:100%;max-width:42px;display:flex;flex-direction:column-reverse;border-radius:5px 5px 0 0;overflow:hidden}.rvm .st span{display:block}.rvm small{font:600 10px "JetBrains Mono",ui-monospace,monospace;color:#8ea3d6;letter-spacing:.08em}
+ .rv .tbl table{width:100%}.rv .tbl th{position:sticky;top:0;background:#0a0f4a;font:600 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#9fb4e8;border-bottom:1px solid rgba(120,170,255,.2)}
+ .rv .tbl td{border-color:rgba(255,255,255,.05)}.rv .tbl td.r{font-family:"JetBrains Mono",ui-monospace,monospace}.rv .tbl tr:hover td{background:rgba(90,209,255,.05)}
+ .rv .tbl tr.tot td{background:rgba(255,65,0,.08);font-weight:700;color:#fff;border-top:1px solid rgba(255,65,0,.4)}
+ .rv .tbl{max-height:520px;overflow:auto;border-radius:10px;padding:0!important;margin:0}.rv .tbl table{margin:0;border-collapse:separate;border-spacing:0}.rv .tbl thead th{z-index:1;padding-top:10px;padding-bottom:10px;top:0!important}.rv .tbl th.r,.rv .tbl td.r{text-align:right!important}
+ </style>
+ <div class="ops rv">
+  <div class="bar"><div class="chips">${["ALL",...clientsL].map(c=>`<button data-revc="${esc(c)}" aria-pressed="${revF.client===c}">${c==="ALL"?"All clients":esc(c)}</button>`).join("")}</div><span style="flex:1"></span><button data-revpdf="1">📄 Revenue report</button><button data-revhide="1">🔒 Hide</button></div>
+  <div class="pan cr optop"><span class="t">◈ <em>REVENUE</em> · ${revF.client==="ALL"?"ALL CLIENTS":esc(revF.client.toUpperCase())}</span><span class="chip2" style="border-color:rgba(255,65,0,.5);color:#FF4100;background:rgba(255,65,0,.08)">🔒 CONFIDENTIAL</span><span class="chip2" style="border-color:rgba(90,209,255,.45);color:#5ad1ff;background:rgba(90,209,255,.06)">${esc(cur)}</span><span class="clk" id="opsclk">--:--:--<small>AST</small></span></div>
+  ${D.found?`<div class="rvk">
+   <div class="pan rvc e"><i>Earned</i><b><small>${esc(cur)}</small>${nC(D.earned)}</b><em>completed training</em></div>
+   <div class="pan rvc x"><i>Expected</i><b><small>${esc(cur)}</small>${nC(D.expected)}</b><em>booked / upcoming</em></div>
+   <div class="pan rvc t"><i>Total</i><b><small>${esc(cur)}</small>${nC(tot)}</b><em>earned + expected${C.length>1?` · ${C.length} clients`:""}</em></div>
+   <div class="pan rvsp">${ring(ep,"earned","#4ade80")}<div class="rvlg"><span><i style="background:#4ade80"></i>Earned ${Math.round(ep*100)}%</span><span><i style="background:#5ad1ff"></i>Expected ${Math.round((1-ep)*100)}%</span></div></div>
+  </div>`:`<div class="pan"><p class="note">No Earned or Expected column found in the revenue tab – the tables are shown below.</p></div>`}
+  ${C.length||Ms.length?`<div class="rv2">
+   ${C.length?`<section class="pan"><div class="hd"><b>By client</b><span class="sp"></span>earned · expected</div>${C.map(c=>`<div class="rvb"><span class="n" title="${esc(c.n)}">${esc(c.n)}</span><div class="rvtr" style="width:${((c.e+c.x)/cmax*100).toFixed(1)}%" title="Earned ${esc(M(c.e))} · Expected ${esc(M(c.x))}"><span style="width:${c.e+c.x?(c.e/(c.e+c.x)*100).toFixed(1):0}%;background:#4ade80"></span><span style="flex:1;background:#5ad1ff"></span></div><span class="v">${esc(M(c.e+c.x))}<small>${tot?Math.round((c.e+c.x)/tot*100):0}% of total</small></span></div>`).join("")}</section>`:""}
+   ${Ms.length?`<section class="pan"><div class="hd"><b>By month</b><span class="sp"></span>last ${Ms.length} month${Ms.length>1?"s":""}</div><div class="rvm">${Ms.map(m=>`<div title="${esc(MON[+m.k.slice(5)-1])} ${m.k.slice(0,4)} · Earned ${esc(M(m.e))} · Expected ${esc(M(m.x))}"><div class="st" style="height:${((m.e+m.x)/mmax*100).toFixed(1)}%"><span style="height:${m.e+m.x?(m.e/(m.e+m.x)*100):0}%;background:#4ade80"></span><span style="flex:1;background:#5ad1ff"></span></div><small>${MON[+m.k.slice(5)-1].slice(0,3).toUpperCase()}${m.k.slice(2,4)}</small></div>`).join("")}</div></section>`:""}
+  </div>`:""}
+  ${D.blocks.length?D.blocks.map(b=>{const isN=j=>{const v=b.rows.map(r=>r[j]).filter(x=>x!=null&&x!=="");return v.length>0&&v.filter(x=>typeof x==="number").length>=v.length/2};return`<section class="pan"><div class="hd"><b>${esc(b.title||b.sheet)}</b><span class="sp"></span>${b.rows.filter(r=>!isTot(r)).length} rows · from ${esc(b.sheet)}</div><div class="tbl"><table class="simple"><thead><tr>${b.hdr.map((h,j)=>`<th${isN(j)?' class="r"':""}>${esc(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r=>`<tr${isTot(r)?' class="tot"':""}>${b.hdr.map((h,j)=>`<td${isN(j)?' class="r"':""}>${clCell(r[j],h)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`}).join(""):'<section class="pan"><p class="note">No revenue rows for this client.</p></section>'}
+  <p class="note">From the <b>${esc(CL.rev.map(r=>r.name).join(", "))}</b> tab of ${esc(CL.file||"your tracker")} · updates when the Excel changes · figures hide again when the app locks</p>
+ </div>`}
 function revPDF(){const cl=revF.client;clDoc(`Revenue – ${cl==="ALL"?"All clients":cl} – ${today}`,`<div class="pg">${clHd()}<h1>Client Training Revenue${cl==="ALL"?"":" – "+esc(cl)}</h1><div class="meta"><div><i>Client</i><b>${esc(cl==="ALL"?"All clients":cl)}</b></div><div><i>Source</i>${esc(CL.rev.map(r=>r.name).join(", "))} tab · ${esc(CL.file||"")}</div><div><i>Classification</i><b style="color:#EB1900">Confidential</b></div><div><i>As of</i>${clD(today)}</div></div>${clRevHTML(cl,true)}</div>`)}
 document.addEventListener("click",e=>{const t=e.target;const c=t.closest("[data-revc]");if(c){revF.client=c.dataset.revc;render();return}
  if(t.closest("[data-revshow]")){try{sessionStorage.setItem("revOK","1")}catch(_){}render();return}
