@@ -3578,7 +3578,7 @@ function nvisCell(p){const v=nvisInfo(p);if(!v)return'<span class="note">—</sp
 async function quickBookNV(pid,k,w){const p=pById(pid);const lab=k==="NVE"?"NVIS EP":"NVIS REC";const b={id:newId(),fleet:"AW139",week:w,kind:"OTHER",label:lab,pilot:pid,pilotName:"",status:"PLANNED",source:"app",days:[{t:k==="NVE"?"NVIS REC EP (1 h, SIM)":"NVIS REC – GS 1 h · NP 2 h · EP 1 h",d:add(w,3)}]};await saveBooking(b);toast(`Booked <b>${esc(p.name)}</b> · ${NVL[k]} · week of ${nice(w)}`,()=>delBooking(b.id))}
 
 /* ---------- dashboard with charts ---------- */
-const isCr=()=>document.documentElement.classList.contains("crimson");const isGl=()=>document.documentElement.classList.contains("glass");const CC={get sched(){return isGl()?"#D2BEAA":isCr()?"#ff1f5a":isDeck()?"#34d399":"#16a34a"},get need(){return isGl()?"rgba(245,245,245,.16)":isCr()?"#55555f":isDeck()?"#f5a524":"#d97706"},get over(){return isGl()?"#FF4100":isCr()?"#ff9a3d":isDeck()?"#fb5a6e":"#dc2626"},get done(){return isGl()?"#F5F5F5":isCr()?"#e9e9ee":isDeck()?"#3dd6f5":"#2563eb"},track:"var(--off)",ink:"var(--ink)",mute:"var(--mute)"};
+const isCr=()=>document.documentElement.classList.contains("crimson");const isGl=()=>document.documentElement.classList.contains("glass");const CC={get sched(){return window.__opsCC?"#4ade80":isGl()?"#D2BEAA":isCr()?"#ff1f5a":isDeck()?"#34d399":"#16a34a"},get need(){return window.__opsCC?"#5ad1ff":isGl()?"rgba(245,245,245,.16)":isCr()?"#55555f":isDeck()?"#f5a524":"#d97706"},get over(){return window.__opsCC?"#FF4100":isGl()?"#FF4100":isCr()?"#ff9a3d":isDeck()?"#fb5a6e":"#dc2626"},get done(){return window.__opsCC?"#a78bfa":isGl()?"#F5F5F5":isCr()?"#e9e9ee":isDeck()?"#3dd6f5":"#2563eb"},track:"var(--off)",ink:"var(--ink)",mute:"var(--mute)"};
 const avatar=(name,sz)=>{const ini=String(name||"?").split(/\s+/).filter(Boolean);const t=((ini[0]||"?")[0]+(ini.length>1?ini[ini.length-1][0]:"")).toUpperCase();return`<span class="av${sz?" "+sz:""}" aria-hidden="true">${esc(t)}</span>`};
 const isDeck=()=>document.documentElement.dataset.theme==="deck";
 function tipAttr(t){return` data-tip="${esc(t)}"`}
@@ -3594,7 +3594,28 @@ function donut(parts,center,sub){const R0=62,T=16,C=2*Math.PI*R0;const tot=parts
 function hbars(rows,max){max=max||Math.max(1,...rows.map(r=>r.v));return`<div class="hbars">${rows.map(r=>`<div class="hb"${tipAttr(`<b>${esc(r.n)}</b><br>${esc(r.tip||r.v)}`)}><span class="hl">${esc(r.n)}</span><span class="ht"><i style="width:${(r.v/max*100).toFixed(1)}%;background:${r.c||"var(--acc)"}"></i>${r.cap?`<em style="left:${(r.cap/max*100).toFixed(1)}%"></em>`:""}</span><span class="hv">${esc(r.lab??r.v)}</span></div>`).join("")}</div>`}
 const legend=items=>`<div class="lg2">${items.map(i=>`<span><i style="background:${i.c}"></i>${esc(i.n)}</span>`).join("")}</div>`;
 let homeMode=(()=>{try{return localStorage.getItem("homeMode2")||"year"}catch(e){return"board"}})();
-function homeDash(){if(homeMode==="charts")return homeCharts();homeYear()}
+function homeDash(){window.__opsCC=true;try{if(homeMode==="charts")homeCharts();else homeYear();dashSkin()}finally{window.__opsCC=false}}
+function dashSkin(){const v=$("#view");if(!v)return;
+ const d0=dRange;dRange=12;const all=dueItems().filter(x=>!x.hold);dRange=d0;
+ const bk=all.filter(x=>x.st.st==="SCHED").length,ex=all.filter(isExpd).length,todo=all.length-bk;
+ const ws=weeks().filter(w=>w>=weekOf(today)).slice(0,8);let cap=0,used=0;ws.forEach(w=>{cap+=capOf(w,"REC")+capOf(w,"PC");used+=FB().filter(b=>b.week===w&&(b.kind==="REC"||b.kind==="PC")&&booked_(b)).length});
+ const live=FB().filter(b=>booked_(b)&&b.status!=="CANCELLED"&&first(b)<=today&&lastDay(b)>=today);
+ const nxt=FB().filter(b=>booked_(b)&&isOpenSt(b)&&first(b)>today).sort((a,b)=>first(a)<first(b)?-1:1);
+ const n0=nxt[0];const dd=n0?Math.max(0,Math.ceil((pd(first(n0)).getTime()-Date.now())/864e5)):null;
+ const ring=(val,max,lab,sub,c)=>{const r=42,C=2*Math.PI*r,f=max>0?Math.min(1,val/max):0;return`<div class="opg"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="${r}" class="trk"/><circle cx="55" cy="55" r="${r}" stroke="${c}" class="arc" style="stroke-dasharray:${(C*f).toFixed(1)} ${C.toFixed(1)};filter:drop-shadow(0 0 5px ${c})"/>${Array.from({length:36},(_,i)=>{const a=i/36*2*Math.PI;return`<line x1="${55+51*Math.cos(a)}" y1="${55+51*Math.sin(a)}" x2="${55+(i%3?53:54.5)*Math.cos(a)}" y2="${55+(i%3?53:54.5)*Math.sin(a)}" class="tk"/>`}).join("")}</svg><div class="opv"><b>${val}</b><i>${lab}</i></div><small>${sub}</small></div>`};
+ const head=`<div class="pan cr optop"><span class="t">◈ ${esc(fleet)} <em>TRAINING</em> · OVERVIEW</span><span class="chip2">${FP().length} PILOTS</span>${live.length?`<span class="chip2">● ${live.length} IN TRAINING NOW</span>`:""}${n0?`<span class="chip2" style="border-color:rgba(90,209,255,.45);color:#5ad1ff;background:rgba(90,209,255,.06)">NEXT: ${esc(nameOf(n0))} · IN ${dd} D</span>`:""}<span class="clk" id="opsclk">--:--:--<small>AST</small></span></div>
+ <div class="pan opgs">${ring(bk,Math.max(1,all.length),"Booked",`${bk} of ${all.length} due · 12 months`,"#4ade80")}${ring(todo,Math.max(1,all.length),"To schedule",ex?`${ex} expired – book now`:"none expired","#FF4100")}${ring(all.length?Math.round(bk/all.length*100):0,100,"% covered","of due trainings booked","#5ad1ff")}${ring(used,Math.max(1,cap),"Slots used",`${used} of ${cap} · next 8 weeks`,"#a78bfa")}</div>`;
+ const kids=[...v.children];const wrap=document.createElement("div");wrap.className="ops dsh";
+ wrap.innerHTML=`<style>${OPS_CSS}
+ .dsh{display:grid;gap:16px}.dsh>.abk,.dsh>.hero{display:none}
+ .dsh .sec{position:relative;border:1px solid rgba(120,170,255,.16);border-radius:16px;background:linear-gradient(180deg,rgba(40,70,160,.10),rgba(0,0,40,.35));box-shadow:none;margin:0}
+ .dsh .sec h3,.dsh .sec .ch h3{font:600 12.5px "JetBrains Mono",ui-monospace,monospace!important;letter-spacing:.18em!important;text-transform:uppercase;color:#F5F5F5!important}.dsh .sec .note{color:#9fb4e8}
+ .dsh .yh{font:600 10.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;color:#8ea3d6}
+ .dsh .yr{border-color:rgba(255,255,255,.05)}.dsh .yr:hover{background:rgba(90,209,255,.05)}.dsh .yr.now{box-shadow:inset 3px 0 0 #FF4100;background:rgba(255,65,0,.05)}
+ .dsh .yr b{font-family:"JetBrains Mono",ui-monospace,monospace}.dsh .ybar .yt{box-shadow:0 0 10px rgba(90,209,255,.15)}
+ .dsh .abtop{margin:0}.dsh .dg{gap:16px}
+ </style>${head}`;
+ kids.forEach(k=>wrap.appendChild(k));v.innerHTML="";v.appendChild(wrap)}
 function homeCharts(){
  const d0=dRange;dRange=6;const all=dueItems().filter(x=>!x.hold);dRange=d0;
  const mon=[];for(let i=-1;i<6;i++)mon.push(nowN+i);
