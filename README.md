@@ -8,7 +8,7 @@ Simulator training planner for THC crews on AW139, H145 and H160.
 - **Pilot profiles:** details, fleets, rotation pattern and start date, and training status. Includes a training-plan text you can send to the pilot.
 - **Plan windows:** each pilot's target weeks, showing whether they're ON or OFF and how many slots are free.
 - **Rotation:** a calendar of every pilot's ON/OFF weeks with their training marked.
-- **Lock screen:** 3D films (`film/`) that swap every 90 seconds: the City film, the KAFD film and the old KAFD view in 3D. One can be kept permanently (Settings → Login & security → Lock screen). On 31 December and 1 January a New Year show joins them. Films load only while the app is locked; a computer without 3D graphics keeps the drawn KAFD scene. KAFD building outlines, roads and tracks: © OpenStreetMap contributors, ODbL.
+- **Lock screen:** 3D films (`film/`) that swap every 90 seconds: the City film, the KAFD film and the old KAFD view in 3D. The original drawn lock screen, with its six flight stories, can be chosen at any time ("Original"). One can be kept permanently (Settings → Login & security → Lock screen). On 31 December and 1 January a New Year show joins them. Films load only while the app is locked; a computer without 3D graphics keeps the drawn KAFD scene. KAFD building outlines, roads and tracks: © OpenStreetMap contributors, ODbL.
 - **Settings:** slots and weeks for each fleet, the rotation rule, CSV export, and backup / restore.
 
 The app is plain HTML and JavaScript and needs no server or build step. It installs as an app (PWA) on desktop and phone.
