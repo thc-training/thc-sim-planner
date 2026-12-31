@@ -2208,31 +2208,7 @@ const clPill=s=>`<span class="pill ${CLST[s]||"N"}">${s.charAt(0)+s.slice(1).toL
 const CLC=["#FF4100","#d97706","#2563eb","#7c3aed","#0891b2","#be185d","#65a30d","#64748b"];
 
 const clMode=()=>"ops";
-function clOps(X){const{all,list,listBase,done,up,upAll,pfDone,trn,cl2,col,ser,byC,inF}=X;
- const D=s=>pd(s).getTime(),DAY=864e5,T0=D(today);
- const rf=c=>c.pssRef?c.ref:"";const names=c=>c.trainees.length?c.trainees.join(" · "):"Crew to be confirmed";
- const live=all.filter(c=>inF(c)&&c.status!=="CANCELLED"&&c.start<=today&&c.end>=today);
- const next=all.filter(c=>inF(c)&&(c.status==="BOOKED"||c.status==="IN PROGRESS")&&c.start>today).sort((a,b)=>a.start<b.start?-1:1);
- const n0=next[0];const yrAll=done.length+all.filter(c=>inF(c)&&c.start.slice(0,4)===clF.yr&&(c.status==="BOOKED"||c.status==="IN PROGRESS")).length;
- const bkH=upAll.reduce((a,c)=>a+c.pf,0);const crewUp=new Set(upAll.flatMap(c=>c.trainees.map(t=>c.client+"|"+t))).size;
- const ring=(v,max,lab,sub,c)=>{const r=42,C=2*Math.PI*r,f=max>0?Math.min(1,v/max):0;return`<div class="opg"><svg viewBox="0 0 110 110"><defs><filter id="og${c.slice(1)}"><feGaussianBlur stdDeviation="2.2"/></filter></defs><circle cx="55" cy="55" r="${r}" class="trk"/><circle cx="55" cy="55" r="${r}" stroke="${c}" class="arc" style="stroke-dasharray:${(C*f).toFixed(1)} ${C.toFixed(1)}" filter="url(#og${c.slice(1)})" opacity=".75"/><circle cx="55" cy="55" r="${r}" stroke="${c}" class="arc" style="stroke-dasharray:${(C*f).toFixed(1)} ${C.toFixed(1)}"/>${Array.from({length:36},(_,i)=>{const a=i/36*2*Math.PI;return`<line x1="${55+51*Math.cos(a)}" y1="${55+51*Math.sin(a)}" x2="${55+(i%3?53:54.5)*Math.cos(a)}" y2="${55+(i%3?53:54.5)*Math.sin(a)}" class="tk"/>`}).join("")}</svg><div class="opv"><b>${v}</b><i>${lab}</i></div><small>${sub}</small></div>`};
- const pct=c=>{const a=D(c.start),b=D(c.end)+DAY;return Math.max(0,Math.min(1,(Date.now()-a)/(b-a)))};
- const cd=n0?(()=>{const ms=D(n0.start)-Date.now();const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5);return{d:Math.max(0,d),h:Math.max(0,h)}})():null;
- // timeline: today-7 → +84 days
- const tS=T0-7*DAY,tE=T0+84*DAY,W=tE-tS;const X1=t=>((t-tS)/W*100);
- const lanes=cl2.map(cn=>({cn,c:col(cn),it:all.filter(c=>inF(c)&&c.client===cn&&c.status!=="CANCELLED"&&D(c.end)+DAY>=tS&&D(c.start)<=tE)}));
- const ticks=[];{const d=new Date(tS);d.setDate(1);d.setMonth(d.getMonth()+1);for(;d.getTime()<tE;d.setMonth(d.getMonth()+1))ticks.push(d.getTime())}
- const wk=[];for(let t=T0-((pd(today).getDay()+6)%7)*DAY;t<tE;t+=7*DAY)if(t>tS)wk.push(t);
- const tl=`<div class="optl"><div class="optlh">${ticks.map(t=>`<span style="left:${X1(t)}%">${new Date(t).toLocaleDateString("en-GB",{month:"short"}).toUpperCase()}</span>`).join("")}</div>
-  <div class="optlb">${wk.map(t=>`<i class="wk" style="--x:${(X1(t)/100).toFixed(4)}"></i>`).join("")}${ticks.map(t=>`<i class="mo" style="--x:${(X1(t)/100).toFixed(4)}"></i>`).join("")}<i class="now" style="--x:${(X1(Date.now())/100).toFixed(4)}"><em>NOW</em></i>
-  ${lanes.map(L=>`<div class="ln"><span class="lnn"><i style="background:${L.c}"></i>${esc(L.cn)}</span><div class="lnt">${L.it.map(c=>{const a=Math.max(0,X1(D(c.start))),b=Math.min(100,X1(D(c.end)+DAY));return`<div role="button" tabindex="0" class="tb ${c.status==="COMPLETED"?"dn":c.status==="IN PROGRESS"||(c.start<=today&&c.end>=today)?"lv":""}" data-clrep="${esc(c.key)}" style="left:${a}%;width:${Math.max(.8,b-a)}%;--c:${L.c}" title="${rf(c)?rf(c)+" · ":""}${esc(c.client)} · ${esc(c.course)} · ${esc(clRange(c))} · ${esc(names(c))} · ${clH(c.pf)} h"><span>${rf(c)||esc(c.course)}</span></div>`}).join("")||'<span class="nil">no courses in window</span>'}</div></div>`).join("")}</div></div>`;
- const spark=v=>{const m=Math.max(1,...v);return`<div class="spk">${v.map((x,i)=>`<i style="height:${Math.max(4,x/m*100)}%" title="${MON[i]} · ${x} h"></i>`).join("")}</div>`};
- const cards=cl2.map(cn=>{const s=ser.find(x=>x.n===cn);const h=byC.find(x=>x.n===cn);const u=upAll.filter(c=>c.client===cn);const nx=next.find(c=>c.client===cn);const lv=live.filter(c=>c.client===cn).length;
-  return`<div class="opc" style="--c:${col(cn)}"><div class="opch"><b>${esc(cn)}</b>${lv?`<span class="blink">● LIVE ${lv}</span>`:""}</div><div class="opcn"><div><b>${clH(h?h.v:0)}</b><i>Sim hrs ${clF.yr}</i></div><div><b>${u.length}</b><i>Booked</i></div><div><b>${done.filter(c=>c.client===cn).length}</b><i>Completed</i></div></div>${spark(s?s.v:[])}<small>${nx?`Next: ${esc(nx.course)} · ${esc(clRange(nx))}`:"No upcoming course"}</small></div>`}).join("");
- const stc={BOOKED:"sxb","IN PROGRESS":"sxl",COMPLETED:"sxd",CANCELLED:"sxc"};
- const feed=list.slice().sort((a,b)=>{const ua=a.status==="BOOKED"||a.status==="IN PROGRESS",ub=b.status==="BOOKED"||b.status==="IN PROGRESS";if(ua!==ub)return ua?-1:1;return ua?(a.start<b.start?-1:1):(a.start<b.start?1:-1)}).slice(0,60);
- return`<style>
- .ops{--o:#FF4100;--cy:#5ad1ff;--ln:rgba(120,170,255,.16);position:relative;display:grid;gap:16px}
+const OPS_CSS=` .ops{--o:#FF4100;--cy:#5ad1ff;--ln:rgba(120,170,255,.16);position:relative;display:grid;gap:16px}
  .ops .pan{position:relative;border:1px solid var(--ln);border-radius:16px;padding:16px 18px;background:linear-gradient(180deg,rgba(40,70,160,.10),rgba(0,0,40,.35)),radial-gradient(120% 140% at 0 0,rgba(90,209,255,.07),transparent 50%);overflow:hidden}
  .ops .pan:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(var(--ln) 1px,transparent 1px),linear-gradient(90deg,var(--ln) 1px,transparent 1px);background-size:28px 28px;opacity:.22;mask-image:linear-gradient(180deg,#000,transparent 85%)}
  .ops .pan>*{position:relative}
@@ -2282,7 +2258,31 @@ function clOps(X){const{all,list,listBase,done,up,upAll,pfDone,trn,cl2,col,ser,b
  .r4{display:flex;gap:4px;margin-top:6px;font-size:12px;color:#dfe6ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
  .opfilt{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
  @media (prefers-reduced-motion:reduce){.tb.lv,.blink{animation:none}}
- </style>
+ `;
+function clOps(X){const{all,list,listBase,done,up,upAll,pfDone,trn,cl2,col,ser,byC,inF}=X;
+ const D=s=>pd(s).getTime(),DAY=864e5,T0=D(today);
+ const rf=c=>c.pssRef?c.ref:"";const names=c=>c.trainees.length?c.trainees.join(" · "):"Crew to be confirmed";
+ const live=all.filter(c=>inF(c)&&c.status!=="CANCELLED"&&c.start<=today&&c.end>=today);
+ const next=all.filter(c=>inF(c)&&(c.status==="BOOKED"||c.status==="IN PROGRESS")&&c.start>today).sort((a,b)=>a.start<b.start?-1:1);
+ const n0=next[0];const yrAll=done.length+all.filter(c=>inF(c)&&c.start.slice(0,4)===clF.yr&&(c.status==="BOOKED"||c.status==="IN PROGRESS")).length;
+ const bkH=upAll.reduce((a,c)=>a+c.pf,0);const crewUp=new Set(upAll.flatMap(c=>c.trainees.map(t=>c.client+"|"+t))).size;
+ const ring=(v,max,lab,sub,c)=>{const r=42,C=2*Math.PI*r,f=max>0?Math.min(1,v/max):0;return`<div class="opg"><svg viewBox="0 0 110 110"><defs><filter id="og${c.slice(1)}"><feGaussianBlur stdDeviation="2.2"/></filter></defs><circle cx="55" cy="55" r="${r}" class="trk"/><circle cx="55" cy="55" r="${r}" stroke="${c}" class="arc" style="stroke-dasharray:${(C*f).toFixed(1)} ${C.toFixed(1)}" filter="url(#og${c.slice(1)})" opacity=".75"/><circle cx="55" cy="55" r="${r}" stroke="${c}" class="arc" style="stroke-dasharray:${(C*f).toFixed(1)} ${C.toFixed(1)}"/>${Array.from({length:36},(_,i)=>{const a=i/36*2*Math.PI;return`<line x1="${55+51*Math.cos(a)}" y1="${55+51*Math.sin(a)}" x2="${55+(i%3?53:54.5)*Math.cos(a)}" y2="${55+(i%3?53:54.5)*Math.sin(a)}" class="tk"/>`}).join("")}</svg><div class="opv"><b>${v}</b><i>${lab}</i></div><small>${sub}</small></div>`};
+ const pct=c=>{const a=D(c.start),b=D(c.end)+DAY;return Math.max(0,Math.min(1,(Date.now()-a)/(b-a)))};
+ const cd=n0?(()=>{const ms=D(n0.start)-Date.now();const d=Math.floor(ms/DAY),h=Math.floor(ms%DAY/36e5);return{d:Math.max(0,d),h:Math.max(0,h)}})():null;
+ // timeline: today-7 → +84 days
+ const tS=T0-7*DAY,tE=T0+84*DAY,W=tE-tS;const X1=t=>((t-tS)/W*100);
+ const lanes=cl2.map(cn=>({cn,c:col(cn),it:all.filter(c=>inF(c)&&c.client===cn&&c.status!=="CANCELLED"&&D(c.end)+DAY>=tS&&D(c.start)<=tE)}));
+ const ticks=[];{const d=new Date(tS);d.setDate(1);d.setMonth(d.getMonth()+1);for(;d.getTime()<tE;d.setMonth(d.getMonth()+1))ticks.push(d.getTime())}
+ const wk=[];for(let t=T0-((pd(today).getDay()+6)%7)*DAY;t<tE;t+=7*DAY)if(t>tS)wk.push(t);
+ const tl=`<div class="optl"><div class="optlh">${ticks.map(t=>`<span style="left:${X1(t)}%">${new Date(t).toLocaleDateString("en-GB",{month:"short"}).toUpperCase()}</span>`).join("")}</div>
+  <div class="optlb">${wk.map(t=>`<i class="wk" style="--x:${(X1(t)/100).toFixed(4)}"></i>`).join("")}${ticks.map(t=>`<i class="mo" style="--x:${(X1(t)/100).toFixed(4)}"></i>`).join("")}<i class="now" style="--x:${(X1(Date.now())/100).toFixed(4)}"><em>NOW</em></i>
+  ${lanes.map(L=>`<div class="ln"><span class="lnn"><i style="background:${L.c}"></i>${esc(L.cn)}</span><div class="lnt">${L.it.map(c=>{const a=Math.max(0,X1(D(c.start))),b=Math.min(100,X1(D(c.end)+DAY));return`<div role="button" tabindex="0" class="tb ${c.status==="COMPLETED"?"dn":c.status==="IN PROGRESS"||(c.start<=today&&c.end>=today)?"lv":""}" data-clrep="${esc(c.key)}" style="left:${a}%;width:${Math.max(.8,b-a)}%;--c:${L.c}" title="${rf(c)?rf(c)+" · ":""}${esc(c.client)} · ${esc(c.course)} · ${esc(clRange(c))} · ${esc(names(c))} · ${clH(c.pf)} h"><span>${rf(c)||esc(c.course)}</span></div>`}).join("")||'<span class="nil">no courses in window</span>'}</div></div>`).join("")}</div></div>`;
+ const spark=v=>{const m=Math.max(1,...v);return`<div class="spk">${v.map((x,i)=>`<i style="height:${Math.max(4,x/m*100)}%" title="${MON[i]} · ${x} h"></i>`).join("")}</div>`};
+ const cards=cl2.map(cn=>{const s=ser.find(x=>x.n===cn);const h=byC.find(x=>x.n===cn);const u=upAll.filter(c=>c.client===cn);const nx=next.find(c=>c.client===cn);const lv=live.filter(c=>c.client===cn).length;
+  return`<div class="opc" style="--c:${col(cn)}"><div class="opch"><b>${esc(cn)}</b>${lv?`<span class="blink">● LIVE ${lv}</span>`:""}</div><div class="opcn"><div><b>${clH(h?h.v:0)}</b><i>Sim hrs ${clF.yr}</i></div><div><b>${u.length}</b><i>Booked</i></div><div><b>${done.filter(c=>c.client===cn).length}</b><i>Completed</i></div></div>${spark(s?s.v:[])}<small>${nx?`Next: ${esc(nx.course)} · ${esc(clRange(nx))}`:"No upcoming course"}</small></div>`}).join("");
+ const stc={BOOKED:"sxb","IN PROGRESS":"sxl",COMPLETED:"sxd",CANCELLED:"sxc"};
+ const feed=list.slice().sort((a,b)=>{const ua=a.status==="BOOKED"||a.status==="IN PROGRESS",ub=b.status==="BOOKED"||b.status==="IN PROGRESS";if(ua!==ub)return ua?-1:1;return ua?(a.start<b.start?-1:1):(a.start<b.start?1:-1)}).slice(0,60);
+ return`<style>${OPS_CSS}</style>
  <div class="ops">
   <div class="pan cr optop"><span class="t">◈ CLIENT <em>TRAINING</em></span><span class="chip2">${clState.status==="ok"?"● LINK OK":"● DATA LOADED"}</span><span class="chip2" style="border-color:rgba(90,209,255,.45);color:#5ad1ff;background:rgba(90,209,255,.06)">${clF.yr}${clF.client!=="ALL"?" · "+esc(clF.client):" · ALL CLIENTS"}</span><span class="clk" id="opsclk">--:--:--<small>AST</small></span></div>
   <div class="pan opgs">
@@ -3037,7 +3037,7 @@ function buildBrief(){const f0=fleet,d0=dRange;const out={fleets:[],tr:null,warn
   out.fleets.push({f,exp,open,wk,plan,clash,short,held})}}finally{fleet=f0;dRange=d0}
  try{const L=upAll();if(L.length){const Q=upQueue(L);out.tr={gs:L.filter(r=>r.stage==="GS"),wsim:L.filter(r=>r.stage==="WSIM"),sim:L.filter(r=>r.stage==="SIM"),next:Q.pairs[0]||null,ev:upEvents(L).filter(e=>e.d>=today&&e.d<=add(today,7))}}}catch(e){}
  try{out.cur=curItems(30);out.clash=instrData(today,add(today,30)).clash;out.away=awayList(today,add(today,7))}catch(e){out.cur=[];out.clash=[];out.away=[]}
- const bl=bkLast();if(canBk&&(!bl||bl.day<add(today,-2)))out.warn.push(bl?`Last backup was ${nice(bl.day)} – open Setup → Back up now`:"Automatic backup is not set up (Setup → Automatic daily backup)");
+ const bl=bkLast();if(canBk&&(!bl||bl.day<add(today,-2)))out.warn.push(bl?`Last backup was ${nice(bl.day)} – open Setup → Back up now`:"Automatic backup is not set up (Setup → Automatic backup)");
  return out}
 function briefText(b){const L=[`SIM PLANNER – DAILY BRIEF – ${nice(today)}`,""];
  for(const x of b.fleets){L.push(`== ${x.f} ==`);
@@ -3824,11 +3824,44 @@ function slots(){
  const months=[...new Set(ws.map(w=>w.slice(0,7)))];
  if(!months.includes(month))month=months[0];const mi=months.indexOf(month);const inM=ws.filter(w=>w.slice(0,7)===month);
  const label=pd(month+"-01").toLocaleDateString("en-GB",{month:"long",year:"numeric"});
- $("#view").innerHTML=`<div class="bar"><button data-m="-1" ${mi<=0?"disabled":""} aria-label="Previous month">◀</button><h2>${fleet} · ${label}</h2><button data-m="1" ${mi>=months.length-1?"disabled":""} aria-label="Next month">▶</button>
- <select id="mjump" aria-label="Jump to month">${months.map(m=>`<option value="${m}" ${m===month?"selected":""}>${pd(m+"-01").toLocaleDateString("en-GB",{month:"short",year:"numeric"})}</option>`).join("")}</select>
- <span class="note">${esc(FL().note)} · click a name to change status</span><span style="flex:1"></span><button data-instr="1">👤 Instructors</button><button class="primary" data-manual="1">✎ Manual booking</button></div>
- ${inM.map(weekTable).join("")}`;
- const cw=weekOf(today);if(month===cw.slice(0,7)&&!slotsScrolled){slotsScrolled=true;setTimeout(()=>document.getElementById("w"+cw)?.scrollIntoView({block:"start"}),0)}
+ // month figures
+ const wk=inM.map(w=>{const bs=FB().filter(b=>b.week===w);const past=add(w,8)<today;const k=t=>{const l=bs.filter(b=>b.kind===t);const cap=past?0:capOf(w,t);const bk=l.filter(booked_);return{bk:bk.length,n:Math.max(cap,l.length),cf:bk.filter(b=>/CONF|COMPL/i.test(b.status)).length}};const[wn]=isoWeek(w);return{w,wn,past,rec:k("REC"),pc:k("PC"),oth:bs.filter(b=>b.kind==="OTHER"&&booked_(b)).length,cur:w===weekOf(today)}});
+ const S=f=>wk.reduce((a,x)=>a+f(x),0);
+ const tot=S(x=>x.rec.n+x.pc.n),bk=S(x=>x.rec.bk+x.pc.bk),cf=S(x=>x.rec.cf+x.pc.cf);
+ const ring=(v,max,lab,sub,c)=>{const r=42,C=2*Math.PI*r,f=max>0?Math.min(1,v/max):0;return`<div class="opg"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="${r}" class="trk"/><circle cx="55" cy="55" r="${r}" stroke="${c}" class="arc" style="stroke-dasharray:${(C*f).toFixed(1)} ${C.toFixed(1)};filter:drop-shadow(0 0 5px ${c})"/>${Array.from({length:36},(_,i)=>{const a=i/36*2*Math.PI;return`<line x1="${55+51*Math.cos(a)}" y1="${55+51*Math.sin(a)}" x2="${55+(i%3?53:54.5)*Math.cos(a)}" y2="${55+(i%3?53:54.5)*Math.sin(a)}" class="tk"/>`}).join("")}</svg><div class="opv"><b>${v}</b><i>${lab}</i></div><small>${sub}</small></div>`};
+ const bar=(o,c)=>`<div class="wkb"><span style="width:${o.n?(o.bk/o.n*100).toFixed(0):0}%;background:${c}"></span></div>`;
+ const cw=weekOf(today);const nx=ws.find(w=>w>today);const dd=nx?Math.max(0,Math.ceil((pd(nx).getTime()-Date.now())/864e5)):null;
+ $("#view").innerHTML=`<style>${OPS_CSS}
+ .crs .xw{background:linear-gradient(180deg,rgba(40,70,160,.10),rgba(0,0,40,.35));border:1px solid rgba(120,170,255,.16);border-radius:16px;margin-bottom:0}
+ .crs .xwh{background:transparent;border-bottom:1px solid rgba(120,170,255,.16);padding:12px 16px}.crs .xwh b{font:600 15px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.18em;color:#F5F5F5}.crs .xwh span{color:#9fb4e8;font-size:12.5px}
+ .crs .xw.now{border-color:rgba(255,65,0,.55);box-shadow:0 0 0 1px rgba(255,65,0,.25),0 0 24px rgba(255,65,0,.12)}.crs .xw.now .xwh b:after{content:"  ● THIS WEEK";color:#FF4100;font-size:10.5px;letter-spacing:.14em}
+ .crs .seq{border-bottom:1px solid rgba(120,170,255,.12);color:#9fb4e8;padding:8px 16px}.crs .seq b{color:#dfe6ff}
+ .crs .xl{background:transparent}.crs .xl td{border-color:rgba(255,255,255,.05)}
+ .crs .xl tr.grp td{background:rgba(90,209,255,.05);font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;color:#cfe2ff;padding:8px 12px}
+ .crs .xl tr.click:hover td{background:rgba(90,209,255,.06)}.crs .xl .n{font-family:"JetBrains Mono",ui-monospace,monospace;color:#6f82b8}
+ .wks{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+ .wkc{display:block;text-decoration:none;color:inherit;padding:12px 14px;border-radius:12px;border:1px solid rgba(120,170,255,.16);background:rgba(0,0,40,.45);transition:transform .15s,border-color .15s}
+ .wkc:hover{transform:translateY(-2px);border-color:rgba(90,209,255,.45)}.wkc.now{border-color:rgba(255,65,0,.6);box-shadow:0 0 16px rgba(255,65,0,.18)}.wkc.past{opacity:.55}
+ .wkc .h{display:flex;justify-content:space-between;font:600 12px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;color:#F5F5F5}.wkc .h small{color:#8ea3d6;letter-spacing:0;font-family:Inter,system-ui}
+ .wkc .l{display:flex;justify-content:space-between;margin-top:9px;font-size:11.5px;color:#9fb4e8}.wkc .l b{font:600 12px "JetBrains Mono",ui-monospace,monospace;color:#dfe6ff}
+ .wkb{height:5px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:4px}.wkb span{display:block;height:100%;border-radius:4px}
+ .crs{display:grid;gap:16px}.crs .bar{margin:0}
+ </style>
+ <div class="ops crs">
+  <div class="bar"><button data-m="-1" ${mi<=0?"disabled":""} aria-label="Previous month">◀</button><h2>${fleet} · ${label}</h2><button data-m="1" ${mi>=months.length-1?"disabled":""} aria-label="Next month">▶</button>
+  <select id="mjump" aria-label="Jump to month">${months.map(m=>`<option value="${m}" ${m===month?"selected":""}>${pd(m+"-01").toLocaleDateString("en-GB",{month:"short",year:"numeric"})}</option>`).join("")}</select>
+  <span class="note">${esc(FL().note)} · click a name to change status</span><span style="flex:1"></span><button data-instr="1">👤 Instructors</button><button class="primary" data-manual="1">✎ Manual booking</button></div>
+  <div class="pan cr optop"><span class="t">◈ ${esc(fleet)} <em>COURSES</em> · ${esc(label.toUpperCase())}</span><span class="chip2">${inM.length} WEEK${inM.length===1?"":"S"}</span>${dd!==null?`<span class="chip2" style="border-color:rgba(90,209,255,.45);color:#5ad1ff;background:rgba(90,209,255,.06)">NEXT COURSE WEEK IN ${dd} D</span>`:""}<span class="clk" id="opsclk">--:--:--<small>AST</small></span></div>
+  <div class="pan opgs">
+   ${ring(bk,Math.max(1,tot),"Slots booked",`${bk} of ${tot} this month`,"#FF4100")}
+   ${ring(S(x=>x.rec.bk),Math.max(1,S(x=>x.rec.n)),"Recurrent",`${S(x=>x.rec.bk)} of ${S(x=>x.rec.n)} slots`,"#5ad1ff")}
+   ${ring(S(x=>x.pc.bk),Math.max(1,S(x=>x.pc.n)),"VFR / IFR / PC",`${S(x=>x.pc.bk)} of ${S(x=>x.pc.n)} slots`,"#a78bfa")}
+   ${ring(cf,Math.max(1,bk),"Confirmed",`${bk-cf} still planned · ${Math.max(0,tot-bk)} free`,"#4ade80")}
+  </div>
+  <section class="pan"><div class="hd"><b>Weeks this month</b><span class="sp"></span>click a week to jump to it</div><div class="wks">${wk.map(x=>`<a class="wkc ${x.cur?"now":""} ${x.past?"past":""}" href="#w${x.w}" data-goweek="${x.w}"><div class="h">WEEK ${x.wn}<small>${wd(x.w)} ${short(x.w)}</small></div><div class="l"><span>Recurrent</span><b>${x.rec.bk}/${x.rec.n}</b></div>${bar(x.rec,"#5ad1ff")}<div class="l"><span>VFR / IFR / PC</span><b>${x.pc.bk}/${x.pc.n}</b></div>${bar(x.pc,"#a78bfa")}${x.oth?`<div class="l"><span>Other</span><b>${x.oth}</b></div>`:""}</a>`).join("")}</div></section>
+  ${inM.map(w=>weekTable(w).replace('<article class="xw"',`<article class="xw${w===cw?" now":""}"`)).join("")}
+ </div>`;
+ document.querySelectorAll("[data-goweek]").forEach(a=>a.onclick=e=>{e.preventDefault();document.getElementById("w"+a.dataset.goweek)?.scrollIntoView({behavior:"smooth",block:"start"})});
 }
 let slotsScrolled=false;
 function weekTable(w){
